@@ -8,6 +8,17 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 
+class Visualization:
+    def __init__(self) -> None:
+        pass
+
+    def plotPath(self, node_lists):
+
+        x_lists = [node.x_ for node in node_lists]
+        y_lists = [node.y_ for node in node_lists]
+
+        plt.plot(x_lists, y_lists, 'b-')
+        plt.show()
 
 
 class wheelInfo:
@@ -44,11 +55,13 @@ class Planner:
             # node = GeneralizedBicycleModelNode()
             print(node.x_, node.y_, node.yaw_)
 
+        return self.node_lists_
+
     def sample(self):
 
         last_node = self.node_lists_[-1]
         # last_node = GeneralizedBicycleModelNode()
-        
+
         # crab mode
         new_node = self.makeCrabMotionNode(last_node=last_node)
         
@@ -129,8 +142,10 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
 if __name__ == '__main__' :
 
     p = Planner()
+    viz = Visualization()
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
     
-    p.makePlan(start_node=start_node, goal_node=goal_node)
+    node_lists = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(node_lists=node_lists)
