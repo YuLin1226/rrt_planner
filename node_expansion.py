@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+# -*- coding: UTF-8 -*-
+
+import random
+import math
+import copy
+import time
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+
+class wheelInfo:
+    def __init__(self, travel_speed, steer_angle) -> None:
+        self.travel_speed_ = travel_speed
+        self.steer_angle_ = steer_angle
+
+class GeneralizedBicycleModelNode:
+    def __init__(self, front_wheel:wheelInfo, rear_wheel:wheelInfo, time_stamp:int, x:float, y:float, yaw:float) -> None:
+        self.front_wheel_ = front_wheel
+        self.rear_wheel_ = rear_wheel
+        self.time_stamp_ = time_stamp
+        self.x_ = x
+        self.y_ = y
+        self.yaw_ = yaw
+
+class Planner:
+    def __init__(self) -> None:
+        self.node_lists_ = []
+        self.start_node_ = None
+        self.goal_node_ = None
+        self.fixed_length_ = 1
+
+    def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
+        self.start_node_ = start_node
+        self.goal_node_ = goal_node
+        # add start node to lists
+        self.node_lists_.append(self.start_node_)
+
+        for i in range(10):
+            self.sample()
+
+        for node in self.node_lists_:
+            # node = GeneralizedBicycleModelNode()
+            print(node.x_, node.y_, node.yaw_)
+
+    def sample(self):
+
+        last_node = self.node_lists_[-1]
+        # last_node = GeneralizedBicycleModelNode()
+        
+        # crab mode
+        new_node = self.makeCrabMotionNode(last_node=last_node)
+        
+        self.node_lists_.append(new_node)
+
+    def nodeExpand(self):
+        pass
+
+    def makeCrabMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
+        
+        # make vel
+        steer_angle = random.uniform(-math.pi/2 , math.pi/2)
+        travel_speed = 1
+        
+        # compute wheel info
+        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
+        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
+        
+        # compute time needed
+        time_stamp = self.fixed_length_ / travel_speed + last_node.time_stamp_
+        
+        # compute expected pose of new_node
+        x = last_node.x_ + self.fixed_length_ * math.cos(steer_angle)
+        y = last_node.y_ + self.fixed_length_ * math.sin(steer_angle)
+        yaw = last_node.yaw_
+
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            x=x, y=y, yaw=yaw)
+        return new_node
+
+
+    def makeDifferentialMotionNode(self) -> GeneralizedBicycleModelNode:
+        
+        steer_angle = 1
+        travel_speed = 1
+        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
+        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
+        time_stamp = 1
+        node = GeneralizedBicycleModelNode(front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp)
+        return node
+
+    def makeAckermannSteeringMotionNode(self) -> GeneralizedBicycleModelNode:
+        
+        steer_angle = 1
+        travel_speed = 1
+        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
+        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
+        time_stamp = 1
+        node = GeneralizedBicycleModelNode(front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp)
+        return node
+
+
+def makeStartNode() -> GeneralizedBicycleModelNode:
+    
+    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    time_stamp = 0
+    x, y, yaw = 0, 0, 0
+
+    return GeneralizedBicycleModelNode(
+        front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
+        x=x, y=y, yaw=yaw)
+
+def makeGoalNode() -> GeneralizedBicycleModelNode:
+    
+    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    time_stamp = 0
+    x, y, yaw = 10, 10, 0
+
+    return GeneralizedBicycleModelNode(
+        front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
+        x=x, y=y, yaw=yaw)
+
+
+if __name__ == '__main__' :
+
+    p = Planner()
+
+    start_node = makeStartNode()
+    goal_node = makeGoalNode()
+    
+    p.makePlan(start_node=start_node, goal_node=goal_node)
