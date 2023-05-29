@@ -103,15 +103,43 @@ class Planner:
         node = GeneralizedBicycleModelNode(front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp)
         return node
 
-    def makeAckermannSteeringMotionNode(self) -> GeneralizedBicycleModelNode:
+    def makeAckermannSteeringMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
-        steer_angle = 1
-        travel_speed = 1
+        # make vel
+        if last_node.front_wheel_.steer_angle_ > -last_node.rear_wheel_.steer_angle_:
+            steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - math.pi/4, +last_node.rear_wheel_.steer_angle_ + math.pi/4)
+        else:
+            steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - math.pi/4, +last_node.front_wheel_.steer_angle_ + math.pi/4)
+
+        travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
+                                      np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
+        
+        # compute wheel info
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
-        time_stamp = 1
-        node = GeneralizedBicycleModelNode(front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp)
-        return node
+
+        # compute time needed
+        time_stamp = self.fixed_length_ / travel_speed + last_node.time_stamp_
+
+        # compute expected pose of new_node
+        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
+            front_speed=front_wheel.travel_speed_,
+            front_steer=front_wheel.steer_angle_,
+            rear_speed=rear_wheel.travel_speed_,
+            rear_steer=rear_wheel.steer_angle_
+        )
+
+        radius = robot_vx / robot_w
+        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
+        x = last_node.x_ - radius * math.cos(last_node.yaw_) + radius * math.cos(yaw)
+        y = last_node.y_ - radius * math.sin(last_node.yaw_) + radius * math.sin(yaw)
+
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            x=x, y=y, yaw=yaw, motion_mode="ackermann")
+
+        return new_node
 
 
 class Visualization:
@@ -159,8 +187,8 @@ class Visualization:
 
         for i in range(10):
             yaw = from_node.yaw_ + i * dyaw / 10
-            pts_x.append[xc + radius*math.cos(yaw)]
-            pts_y.append[yc + radius*math.sin(yaw)]
+            pts_x.append(xc + radius*math.cos(yaw))
+            pts_y.append(yc + radius*math.sin(yaw))
 
         self.ax.plot(pts_x, pts_y, 'b-')
 
