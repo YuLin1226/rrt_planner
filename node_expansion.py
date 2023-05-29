@@ -8,32 +8,25 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 
-class Visualization:
-    def __init__(self) -> None:
-        pass
-
-    def plotPath(self, node_lists):
-
-        x_lists = [node.x_ for node in node_lists]
-        y_lists = [node.y_ for node in node_lists]
-
-        plt.plot(x_lists, y_lists, 'b-')
-        plt.show()
-
-
 class wheelInfo:
     def __init__(self, travel_speed, steer_angle) -> None:
         self.travel_speed_ = travel_speed
         self.steer_angle_ = steer_angle
 
 class GeneralizedBicycleModelNode:
-    def __init__(self, front_wheel:wheelInfo, rear_wheel:wheelInfo, time_stamp:int, x:float, y:float, yaw:float) -> None:
+    def __init__(self, 
+                 front_wheel:wheelInfo, 
+                 rear_wheel:wheelInfo, 
+                 time_stamp:int, 
+                 x:float, y:float, yaw:float, 
+                 motion_mode:str) -> None:
         self.front_wheel_ = front_wheel
         self.rear_wheel_ = rear_wheel
         self.time_stamp_ = time_stamp
         self.x_ = x
         self.y_ = y
         self.yaw_ = yaw
+        self.motion_mode_ = motion_mode
 
 class Planner:
     def __init__(self) -> None:
@@ -91,7 +84,8 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
-            x=x, y=y, yaw=yaw)
+            x=x, y=y, yaw=yaw, motion_mode="crab")
+        
         return new_node
 
 
@@ -116,6 +110,37 @@ class Planner:
         return node
 
 
+class Visualization:
+    def __init__(self) -> None:
+        self.fig, self.ax = plt.subplots()
+
+    def plotPath(self, node_lists):
+
+        x_lists = [node.x_ for node in node_lists]
+        y_lists = [node.y_ for node in node_lists]
+
+        plt.plot(x_lists, y_lists, 'b-')
+        plt.show()
+
+
+    def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        pts_x = [from_node.x_, to_node.x_]
+        pts_y = [from_node.y_, to_node.y_]
+        self.ax.plot(pts_x, pts_y, 'g-')
+
+    def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        pass
+
+    def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        pass
+
+    def vizOn(self):
+        plt.show()
+
+    def vizOff(self):
+        plt.close()
+
+
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
@@ -125,7 +150,7 @@ def makeStartNode() -> GeneralizedBicycleModelNode:
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw)
+        x=x, y=y, yaw=yaw, motion_mode="None")
 
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
@@ -136,7 +161,7 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw)
+        x=x, y=y, yaw=yaw, motion_mode="None")
 
 
 if __name__ == '__main__' :
@@ -148,4 +173,9 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     
     node_lists = p.makePlan(start_node=start_node, goal_node=goal_node)
-    viz.plotPath(node_lists=node_lists)
+    # viz.plotPath(node_lists=node_lists)
+    for idx in range(len(node_lists) -1):
+        viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
+
+    viz.vizOn()
+
