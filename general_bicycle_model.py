@@ -33,7 +33,7 @@ class GeneralBicycleModel:
         # rear_wheel_travel_speed = math.sqrt(rear_wheel_vx**2 + rear_wheel_vy**2)
         # rear_wheel_steer_angle = math.atan2(rear_wheel_vy, rear_wheel_vx)
 
-        vel = np.dot(self.gbm_matrix, np.array([system_vx],[system_vy],[system_w]))
+        vel = np.dot(self.gbm_matrix, np.array([[system_vx],[system_vy],[system_w]]))
         front_wheel_travel_speed = math.sqrt(vel[0]**2 + vel[1]**2)
         front_wheel_steer_angle = math.atan2(vel[1], vel[0])
         rear_wheel_travel_speed = math.sqrt(vel[2]**2 + vel[3]**2)
@@ -44,8 +44,8 @@ class GeneralBicycleModel:
     def computeSystemCommand(self, front_speed:float, front_steer:float, rear_speed:float, rear_steer:float):
         
         front_wheel_vx = front_speed * math.cos(front_steer)
-        front_wheel_vy = front_speed * math.sin(rear_steer)
-        rear_wheel_vx = rear_speed * math.cos(front_steer)
+        front_wheel_vy = front_speed * math.sin(front_steer)
+        rear_wheel_vx = rear_speed * math.cos(rear_steer)
         rear_wheel_vy = rear_speed * math.sin(rear_steer)
 
         vel = np.dot(np.dot(np.linalg.inv(np.dot(self.gbm_matrix.T, self.gbm_matrix)), self.gbm_matrix.T), 
