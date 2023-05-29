@@ -7,6 +7,7 @@ import copy
 import time
 import matplotlib.pyplot as plt
 import numpy as np
+import general_bicycle_model
 
 class wheelInfo:
     def __init__(self, travel_speed, steer_angle) -> None:
