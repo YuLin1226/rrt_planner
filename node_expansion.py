@@ -7,7 +7,7 @@ import copy
 import time
 import matplotlib.pyplot as plt
 import numpy as np
-import general_bicycle_model
+from general_bicycle_model import GeneralBicycleModel
 
 class wheelInfo:
     def __init__(self, travel_speed, steer_angle) -> None:
@@ -35,6 +35,7 @@ class Planner:
         self.start_node_ = None
         self.goal_node_ = None
         self.fixed_length_ = 1
+        self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
         self.start_node_ = start_node
