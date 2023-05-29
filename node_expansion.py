@@ -129,10 +129,36 @@ class Visualization:
         self.ax.plot(pts_x, pts_y, 'g-')
 
     def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pass
+        
+        dyaw = to_node.yaw_ - from_node.yaw_
+        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
+        xc = to_node.x_ - radius*math.cos(to_node.yaw_)
+        yc = to_node.y_ - radius*math.sin(to_node.yaw_)
+
+        pts_x, pts_y = [], []
+
+        for i in range(10):
+            yaw = from_node.yaw_ + i * dyaw / 10
+            pts_x.append[xc + radius*math.cos(yaw)]
+            pts_y.append[yc + radius*math.sin(yaw)]
+
+        self.ax.plot(pts_x, pts_y, 'r-')
 
     def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pass
+        
+        dyaw = to_node.yaw_ - from_node.yaw_
+        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
+        xc = to_node.x_ - radius*math.cos(to_node.yaw_)
+        yc = to_node.y_ - radius*math.sin(to_node.yaw_)
+
+        pts_x, pts_y = [], []
+
+        for i in range(10):
+            yaw = from_node.yaw_ + i * dyaw / 10
+            pts_x.append[xc + radius*math.cos(yaw)]
+            pts_y.append[yc + radius*math.sin(yaw)]
+
+        self.ax.plot(pts_x, pts_y, 'b-')
 
     def vizOn(self):
         plt.show()
