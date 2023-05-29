@@ -46,10 +46,6 @@ class Planner:
         for i in range(10):
             self.sample()
 
-        for node in self.node_lists_:
-            # node = GeneralizedBicycleModelNode()
-            print(node.x_, node.y_, node.yaw_)
-
         return self.node_lists_
 
     def sample(self):
@@ -189,6 +185,9 @@ class Visualization:
             yaw = from_node.yaw_ + i * dyaw / 10
             pts_x.append(xc + radius*math.cos(yaw))
             pts_y.append(yc + radius*math.sin(yaw))
+
+        pts_x.append(to_node.x_)
+        pts_y.append(to_node.y_)
 
         self.ax.plot(pts_x, pts_y, 'b-')
 
