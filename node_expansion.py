@@ -67,8 +67,10 @@ class Planner:
     def makeCrabMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
         # make vel
-        steer_angle = random.uniform(-math.pi/2 , math.pi/2)
-        travel_speed = 1
+        steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - math.pi/4,
+                                     np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + math.pi/4)
+        travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
+                                      np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
         
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
