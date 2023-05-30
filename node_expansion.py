@@ -89,15 +89,41 @@ class Planner:
         return new_node
 
 
-    def makeDifferentialMotionNode(self) -> GeneralizedBicycleModelNode:
+    def makeDifferentialMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
-        steer_angle = 1
-        travel_speed = 1
-        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        time_stamp = 1
-        node = GeneralizedBicycleModelNode(front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp)
-        return node
+        # make vel
+        steer_angle = math.pi/2
+        front_travel_speed = random.uniform(last_node.front_wheel_.travel_speed_ - 0.1 , last_node.front_wheel_.travel_speed_ + 0.3)
+        rear_travel_speed = random.uniform(last_node.rear_wheel_.travel_speed_ - 0.1 , last_node.rear_wheel_.travel_speed_ + 0.3)
+        
+        # compute wheel info
+        front_wheel = wheelInfo(travel_speed=front_travel_speed, steer_angle=steer_angle)
+        rear_wheel = wheelInfo(travel_speed=rear_travel_speed, steer_angle=steer_angle)
+
+        # compute robot vel
+        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
+            front_speed=front_wheel.travel_speed_,
+            front_steer=front_wheel.steer_angle_,
+            rear_speed=rear_wheel.travel_speed_,
+            rear_steer=rear_wheel.steer_angle_
+        )
+
+        # compute time needed
+        time_stamp = self.fixed_length_ / robot_vy + last_node.time_stamp_
+
+        # compute expected pose of new_node
+        # pi/2 is needed in calculation cuz radius is calculated from vy/w (coordinate problem)
+        radius = robot_vy / robot_w
+        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
+        x = last_node.x_ - radius * math.cos(last_node.yaw_ + math.pi/2) + radius * math.cos(yaw + math.pi/2)
+        y = last_node.y_ - radius * math.sin(last_node.yaw_ + math.pi/2) + radius * math.sin(yaw + math.pi/2)
+
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            x=x, y=y, yaw=yaw, motion_mode="differential")
+        
+        return new_node
 
     def makeAckermannSteeringMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
@@ -159,16 +185,19 @@ class Visualization:
     def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         
         dyaw = to_node.yaw_ - from_node.yaw_
-        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
-        xc = to_node.x_ - radius*math.cos(to_node.yaw_)
-        yc = to_node.y_ - radius*math.sin(to_node.yaw_)
+        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_ + math.pi/2) - math.cos(from_node.yaw_ + math.pi/2))
+        xc = to_node.x_ - radius*math.cos(to_node.yaw_ + math.pi/2)
+        yc = to_node.y_ - radius*math.sin(to_node.yaw_ + math.pi/2)
 
         pts_x, pts_y = [], []
 
         for i in range(10):
-            yaw = from_node.yaw_ + i * dyaw / 10
-            pts_x.append[xc + radius*math.cos(yaw)]
-            pts_y.append[yc + radius*math.sin(yaw)]
+            yaw = from_node.yaw_ + i * dyaw / 10 + math.pi/2
+            pts_x.append(xc + radius*math.cos(yaw))
+            pts_y.append(yc + radius*math.sin(yaw))
+
+        pts_x.append(to_node.x_)
+        pts_y.append(to_node.y_)
 
         self.ax.plot(pts_x, pts_y, 'r-')
 
