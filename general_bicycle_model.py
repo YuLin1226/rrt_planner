@@ -51,5 +51,5 @@ class GeneralBicycleModel:
         vel = np.dot(np.dot(np.linalg.inv(np.dot(self.gbm_matrix.T, self.gbm_matrix)), self.gbm_matrix.T), 
                      np.array([[front_wheel_vx],[front_wheel_vy],[rear_wheel_vx],[rear_wheel_vy]]))
         
-        system_vx, system_vy, system_w = vel
+        system_vx, system_vy, system_w = float(vel[0]), float(vel[1]), float(vel[2])
         return system_vx, system_vy, system_w
