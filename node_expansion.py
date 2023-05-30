@@ -170,6 +170,8 @@ class Visualization:
 
     def plotPath(self, node_lists):
 
+        self.plotVehicle(node_lists=node_lists)
+
         for idx in range(len(node_lists) -1):
             from_node = node_lists[idx]
             to_node = node_lists[idx+1]
@@ -182,6 +184,17 @@ class Visualization:
                 self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
             else:
                 print("Plotting Error.")
+        
+
+
+    def plotVehicle(self, node_lists):
+        
+        for n in node_lists:
+            x = n.x_
+            y = n.y_            
+            arrow_x = 0.5 * math.cos(n.yaw_)
+            arrow_y = 0.5 * math.sin(n.yaw_)
+            self.ax.arrow(n.x_, n.y_, arrow_x, arrow_y, width=0.1, head_width=0.25)
         
 
 
