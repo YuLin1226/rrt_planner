@@ -51,11 +51,14 @@ class Planner:
     def sample(self):
 
         last_node = self.node_lists_[-1]
-        # last_node = GeneralizedBicycleModelNode()
 
-        # crab mode
-        new_node = self.makeCrabMotionNode(last_node=last_node)
-        
+        mode_select = random.uniform(0.66, 0.99)
+        if mode_select < 0.33:
+            new_node = self.makeCrabMotionNode(last_node=last_node)
+        elif mode_select >= 0.33 and mode_select < 0.66:
+            new_node = self.makeDifferentialMotionNode(last_node=last_node)
+        else:
+            new_node = self.makeAckermannSteeringMotionNode(last_node=last_node)
         self.node_lists_.append(new_node)
 
     def nodeExpand(self):
@@ -76,16 +79,26 @@ class Planner:
         # compute time needed
         time_stamp = self.fixed_length_ / travel_speed + last_node.time_stamp_
         
+        # compute robot vel
+        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
+            front_speed=front_wheel.travel_speed_,
+            front_steer=front_wheel.steer_angle_,
+            rear_speed=rear_wheel.travel_speed_,
+            rear_steer=rear_wheel.steer_angle_
+        )
+        assert robot_w < 1e-3, "Robot W should be zero."
+        
         # compute expected pose of new_node
-        x = last_node.x_ + self.fixed_length_ * math.cos(steer_angle)
-        y = last_node.y_ + self.fixed_length_ * math.sin(steer_angle)
-        yaw = last_node.yaw_
+        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
+        x = last_node.x_ + robot_vx * (time_stamp - last_node.time_stamp_)
+        y = last_node.y_ + robot_vy * (time_stamp - last_node.time_stamp_)
 
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
             x=x, y=y, yaw=yaw, motion_mode="crab")
         
+        print("Make a crab node")
         return new_node
 
 
@@ -107,6 +120,7 @@ class Planner:
             rear_speed=rear_wheel.travel_speed_,
             rear_steer=rear_wheel.steer_angle_
         )
+        assert robot_vx < 1e-3, "Robot Vx should be zero."
 
         # compute time needed
         time_stamp = self.fixed_length_ / robot_vy + last_node.time_stamp_
@@ -123,6 +137,7 @@ class Planner:
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
             x=x, y=y, yaw=yaw, motion_mode="differential")
         
+        print("Make a differential node")
         return new_node
 
     def makeAckermannSteeringMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
@@ -132,6 +147,8 @@ class Planner:
             steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - math.pi/4, +last_node.rear_wheel_.steer_angle_ + math.pi/4)
         else:
             steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - math.pi/4, +last_node.front_wheel_.steer_angle_ + math.pi/4)
+
+        steer_angle = 0.0001
 
         travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
                                       np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
@@ -150,6 +167,7 @@ class Planner:
             rear_speed=rear_wheel.travel_speed_,
             rear_steer=rear_wheel.steer_angle_
         )
+        assert robot_vy < 1e-3, "Robot Vy should be zero."
 
         radius = robot_vx / robot_w
         yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
@@ -161,6 +179,7 @@ class Planner:
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
             x=x, y=y, yaw=yaw, motion_mode="ackermann")
 
+        print("Make a ackermann node")
         return new_node
 
 
@@ -185,8 +204,6 @@ class Visualization:
             else:
                 print("Plotting Error.")
         
-
-
     def plotVehicle(self, node_lists):
         
         for n in node_lists:
