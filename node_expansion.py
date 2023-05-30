@@ -43,7 +43,7 @@ class Planner:
         # add start node to lists
         self.node_lists_.append(self.start_node_)
 
-        for i in range(10):
+        for i in range(1):
             self.sample()
 
         return self.node_lists_
@@ -52,7 +52,7 @@ class Planner:
 
         last_node = self.node_lists_[-1]
 
-        mode_select = random.uniform(0.66, 0.99)
+        mode_select = random.uniform(0.33, 0.66)
         if mode_select < 0.33:
             new_node = self.makeCrabMotionNode(last_node=last_node)
         elif mode_select >= 0.33 and mode_select < 0.66:
@@ -76,9 +76,6 @@ class Planner:
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         
-        # compute time needed
-        time_stamp = self.fixed_length_ / travel_speed + last_node.time_stamp_
-        
         # compute robot vel
         robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
             front_speed=front_wheel.travel_speed_,
@@ -88,26 +85,25 @@ class Planner:
         )
         assert robot_w < 1e-3, "Robot W should be zero."
         
-        # compute expected pose of new_node
-        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
-        x = last_node.x_ + robot_vx * (time_stamp - last_node.time_stamp_)
-        y = last_node.y_ + robot_vy * (time_stamp - last_node.time_stamp_)
-
+        # compute time needed
+        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
+        
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
+        
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
             x=x, y=y, yaw=yaw, motion_mode="crab")
         
-        print("Make a crab node")
         return new_node
-
 
     def makeDifferentialMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
         # make vel
         steer_angle = math.pi/2
-        front_travel_speed = random.uniform(last_node.front_wheel_.travel_speed_ - 0.1 , last_node.front_wheel_.travel_speed_ + 0.3)
-        rear_travel_speed = random.uniform(last_node.rear_wheel_.travel_speed_ - 0.1 , last_node.rear_wheel_.travel_speed_ + 0.3)
+        front_travel_speed = random.uniform(last_node.front_wheel_.travel_speed_ , last_node.front_wheel_.travel_speed_ + 0.3)
+        rear_travel_speed = random.uniform(last_node.rear_wheel_.travel_speed_ , last_node.rear_wheel_.travel_speed_ + 0.3)
         
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=front_travel_speed, steer_angle=steer_angle)
@@ -123,21 +119,17 @@ class Planner:
         assert robot_vx < 1e-3, "Robot Vx should be zero."
 
         # compute time needed
-        time_stamp = self.fixed_length_ / robot_vy + last_node.time_stamp_
-
-        # compute expected pose of new_node
-        # pi/2 is needed in calculation cuz radius is calculated from vy/w (coordinate problem)
-        radius = robot_vy / robot_w
-        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
-        x = last_node.x_ - radius * math.cos(last_node.yaw_ + math.pi/2) + radius * math.cos(yaw + math.pi/2)
-        y = last_node.y_ - radius * math.sin(last_node.yaw_ + math.pi/2) + radius * math.sin(yaw + math.pi/2)
+        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
+        print(robot_vx, robot_vy, robot_w, dt)
+        
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
 
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
             x=x, y=y, yaw=yaw, motion_mode="differential")
         
-        print("Make a differential node")
         return new_node
 
     def makeAckermannSteeringMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
@@ -148,17 +140,12 @@ class Planner:
         else:
             steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - math.pi/4, +last_node.front_wheel_.steer_angle_ + math.pi/4)
 
-        steer_angle = 0.0001
-
         travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
                                       np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
         
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
-
-        # compute time needed
-        time_stamp = self.fixed_length_ / travel_speed + last_node.time_stamp_
 
         # compute expected pose of new_node
         robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
@@ -169,19 +156,33 @@ class Planner:
         )
         assert robot_vy < 1e-3, "Robot Vy should be zero."
 
-        radius = robot_vx / robot_w
-        yaw = last_node.yaw_ + robot_w * (time_stamp - last_node.time_stamp_)
-        x = last_node.x_ - radius * math.cos(last_node.yaw_) + radius * math.cos(yaw)
-        y = last_node.y_ - radius * math.sin(last_node.yaw_) + radius * math.sin(yaw)
+        # compute time needed
+        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
+        
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
 
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=time_stamp,
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
             x=x, y=y, yaw=yaw, motion_mode="ackermann")
 
-        print("Make a ackermann node")
         return new_node
 
+    def computeNextNodePose(self, last_node: GeneralizedBicycleModelNode, vx:float, vy:float, w:float, dt:float):
+
+        if abs(w) < 1e-3:
+            # crab mode
+            yaw = last_node.yaw_
+            x = last_node.x_ + (math.cos(yaw) * vx - math.sin(yaw) * vy)*dt
+            y = last_node.y_ + (math.sin(yaw) * vx + math.cos(yaw) * vy)*dt
+        else:
+            # diff & ackermann mode
+            icr = [-vy / w, vx / w]
+            yaw = last_node.yaw_ + w * dt
+            x = (math.cos(last_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(last_node.yaw_) - math.sin(yaw)) * icr[1] + last_node.x_
+            y = (math.sin(last_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(last_node.yaw_) - math.cos(yaw)) * icr[1] + last_node.y_
+        return x, y, yaw
 
 class Visualization:
     def __init__(self) -> None:
@@ -213,8 +214,6 @@ class Visualization:
             arrow_y = 0.5 * math.sin(n.yaw_)
             self.ax.arrow(n.x_, n.y_, arrow_x, arrow_y, width=0.1, head_width=0.25)
         
-
-
     def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         pts_x = [from_node.x_, to_node.x_]
         pts_y = [from_node.y_, to_node.y_]
@@ -222,39 +221,45 @@ class Visualization:
 
     def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         
-        dyaw = to_node.yaw_ - from_node.yaw_
-        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_ + math.pi/2) - math.cos(from_node.yaw_ + math.pi/2))
-        xc = to_node.x_ - radius*math.cos(to_node.yaw_ + math.pi/2)
-        yc = to_node.y_ - radius*math.sin(to_node.yaw_ + math.pi/2)
+        # dyaw = to_node.yaw_ - from_node.yaw_
+        # radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_ + math.pi/2) - math.cos(from_node.yaw_ + math.pi/2))
+        # xc = to_node.x_ - radius*math.cos(to_node.yaw_ + math.pi/2)
+        # yc = to_node.y_ - radius*math.sin(to_node.yaw_ + math.pi/2)
 
-        pts_x, pts_y = [], []
+        # pts_x, pts_y = [], []
 
-        for i in range(10):
-            yaw = from_node.yaw_ + i * dyaw / 10 + math.pi/2
-            pts_x.append(xc + radius*math.cos(yaw))
-            pts_y.append(yc + radius*math.sin(yaw))
+        # for i in range(10):
+        #     yaw = from_node.yaw_ + i * dyaw / 10 + math.pi/2
+        #     pts_x.append(xc + radius*math.cos(yaw))
+        #     pts_y.append(yc + radius*math.sin(yaw))
 
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
+        # pts_x.append(to_node.x_)
+        # pts_y.append(to_node.y_)
+
+        pts_x = [from_node.x_, to_node.x_]
+        pts_y = [from_node.y_, to_node.y_]
 
         self.ax.plot(pts_x, pts_y, 'r-')
 
     def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         
-        dyaw = to_node.yaw_ - from_node.yaw_
-        radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
-        xc = to_node.x_ - radius*math.cos(to_node.yaw_)
-        yc = to_node.y_ - radius*math.sin(to_node.yaw_)
+        # dyaw = to_node.yaw_ - from_node.yaw_
+        # radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
+        # xc = to_node.x_ - radius*math.cos(to_node.yaw_)
+        # yc = to_node.y_ - radius*math.sin(to_node.yaw_)
 
-        pts_x, pts_y = [], []
+        # pts_x, pts_y = [], []
 
-        for i in range(10):
-            yaw = from_node.yaw_ + i * dyaw / 10
-            pts_x.append(xc + radius*math.cos(yaw))
-            pts_y.append(yc + radius*math.sin(yaw))
+        # for i in range(10):
+        #     yaw = from_node.yaw_ + i * dyaw / 10
+        #     pts_x.append(xc + radius*math.cos(yaw))
+        #     pts_y.append(yc + radius*math.sin(yaw))
 
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
+        # pts_x.append(to_node.x_)
+        # pts_y.append(to_node.y_)
+
+        pts_x = [from_node.x_, to_node.x_]
+        pts_y = [from_node.y_, to_node.y_]
 
         self.ax.plot(pts_x, pts_y, 'b-')
 
@@ -263,7 +268,6 @@ class Visualization:
 
     def vizOff(self):
         plt.close()
-
 
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
@@ -286,7 +290,6 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None")
-
 
 if __name__ == '__main__' :
 
