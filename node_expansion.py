@@ -170,11 +170,19 @@ class Visualization:
 
     def plotPath(self, node_lists):
 
-        x_lists = [node.x_ for node in node_lists]
-        y_lists = [node.y_ for node in node_lists]
+        for idx in range(len(node_lists) -1):
+            from_node = node_lists[idx]
+            to_node = node_lists[idx+1]
 
-        plt.plot(x_lists, y_lists, 'b-')
-        plt.show()
+            if to_node.motion_mode_ == "crab":
+                self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
+            elif to_node.motion_mode_ == "differential":
+                self.plotDiffMotionPath(from_node=from_node, to_node=to_node)
+            elif to_node.motion_mode_ == "ackermann":
+                self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
+            else:
+                print("Plotting Error.")
+        
 
 
     def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
@@ -259,9 +267,9 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     
     node_lists = p.makePlan(start_node=start_node, goal_node=goal_node)
-    # viz.plotPath(node_lists=node_lists)
-    for idx in range(len(node_lists) -1):
-        viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
+    viz.plotPath(node_lists=node_lists)
+    # for idx in range(len(node_lists) -1):
+    #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
 
     viz.vizOn()
 
