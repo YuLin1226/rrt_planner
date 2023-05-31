@@ -43,7 +43,7 @@ class Planner:
         # add start node to lists
         self.node_lists_.append(self.start_node_)
 
-        for i in range(1):
+        for i in range(10):
             self.sample()
 
         return self.node_lists_
@@ -52,7 +52,7 @@ class Planner:
 
         last_node = self.node_lists_[-1]
 
-        mode_select = random.uniform(0.33, 0.66)
+        mode_select = random.uniform(0.35, 0.66)
         if mode_select < 0.33:
             new_node = self.makeCrabMotionNode(last_node=last_node)
         elif mode_select >= 0.33 and mode_select < 0.66:
@@ -187,6 +187,7 @@ class Planner:
 class Visualization:
     def __init__(self) -> None:
         self.fig, self.ax = plt.subplots()
+        self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
 
     def plotPath(self, node_lists):
 
@@ -221,45 +222,51 @@ class Visualization:
 
     def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         
-        # dyaw = to_node.yaw_ - from_node.yaw_
-        # radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_ + math.pi/2) - math.cos(from_node.yaw_ + math.pi/2))
-        # xc = to_node.x_ - radius*math.cos(to_node.yaw_ + math.pi/2)
-        # yc = to_node.y_ - radius*math.sin(to_node.yaw_ + math.pi/2)
+        pts_x, pts_y = [], []
 
-        # pts_x, pts_y = [], []
+        vx, vy, w = self.gbm_.computeSystemCommand(
+            front_speed=to_node.front_wheel_.travel_speed_,
+            front_steer=to_node.front_wheel_.steer_angle_,
+            rear_speed=to_node.rear_wheel_.travel_speed_,
+            rear_steer=to_node.rear_wheel_.steer_angle_
+        )
 
-        # for i in range(10):
-        #     yaw = from_node.yaw_ + i * dyaw / 10 + math.pi/2
-        #     pts_x.append(xc + radius*math.cos(yaw))
-        #     pts_y.append(yc + radius*math.sin(yaw))
+        for i in range(10):
 
-        # pts_x.append(to_node.x_)
-        # pts_y.append(to_node.y_)
+            icr = [-vy / w, vx / w]
+            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
+            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
+            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
+            pts_x.append(x)
+            pts_y.append(y)
 
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
+        pts_x.append(to_node.x_)
+        pts_y.append(to_node.y_)
 
         self.ax.plot(pts_x, pts_y, 'r-')
 
     def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         
-        # dyaw = to_node.yaw_ - from_node.yaw_
-        # radius = (to_node.x_ - from_node.x_) / (math.cos(to_node.yaw_) - math.cos(from_node.yaw_))
-        # xc = to_node.x_ - radius*math.cos(to_node.yaw_)
-        # yc = to_node.y_ - radius*math.sin(to_node.yaw_)
+        pts_x, pts_y = [], []
 
-        # pts_x, pts_y = [], []
+        vx, vy, w = self.gbm_.computeSystemCommand(
+            front_speed=to_node.front_wheel_.travel_speed_,
+            front_steer=to_node.front_wheel_.steer_angle_,
+            rear_speed=to_node.rear_wheel_.travel_speed_,
+            rear_steer=to_node.rear_wheel_.steer_angle_
+        )
 
-        # for i in range(10):
-        #     yaw = from_node.yaw_ + i * dyaw / 10
-        #     pts_x.append(xc + radius*math.cos(yaw))
-        #     pts_y.append(yc + radius*math.sin(yaw))
+        for i in range(10):
 
-        # pts_x.append(to_node.x_)
-        # pts_y.append(to_node.y_)
+            icr = [-vy / w, vx / w]
+            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
+            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
+            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
+            pts_x.append(x)
+            pts_y.append(y)
 
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
+        pts_x.append(to_node.x_)
+        pts_y.append(to_node.y_)
 
         self.ax.plot(pts_x, pts_y, 'b-')
 
