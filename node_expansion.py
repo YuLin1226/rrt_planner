@@ -36,6 +36,9 @@ class Planner:
         self.goal_node_ = None
         self.fixed_length_ = 1
         self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
+        self.max_travel_speed_ = 0.5
+        self.max_steer_angle_per_loop_ = math.pi / 180 * 20
+
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
         self.start_node_ = start_node
@@ -67,11 +70,13 @@ class Planner:
     def makeCrabMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
         # make vel
-        steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - math.pi/4,
-                                     np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + math.pi/4)
-        travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
-                                      np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
+        steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - self.max_steer_angle_per_loop_,
+                                     np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + self.max_steer_angle_per_loop_)
+        # travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
+        #                               np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
         
+        travel_speed = random.uniform(0, self.max_travel_speed_)
+
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
@@ -101,9 +106,13 @@ class Planner:
     def makeDifferentialMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
         
         # make vel
-        steer_angle = math.pi/2
-        front_travel_speed = random.uniform(last_node.front_wheel_.travel_speed_ , last_node.front_wheel_.travel_speed_ + 0.3)
-        rear_travel_speed = random.uniform(last_node.rear_wheel_.travel_speed_ , last_node.rear_wheel_.travel_speed_ + 0.3)
+        if random.uniform(0 , 1) > 0.5:
+            steer_angle = math.pi/2
+        else:
+            steer_angle = -math.pi/2
+
+        front_travel_speed = random.uniform(0 , self.max_travel_speed_)
+        rear_travel_speed = random.uniform(0 , self.max_travel_speed_)
         
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=front_travel_speed, steer_angle=steer_angle)
@@ -136,13 +145,15 @@ class Planner:
         
         # make vel
         if last_node.front_wheel_.steer_angle_ > -last_node.rear_wheel_.steer_angle_:
-            steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - math.pi/4, +last_node.rear_wheel_.steer_angle_ + math.pi/4)
+            steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.rear_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
         else:
-            steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - math.pi/4, +last_node.front_wheel_.steer_angle_ + math.pi/4)
+            steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.front_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
 
-        travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
-                                      np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
+        # travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
+        #                               np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
         
+        travel_speed = random.uniform(0, self.max_travel_speed_)
+
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
