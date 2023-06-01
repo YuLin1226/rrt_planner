@@ -20,7 +20,8 @@ class GeneralizedBicycleModelNode:
                  rear_wheel:wheelInfo, 
                  time_stamp:int, 
                  x:float, y:float, yaw:float, 
-                 motion_mode:str) -> None:
+                 motion_mode:str,
+                 parent_idx) -> None:
         self.front_wheel_ = front_wheel
         self.rear_wheel_ = rear_wheel
         self.time_stamp_ = time_stamp
@@ -28,6 +29,7 @@ class GeneralizedBicycleModelNode:
         self.y_ = y
         self.yaw_ = yaw
         self.motion_mode_ = motion_mode
+        self.parent_idx_ = parent_idx
 
 class Planner:
     def __init__(self) -> None:
@@ -38,6 +40,7 @@ class Planner:
         self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
         self.max_travel_speed_ = 0.5
         self.max_steer_angle_per_loop_ = math.pi / 180 * 20
+        self.search_area_ = [[-10,100], [-10,100]]
 
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
@@ -46,29 +49,50 @@ class Planner:
         # add start node to lists
         self.node_lists_.append(self.start_node_)
 
+
         for i in range(10):
-            self.sample()
+        # Step 1 : sample
+            sample = self.sample()
+        # Step 2 : find nearest node
+            nearest_node_idx = self.findNearestNodeIndex(sample=sample)
+        # Step 3 : node expansion
+            self.nodeExpand(nearest_node_idx=nearest_node_idx)
 
         return self.node_lists_
 
     def sample(self):
-
-        last_node = self.node_lists_[-1]
-
-        mode_select = random.uniform(0.35, 0.66)
-        if mode_select < 0.33:
-            new_node = self.makeCrabMotionNode(last_node=last_node)
-        elif mode_select >= 0.33 and mode_select < 0.66:
-            new_node = self.makeDifferentialMotionNode(last_node=last_node)
+        
+        # 0.3 should be an user-defined param
+        if random.randint(0, 100) > 0.3:
+            sample = [  random.uniform(self.search_area_[0][0], self.search_area_[0][1]),
+                        random.uniform(self.search_area_[1][0], self.search_area_[1][1])    ]
         else:
-            new_node = self.makeAckermannSteeringMotionNode(last_node=last_node)
+            sample = [self.goal_node_.x_, self.goal_node_.y_]
+        
+        return sample
+
+    def findNearestNodeIndex(self, sample):
+
+        dist_list = [(node.x_ - sample[0]) ** 2 + (node.y_ - sample[1]) ** 2
+                  for node in self.node_lists_]
+        idx = dist_list.index(min(dist_list))
+        return idx
+    
+    def nodeExpand(self, nearest_node_idx):
+
+        mode_select = random.uniform(0.4, 0.99)
+        if mode_select < 0.1:
+            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
+        elif mode_select >= 0.1 and mode_select < 0.3:
+            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx)
+        else:
+            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)
         self.node_lists_.append(new_node)
 
-    def nodeExpand(self):
-        pass
-
-    def makeCrabMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
+    def makeCrabMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
+        last_node = self.node_lists_[last_node_idx]
+
         # make vel
         steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - self.max_steer_angle_per_loop_,
                                      np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + self.max_steer_angle_per_loop_)
@@ -99,12 +123,14 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="crab")
+            x=x, y=y, yaw=yaw, motion_mode="crab", parent_idx=last_node_idx)
         
         return new_node
 
-    def makeDifferentialMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
+    def makeDifferentialMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
+        last_node = self.node_lists_[last_node_idx]
+
         # make vel
         if random.uniform(0 , 1) > 0.5:
             steer_angle = math.pi/2
@@ -137,12 +163,14 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="differential")
+            x=x, y=y, yaw=yaw, motion_mode="differential", parent_idx=last_node_idx)
         
         return new_node
 
-    def makeAckermannSteeringMotionNode(self, last_node:GeneralizedBicycleModelNode) -> GeneralizedBicycleModelNode:
+    def makeAckermannSteeringMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
+        last_node = self.node_lists_[last_node_idx]
+
         # make vel
         if last_node.front_wheel_.steer_angle_ > -last_node.rear_wheel_.steer_angle_:
             steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.rear_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
@@ -176,7 +204,7 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="ackermann")
+            x=x, y=y, yaw=yaw, motion_mode="ackermann", parent_idx=last_node_idx)
 
         return new_node
 
@@ -204,9 +232,10 @@ class Visualization:
 
         self.plotVehicle(node_lists=node_lists)
 
-        for idx in range(len(node_lists) -1):
-            from_node = node_lists[idx]
-            to_node = node_lists[idx+1]
+        for to_node in node_lists:
+            if to_node.parent_idx_ == None:
+                continue
+            from_node = node_lists[to_node.parent_idx_]
 
             if to_node.motion_mode_ == "crab":
                 self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
@@ -296,7 +325,7 @@ def makeStartNode() -> GeneralizedBicycleModelNode:
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, motion_mode="None")
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
@@ -307,7 +336,7 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, motion_mode="None")
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 if __name__ == '__main__' :
 
