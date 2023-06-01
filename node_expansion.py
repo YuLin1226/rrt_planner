@@ -41,6 +41,8 @@ class Planner:
         self.max_travel_speed_ = 0.5
         self.max_steer_angle_per_loop_ = math.pi / 180 * 20
         self.search_area_ = [[-10,100], [-10,100]]
+        self.tolerance_ = 1
+        self.iteration_nums_ = 1000
 
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
@@ -50,13 +52,18 @@ class Planner:
         self.node_lists_.append(self.start_node_)
 
 
-        for i in range(10):
+        for i in range(self.iteration_nums_):
         # Step 1 : sample
             sample = self.sample()
         # Step 2 : find nearest node
             nearest_node_idx = self.findNearestNodeIndex(sample=sample)
         # Step 3 : node expansion
             self.nodeExpand(nearest_node_idx=nearest_node_idx)
+        # Step 4 : check Solution
+            if math.sqrt( (self.node_lists_[-1].x_ - self.goal_node_.x_)**2 + (self.node_lists_[-1].y_ - self.goal_node_.y_)**2 ) < self.tolerance_:
+                print("Found Solution.")
+                return self.node_lists_
+
 
         return self.node_lists_
 
@@ -316,6 +323,12 @@ class Visualization:
     def vizOff(self):
         plt.close()
 
+    def plotStartAndGoalPoints(self, start_node: GeneralizedBicycleModelNode, goal_node:GeneralizedBicycleModelNode):
+        
+        self.ax.plot(start_node.x_, start_node.y_, "og")
+        self.ax.plot(goal_node.x_, goal_node.y_, "or")
+
+
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
@@ -332,7 +345,7 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
     rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
     time_stamp = 0
-    x, y, yaw = 10, 10, 0
+    x, y, yaw = 70, 70, 0
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
@@ -347,6 +360,7 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     
     node_lists = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists)
     # for idx in range(len(node_lists) -1):
     #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
