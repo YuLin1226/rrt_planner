@@ -9,6 +9,23 @@ import matplotlib.pyplot as plt
 import numpy as np
 from general_bicycle_model import GeneralBicycleModel
 
+
+class Obstacle:
+    def __init__(self, x:float, y:float, radius:float, flation_dist:float) -> None:
+        # Assume it's a circle-shaped obstacle.
+        self.x_ = x
+        self.y_ = y
+        self.radius_ = radius
+        self.flation_dist_ = flation_dist
+
+    def checkCollision(self, robot_x:float, robot_y:float) -> bool:
+
+        dist = math.sqrt((robot_x - self.x_)**2 + (robot_y - self.y_)**2)
+        if dist < self.radius_ + self.flation_dist_:
+            return True
+        else:
+            return False
+
 class wheelInfo:
     def __init__(self, travel_speed, steer_angle) -> None:
         self.travel_speed_ = travel_speed
@@ -38,6 +55,8 @@ class Planner:
         self.node_lists_from_goal_ = []
         self.tree_connection_dist_ = 10
 
+        self.obstacle_lists = []
+
         self.start_node_ = None
         self.goal_node_ = None
         self.fixed_length_ = 1
@@ -48,6 +67,8 @@ class Planner:
         self.tolerance_ = 1
         self.iteration_nums_ = 1000
 
+    def addObstacles(self, obs:Obstacle):
+        self.obstacle_lists.append(obs)
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
         self.start_node_ = start_node
@@ -117,6 +138,11 @@ class Planner:
         else:
             new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
         
+        # check obs collision
+        for obs in self.obstacle_lists:
+            if obs.checkCollision(new_node.x_, new_node.y_):
+                return
+            
         if from_start_node:
             self.node_lists_from_start_.append(new_node)
         else:
@@ -397,6 +423,10 @@ class Visualization:
         self.ax.plot(start_node.x_, start_node.y_, "og")
         self.ax.plot(goal_node.x_, goal_node.y_, "or")
 
+    def plotObstacles(self, obstacles):
+        for obs in obstacles:
+            circle = plt.Circle((obs.x_, obs.y_), obs.radius_, color='k')
+            self.ax.add_patch(circle)
 
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
@@ -420,6 +450,23 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
+def makeObstacles():
+    
+    obstacles = []
+
+    obs1 = Obstacle(10, 10, 5, 3)
+    obs2 = Obstacle(30, 10, 5, 3)
+    obs3 = Obstacle(15, 40, 5, 3)
+    obs4 = Obstacle(50, 7, 5, 3)
+
+    obstacles.append(obs1)
+    obstacles.append(obs2)
+    obstacles.append(obs3)
+    obstacles.append(obs4)
+
+    return obstacles
+
+
 if __name__ == '__main__' :
 
     p = Planner()
@@ -427,11 +474,15 @@ if __name__ == '__main__' :
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
+    obstacles = makeObstacles()
     
+    for obs in obstacles:
+        p.addObstacles(obs=obs)
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
     viz.plotPath(node_lists=node_lists_from_goal)
+    viz.plotObstacles(obstacles=obstacles)
 
     # for idx in range(len(node_lists) -1):
     #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
