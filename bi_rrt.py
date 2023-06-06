@@ -8,6 +8,7 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 from general_bicycle_model import GeneralBicycleModel
+import csv
 
 
 class Obstacle:
@@ -381,7 +382,6 @@ class Planner:
             self.final_trajectory_.append(new_node)
             node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
 
-        
 class Visualization:
     def __init__(self) -> None:
         self.fig, self.ax = plt.subplots()
@@ -504,6 +504,28 @@ class Visualization:
             circle = plt.Circle((obs.x_, obs.y_), obs.radius_, color='k')
             self.ax.add_patch(circle)
 
+class Writer:
+    def __init__(self) -> None:
+        pass
+
+    def saveTrajectoryAsCSV(self, trajectory):
+        # 開啟輸出的 CSV 檔案
+        with open('output.csv', 'w', newline='') as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(['X', 'Y', 'YAW', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp'])
+
+            for node in trajectory:
+                writer.writerow([ 
+                    node.x_, 
+                    node.y_,
+                    node.yaw_,
+                    node.front_wheel_.steer_angle_,
+                    node.front_wheel_.travel_speed_,
+                    node.rear_wheel_.steer_angle_,
+                    node.rear_wheel_.travel_speed_,
+                    node.time_stamp_
+                    ])
+            
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
@@ -542,11 +564,11 @@ def makeObstacles():
 
     return obstacles
 
-
 if __name__ == '__main__' :
 
     p = Planner()
     viz = Visualization()
+    w = Writer()
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
@@ -566,4 +588,5 @@ if __name__ == '__main__' :
     #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
 
     viz.vizOn()
+    w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
 
