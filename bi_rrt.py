@@ -229,7 +229,6 @@ class Planner:
 
         # compute time needed
         dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        print(robot_vx, robot_vy, robot_w, dt)
         
         # get next_node's pose
         x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
@@ -373,9 +372,11 @@ class Planner:
             y = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].y_
             yaw = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].yaw_
 
+            dt = node_in_goal_list.time_stamp_ - self.node_lists_from_goal_[node_in_goal_list.parent_idx_].time_stamp_
+
             # make new_node
             new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + 10,
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
                 x=x, y=y, yaw=yaw, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
             self.final_trajectory_.append(new_node)
             node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
