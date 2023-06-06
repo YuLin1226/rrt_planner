@@ -132,7 +132,7 @@ class Planner:
     
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
-        mode_select = random.uniform(0.1, 0.99)
+        mode_select = random.uniform(0.0, 0.99)
         if mode_select < 0.05:
             new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
         elif mode_select >= 0.05 and mode_select < 0.1:
@@ -311,7 +311,7 @@ class Planner:
             
             idx = dist_list.index(min(dist_list))
             connection_node = copy.deepcopy(self.node_lists_from_start_[idx])
-            self.final_trajectory_ = self.getFinalSolutionFromTwoNodeLists(connect_node_in_start_list=connection_node, connect_node_in_goal_list=self.node_lists_from_goal_[-1])
+            self.getFinalSolutionFromTwoNodeLists(connect_node_in_start_list=connection_node, connect_node_in_goal_list=self.node_lists_from_goal_[-1])
             connection_node.motion_mode_ = "connection"
             connection_node.parent_idx_ = len(self.node_lists_from_goal_) - 1
             self.node_lists_from_goal_.append(connection_node)
@@ -323,6 +323,7 @@ class Planner:
 
         solution = []
         node_in_start_list = copy.deepcopy(connect_node_in_start_list)
+        node_in_goal_list = copy.deepcopy(connect_node_in_goal_list)
         while not node_in_start_list.parent_idx_ == None:
             
             solution.append(node_in_start_list)
@@ -331,20 +332,55 @@ class Planner:
         solution.append(self.start_node_)
         solution.reverse()
 
-        # Here, we miss a connection node (crab + zero_radius turn)
+        for node in solution:       
+            if len(self.final_trajectory_) == 0:
+                self.final_trajectory_.append(node)
+                continue
+            node.parent_idx_ = len(self.final_trajectory_) -1
+            self.final_trajectory_.append(node)
 
-        node_in_goal_list = copy.deepcopy(connect_node_in_goal_list)
+        # Here, we miss a connection node (crab + zero_radius turn)
+        # implement methods here directly, cuz member functions are not compatible now.
+        ""
+        # crab node
+        dist = math.sqrt((self.final_trajectory_[-1].x_ - node_in_goal_list.x_)**2 + (self.final_trajectory_[-1].y_ - node_in_goal_list.y_)**2)
+        dt = dist / self.max_travel_speed_
+        steer_angle = math.atan2(self.final_trajectory_[-1].y_ - node_in_goal_list.y_ , self.final_trajectory_[-1].x_ - node_in_goal_list.x_)
+        # compute wheel info
+        front_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)
+        rear_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)    
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
+            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=self.final_trajectory_[-1].yaw_, motion_mode="crab", parent_idx=len(self.final_trajectory_)-1)
+        self.final_trajectory_.append(new_node)
+        ""
+        # zero_radius turn node (Not Yet Finished)
+        # wheel_info, time_stamp
+        ""
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
+            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=node_in_goal_list.yaw_, motion_mode="turn", parent_idx=len(self.final_trajectory_)-1)
+        self.final_trajectory_.append(new_node)
+
         while not node_in_goal_list.parent_idx_ == None:
 
-            solution.append(node_in_goal_list)
+            node_in_goal_list.front_wheel_.travel_speed_ = -node_in_goal_list.front_wheel_.travel_speed_
+            node_in_goal_list.rear_wheel_.travel_speed_ = -node_in_goal_list.rear_wheel_.travel_speed_
+            front_wheel = copy.deepcopy(node_in_goal_list.front_wheel_)
+            rear_wheel = copy.deepcopy(node_in_goal_list.rear_wheel_)
+            x = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].x_
+            y = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].y_
+            yaw = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].yaw_
+
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + 10,
+                x=x, y=y, yaw=yaw, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
+            self.final_trajectory_.append(new_node)
             node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
 
-        solution.append(self.goal_node_)
-
-        return solution
-
         
-
 class Visualization:
     def __init__(self) -> None:
         self.fig, self.ax = plt.subplots()
@@ -367,6 +403,8 @@ class Visualization:
                 self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
             elif to_node.motion_mode_ == "connection":
                 self.plotConnectionPath(from_node=from_node, to_node=to_node)
+            elif to_node.motion_mode_ == "turn":
+                self.plotZeroRadiusTurnPath(from_node=from_node, to_node=to_node)
             else:
                 print("Plotting Error.")
 
@@ -388,6 +426,11 @@ class Visualization:
         pts_x = [from_node.x_, to_node.x_]
         pts_y = [from_node.y_, to_node.y_]
         self.ax.plot(pts_x, pts_y, 'm-')
+
+    def plotZeroRadiusTurnPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        pts_x = [from_node.x_, to_node.x_]
+        pts_y = [from_node.y_, to_node.y_]
+        self.ax.plot(pts_x, pts_y, 'yo')
 
     def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         pts_x = [from_node.x_, to_node.x_]
@@ -512,9 +555,10 @@ if __name__ == '__main__' :
         p.addObstacles(obs=obs)
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-    viz.plotPath(node_lists=node_lists_from_start)
-    viz.plotPath(node_lists=node_lists_from_goal)
-    viz.markAnswerNodes(node_lists=p.final_trajectory_)
+    # viz.plotPath(node_lists=node_lists_from_start)
+    # viz.plotPath(node_lists=node_lists_from_goal)
+    viz.plotPath(node_lists=p.final_trajectory_)
+    # viz.markAnswerNodes(node_lists=p.final_trajectory_)
     viz.plotObstacles(obstacles=obstacles)
 
     # for idx in range(len(node_lists) -1):
