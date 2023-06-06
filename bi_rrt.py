@@ -53,7 +53,9 @@ class Planner:
 
         self.node_lists_from_start_ = []
         self.node_lists_from_goal_ = []
-        self.tree_connection_dist_ = 10
+        self.tree_connection_dist_ = 5
+
+        self.final_trajectory_ = []
 
         self.obstacle_lists = []
 
@@ -309,12 +311,37 @@ class Planner:
             
             idx = dist_list.index(min(dist_list))
             connection_node = copy.deepcopy(self.node_lists_from_start_[idx])
+            self.final_trajectory_ = self.getFinalSolutionFromTwoNodeLists(connect_node_in_start_list=connection_node, connect_node_in_goal_list=self.node_lists_from_goal_[-1])
             connection_node.motion_mode_ = "connection"
             connection_node.parent_idx_ = len(self.node_lists_from_goal_) - 1
             self.node_lists_from_goal_.append(connection_node)
             return True
         else:
             return False
+        
+    def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
+
+        solution = []
+        node_in_start_list = copy.deepcopy(connect_node_in_start_list)
+        while not node_in_start_list.parent_idx_ == None:
+            
+            solution.append(node_in_start_list)
+            node_in_start_list = self.node_lists_from_start_[node_in_start_list.parent_idx_]
+
+        solution.append(self.start_node_)
+        solution.reverse()
+
+        # Here, we miss a connection node (crab + zero_radius turn)
+
+        node_in_goal_list = copy.deepcopy(connect_node_in_goal_list)
+        while not node_in_goal_list.parent_idx_ == None:
+
+            solution.append(node_in_goal_list)
+            node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
+
+        solution.append(self.goal_node_)
+
+        return solution
 
         
 
@@ -342,6 +369,11 @@ class Visualization:
                 self.plotConnectionPath(from_node=from_node, to_node=to_node)
             else:
                 print("Plotting Error.")
+
+    def markAnswerNodes(self, node_lists):
+
+        for node in node_lists:
+            self.ax.plot(node.x_, node.y_, "om")
         
     def plotVehicle(self, node_lists):
         
@@ -482,6 +514,7 @@ if __name__ == '__main__' :
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
     viz.plotPath(node_lists=node_lists_from_goal)
+    viz.markAnswerNodes(node_lists=p.final_trajectory_)
     viz.plotObstacles(obstacles=obstacles)
 
     # for idx in range(len(node_lists) -1):
