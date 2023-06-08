@@ -37,7 +37,8 @@ class GeneralizedBicycleModelNode:
                  front_wheel:wheelInfo, 
                  rear_wheel:wheelInfo, 
                  time_stamp:int, 
-                 x:float, y:float, yaw:float, 
+                 x:float, y:float, yaw:float,
+                 vx:float, vy:float, w:float,
                  motion_mode:str,
                  parent_idx) -> None:
         self.front_wheel_ = front_wheel
@@ -46,6 +47,9 @@ class GeneralizedBicycleModelNode:
         self.x_ = x
         self.y_ = y
         self.yaw_ = yaw
+        self.vx_ = vx
+        self.vy_ = vy
+        self.w_ = w
         self.motion_mode_ = motion_mode
         self.parent_idx_ = parent_idx
 
@@ -191,7 +195,7 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="crab", parent_idx=last_node_idx)
+            x=x, y=y, yaw=yaw, vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="crab", parent_idx=last_node_idx)
         
         return new_node
 
@@ -237,7 +241,7 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="differential", parent_idx=last_node_idx)
+            x=x, y=y, yaw=yaw,vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="differential", parent_idx=last_node_idx)
         
         return new_node
 
@@ -283,7 +287,7 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, motion_mode="ackermann", parent_idx=last_node_idx)
+            x=x, y=y, yaw=yaw, vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="ackermann", parent_idx=last_node_idx)
 
         return new_node
 
@@ -346,21 +350,29 @@ class Planner:
         dist = math.sqrt((self.final_trajectory_[-1].x_ - node_in_goal_list.x_)**2 + (self.final_trajectory_[-1].y_ - node_in_goal_list.y_)**2)
         dt = dist / self.max_travel_speed_
         steer_angle = math.atan2(self.final_trajectory_[-1].y_ - node_in_goal_list.y_ , self.final_trajectory_[-1].x_ - node_in_goal_list.x_)
+        crab_vx = self.max_travel_speed_ * math.cos(steer_angle)
+        crab_vy = self.max_travel_speed_ * math.sin(steer_angle)
+        crab_w = 0
         # compute wheel info
         front_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)
         rear_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)    
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=self.final_trajectory_[-1].yaw_, motion_mode="crab", parent_idx=len(self.final_trajectory_)-1)
+            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=self.final_trajectory_[-1].yaw_,
+            vx=crab_vx, vy=crab_vy, w=crab_w, motion_mode="crab", parent_idx=len(self.final_trajectory_)-1)
         self.final_trajectory_.append(new_node)
         ""
         # zero_radius turn node (Not Yet Finished)
         # wheel_info, time_stamp
         ""
+        turn_vx = 0
+        turn_vy = 0
+        turn_w = 0
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=node_in_goal_list.yaw_, motion_mode="turn", parent_idx=len(self.final_trajectory_)-1)
+            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=node_in_goal_list.yaw_, 
+            vx=turn_vx, vy=turn_vy, w=turn_w, motion_mode="turn", parent_idx=len(self.final_trajectory_)-1)
         self.final_trajectory_.append(new_node)
 
         while not node_in_goal_list.parent_idx_ == None:
@@ -372,13 +384,16 @@ class Planner:
             x = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].x_
             y = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].y_
             yaw = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].yaw_
+            vx = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vx_
+            vy = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vy_
+            w = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].w_
 
             dt = node_in_goal_list.time_stamp_ - self.node_lists_from_goal_[node_in_goal_list.parent_idx_].time_stamp_
 
             # make new_node
             new_node = GeneralizedBicycleModelNode(
                 front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-                x=x, y=y, yaw=yaw, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
+                x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
             self.final_trajectory_.append(new_node)
             node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
 
@@ -512,13 +527,16 @@ class Writer:
         # 開啟輸出的 CSV 檔案
         with open('output.csv', 'w', newline='') as csvfile:
             writer = csv.writer(csvfile)
-            writer.writerow(['X', 'Y', 'YAW', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp'])
+            writer.writerow(['X', 'Y', 'YAW', 'VX', 'VY', 'W', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp'])
 
             for node in trajectory:
                 writer.writerow([ 
                     node.x_, 
                     node.y_,
                     node.yaw_,
+                    node.vx_, 
+                    node.vy_,
+                    node.w_,
                     node.front_wheel_.steer_angle_,
                     node.front_wheel_.travel_speed_,
                     node.rear_wheel_.steer_angle_,
@@ -532,21 +550,23 @@ def makeStartNode() -> GeneralizedBicycleModelNode:
     rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
     time_stamp = 0
     x, y, yaw = 0, 0, 0
+    vx, vy, w = 0, 0, 0
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode="None", parent_idx=None)
 
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
     rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
     time_stamp = 0
-    x, y, yaw = 70, 70, 0
+    x, y, yaw = 20, 20, 0
+    vx, vy, w = 0, 0, 0
 
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w,  motion_mode="None", parent_idx=None)
 
 def makeObstacles():
     
@@ -574,8 +594,8 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     obstacles = makeObstacles()
     
-    for obs in obstacles:
-        p.addObstacles(obs=obs)
+    # for obs in obstacles:
+    #     p.addObstacles(obs=obs)
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     # viz.plotPath(node_lists=node_lists_from_start)
