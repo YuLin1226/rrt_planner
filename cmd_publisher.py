@@ -41,9 +41,8 @@ class CommandPublisher:
 
                 self.node_lists_.append(row)
             # Node List Info:
-            # x | y | yaw | front_wheel: angle | front_wheel: speed | rear_wheel: angle | rear_wheel: speed  | time_stamp
+            # x | y | yaw | vx | vy | w | front_wheel: angle | front_wheel: speed | rear_wheel: angle | rear_wheel: speed  | time_stamp
         
-            
     def prepareRobotCommand(self) -> Twist:
         
         if self.first_time_pub_:
@@ -54,16 +53,19 @@ class CommandPublisher:
         for node in self.node_lists_:
 
             current_time = self.getTimeNow() - self.t0_
-            if current_time > float(node[7]):
+            if current_time > float(node[10]):
                 nth += 1
             else:
                 break
 
-        front_wheel_angle = float(self.node_lists_[nth][3])
-        front_wheel_speed = float(self.node_lists_[nth][4])
-        rear_wheel_angle = float(self.node_lists_[nth][5])
-        rear_wheel_speed = float(self.node_lists_[nth][6])
-        vx, vy, w = self.gbm_.computeSystemCommand(front_steer=front_wheel_angle, front_speed=front_wheel_speed, rear_steer=rear_wheel_angle, rear_speed=rear_wheel_speed)
+        # front_wheel_angle = float(self.node_lists_[nth][6])
+        # front_wheel_speed = float(self.node_lists_[nth][7])
+        # rear_wheel_angle = float(self.node_lists_[nth][8])
+        # rear_wheel_speed = float(self.node_lists_[nth][9])
+        # vx, vy, w = self.gbm_.computeSystemCommand(front_steer=front_wheel_angle, front_speed=front_wheel_speed, rear_steer=rear_wheel_angle, rear_speed=rear_wheel_speed)
+        vx = float(self.node_lists_[nth][3])
+        vy = float(self.node_lists_[nth][4])
+        w = float(self.node_lists_[nth][5])
 
         twist = Twist()
         twist.linear.x = vx
