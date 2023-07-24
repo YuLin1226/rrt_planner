@@ -512,7 +512,7 @@ class Writer:
         # 開啟輸出的 CSV 檔案
         with open('output.csv', 'w', newline='') as csvfile:
             writer = csv.writer(csvfile)
-            writer.writerow(['X', 'Y', 'YAW', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp'])
+            writer.writerow(['X', 'Y', 'YAW', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp', 'Mode'])
 
             for node in trajectory:
                 writer.writerow([ 
@@ -523,7 +523,8 @@ class Writer:
                     node.front_wheel_.travel_speed_,
                     node.rear_wheel_.steer_angle_,
                     node.rear_wheel_.travel_speed_,
-                    node.time_stamp_
+                    node.time_stamp_,
+                    node.motion_mode_
                     ])
             
 def makeStartNode() -> GeneralizedBicycleModelNode:
