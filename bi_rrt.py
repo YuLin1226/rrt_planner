@@ -149,13 +149,56 @@ class Planner:
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
         mode_select = random.uniform(0.0, 0.99)
-        if mode_select < 0.05:
-            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        elif mode_select >= 0.05 and mode_select < 0.1:
-            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        else:
-            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        if mode_select < 0.1:
+            # This prob is for "reset", 
+            # node expand can start from any type of node with adding a prepare node before the new_node.
+            pass
         
+        if from_start_node:
+            last_node = self.node_lists_from_start_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+        else:
+            last_node = self.node_lists_from_goal_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+
+        if last_node_type == "crab":
+            # Can swith to diff or ackermann or remain crab
+            can_switch_to_diff, can_switch_to_ackermann = self.canCrabSwitchMode(last_node)
+            if can_switch_to_diff:
+                if random.uniform(0.0, 1.0) > 0.5:
+                    new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                else:
+                    new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            elif can_switch_to_ackermann:
+                if random.uniform(0.0, 1.0) > 0.5:
+                    new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                else:
+                    new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            else:
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        if last_node_type == "diff":
+            # can switch to crab or remain diff
+            can_switch_to_crab = self.canDifferentialSwitchMode(last_node)
+            if can_switch_to_crab:
+                if random.uniform(0.0, 1.0) > 0.5:
+                    new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                else:
+                    new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            else:
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        if last_node_type == "ackermann":
+            # can switch to crab or remain ackermann
+            can_switch_to_crab = self.canAckermannSwitchMode(last_node)
+            if can_switch_to_crab:
+                if random.uniform(0.0, 1.0) > 0.5:
+                    new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                else:
+                    new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            else:
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
         # check obs collision
         for obs in self.obstacle_lists:
             if obs.checkCollision(new_node.x_, new_node.y_):
@@ -165,6 +208,54 @@ class Planner:
             self.node_lists_from_start_.append(new_node)
         else:
             self.node_lists_from_goal_.append(new_node)
+
+    def canCrabSwitchMode(self, node):
+
+        can_switch_to_diff = False
+        can_switch_to_ackermann = False
+
+        # Cuz in crab the info of front_wheel is the same as the one of rear_wheel,
+        # we can use the front_wheel's info only to check the switch logic.
+        front_wheel = node.front_wheel_
+
+        if (front_wheel.steer_angle_ + self.steer_angle_inc_rate_ * self.dt_ >=  math.pi/2 or
+            front_wheel.steer_angle_ - self.steer_angle_inc_rate_ * self.dt_ <= -math.pi/2):
+           can_switch_to_diff = True
+
+        if front_wheel.steer_angle_ >= 0:
+            if front_wheel.steer_angle_ - self.steer_angle_inc_rate_ * self.dt_ <= 0:
+                can_switch_to_ackermann = True
+        else:
+            if front_wheel.steer_angle_ + self.steer_angle_inc_rate_ * self.dt_ >= 0:
+                can_switch_to_ackermann = True
+
+        return can_switch_to_diff, can_switch_to_ackermann
+    
+    def canAckermannSwitchMode(self, node):
+        
+        can_switch_to_crab = False
+
+        front_wheel = node.front_wheel_
+        rear_wheel = node.rear_wheel_
+
+        dsteer = abs(front_wheel.steer_angle_ - rear_wheel.steer_angle_)
+        if dsteer <= 2 * self.steer_angle_inc_rate_ * self.dt_:
+            can_switch_to_crab = True
+
+        return can_switch_to_crab
+    
+    def canDifferentialSwitchMode(self, node):
+
+        can_switch_to_crab = False
+
+        front_wheel = node.front_wheel_
+        rear_wheel = node.rear_wheel_
+
+        dspeed = abs(front_wheel.travel_speed_ - rear_wheel.travel_speed_)
+        if dspeed <= 2 * self.travel_speed_inc_rate_ * self.dt_:
+            can_switch_to_crab = True
+
+        return can_switch_to_crab
 
     def makeCrabMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
         
