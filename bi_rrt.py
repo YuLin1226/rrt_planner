@@ -138,6 +138,14 @@ class Planner:
             idx = dist_list.index(min(dist_list))
         return idx
     
+    def getNodeType(self, idx, from_start_node:bool) -> str:
+
+        if from_start_node:
+            node = self.node_lists_from_start_[idx]
+        else:
+            node = self.node_lists_from_goal_[idx]
+        return node.motion_mode_
+    
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
         mode_select = random.uniform(0.0, 0.99)
