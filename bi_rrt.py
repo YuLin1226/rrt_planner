@@ -70,6 +70,9 @@ class Planner:
         self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
         self.max_travel_speed_ = 0.5
         self.max_steer_angle_per_loop_ = math.pi / 180 * 20
+        self.travel_speed_inc_rate_ = 0.2
+        self.steer_angle_inc_rate_ = np.deg2rad(30)
+        self.dt_ = 0.2
         self.search_area_ = [[-10,100], [-10,100]]
         self.tolerance_ = 1
         self.iteration_nums_ = 1000
