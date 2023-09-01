@@ -234,3 +234,10 @@ def updatePolynomial(an_guess, bn, cn, T=5, vmin=0.0, vmax=0.5, acc=0.5):
     print("min df =", min_df_val)
 
     return x_optimal
+
+def calculateBn(last_an, last_bn, T=5):
+    return last_bn + 2*T*last_an
+
+def calculateCn(last_an, last_bn, last_cn, T=5):
+    return last_cn + last_an*T**2 + last_bn*T
+
