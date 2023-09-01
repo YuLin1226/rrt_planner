@@ -6,7 +6,7 @@ from scipy.optimize import minimize
 import random
 
 
-def feasible_region(a, b, c, T, vmin, vmax):
+def feasible_region(an_guess, a, b, c, T, vmin, vmax):
     
     def constraint1(xy, b, c, vmin):
         x, y = xy
@@ -41,8 +41,13 @@ def feasible_region(a, b, c, T, vmin, vmax):
 
     bounds = [(None, None), (0, None)]  # x is unbounded, y >= 0
 
-    init_x = random.uniform(0, 1)
-    init_y = random.uniform(0, T)
+    if an_guess is None:
+        init_x = random.uniform(0, 1)
+        init_y = random.uniform(0, T)
+    else:
+        init_x = random.uniform(0, an_guess)
+        init_y = random.uniform(0, T)
+
 
     initial_guess = [init_x, init_y]  # Initial guess for x and y
 
@@ -241,3 +246,34 @@ def calculateBn(last_an, last_bn, T=5):
 def calculateCn(last_an, last_bn, last_cn, T=5):
     return last_cn + last_an*T**2 + last_bn*T
 
+if __name__ == '__main__':
+
+    print("--- 1st ---")
+    bn0 = 0
+    cn0 = 0
+    an0 = updatePolynomial(None, bn0, cn0)
+    print("an0 =", an0)
+
+    print("--- 2nd ---")
+    bn1 = calculateBn(an0, bn0)
+    cn1 = calculateCn(an0, bn0, cn0)
+    an1 = updatePolynomial(an0, bn1, cn1)
+    print("bn1 =", bn1)
+    print("cn1 =", cn1)
+    print("an1 =", an1)
+
+    print("---3rd ---")
+    bn2 = calculateBn(an1, bn1)
+    cn2 = calculateCn(an1, bn1, cn1)
+    an2 = updatePolynomial(an1, bn2, cn2)
+    print("bn2 =", bn2)
+    print("cn2 =", cn2)
+    print("an2 =", an2)
+
+    print("---4rd ---")
+    bn3 = calculateBn(an2, bn2)
+    cn3 = calculateCn(an2, bn2, cn2)
+    an3 = updatePolynomial(an2, bn3, cn3)
+    print("bn3 =", bn3)
+    print("cn3 =", cn3)
+    print("an3 =", an3)
