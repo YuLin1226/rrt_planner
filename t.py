@@ -173,68 +173,64 @@ def find_df_min(a, b, T):
     else:
         return None
 
-# User inputs
-a = 0.5
-b = 0
-c = 0
-T = 5
-vmin = 0.0
-vmax = 0.5
+def updatePolynomial(an_guess, bn, cn, T=5, vmin=0.0, vmax=0.5, acc=0.5):
 
-flag1 = False
-flag2 = False
-flag3 = False
-flag4 = False
+    flag1 = False
+    flag2 = False
+    flag3 = False
+    flag4 = False
 
-while (not flag1 or not flag2 or not flag3 or not flag4):
-
-    feasible_solution = feasible_region(a, b, c, T, vmin, vmax)
-    if feasible_solution is not None:
-        x_optimal, y_optimal = feasible_solution
-    else:
-        continue
-
-    max_val_solution = find_f_max(x_optimal, b, c, T)
-    if max_val_solution is not None:
-        max_val = max_val_solution
-        if max_val <= vmax:
-            flag1 = True
+    while (not flag1 or not flag2 or not flag3 or not flag4):
+    
+        feasible_solution = feasible_region(an_guess, acc, bn, cn, T, vmin, vmax)
+        if feasible_solution is not None:
+            x_optimal, y_optimal = feasible_solution
         else:
             continue
-    else:
-        continue
 
-    min_val_solution = find_f_min(x_optimal, b, c, T)
-    if min_val_solution is not None:
-        min_val = min_val_solution
-        if min_val >= vmin:
-            flag2 = True
+        max_val_solution = find_f_max(x_optimal, bn, cn, T)
+        if max_val_solution is not None:
+            max_val = max_val_solution
+            if max_val <= vmax:
+                flag1 = True
+            else:
+                continue
         else:
             continue
-    else:
-        continue
 
-    max_df_val_solution = find_df_max(x_optimal, b, T)
-    if max_df_val_solution is not None:
-        max_df_val = max_df_val_solution
-        if max_df_val <= a:
-            flag3 = True
+        min_val_solution = find_f_min(x_optimal, bn, cn, T)
+        if min_val_solution is not None:
+            min_val = min_val_solution
+            if min_val >= vmin:
+                flag2 = True
+            else:
+                continue
         else:
             continue
-    else:
-        continue
 
-    min_df_val_solution = find_df_min(x_optimal, b, T)
-    if min_df_val_solution is not None:
-        min_df_val = min_df_val_solution
-        if min_df_val >= -a:
-            flag4 = True
+        max_df_val_solution = find_df_max(x_optimal, bn, T)
+        if max_df_val_solution is not None:
+            max_df_val = max_df_val_solution
+            if max_df_val <= acc:
+                flag3 = True
+            else:
+                continue
         else:
             continue
-    else:
-        continue
 
-print("max =", max_val)
-print("min =", min_val)
-print("max df =", max_df_val)
-print("min df =", min_df_val)
+        min_df_val_solution = find_df_min(x_optimal, bn, T)
+        if min_df_val_solution is not None:
+            min_df_val = min_df_val_solution
+            if min_df_val >= -acc:
+                flag4 = True
+            else:
+                continue
+        else:
+            continue
+
+    print("max =", max_val)
+    print("min =", min_val)
+    print("max df =", max_df_val)
+    print("min df =", min_df_val)
+
+    return x_optimal
