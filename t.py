@@ -5,31 +5,33 @@ import numpy as np
 from scipy.optimize import minimize
 import random
 
-def constraint1(xy, b, c, vmin):
-    x, y = xy
-    return x * y**2 + b * y + c - vmin
-
-def constraint2(xy, b, c, vmax):
-    x, y = xy
-    return -x * y**2 - b * y - c + vmax
-
-def constraint3(xy, a, b):
-    x, y = xy
-    return 2 * x * y + b + a
-
-def constraint4(xy, a, b):
-    x, y = xy
-    return -2 * x * y - b + a
-
-def constraint5(xy):
-    x, y = xy
-    return y
-
-def constraint6(xy, T):
-    x, y = xy
-    return T - y
 
 def feasible_region(a, b, c, T, vmin, vmax):
+    
+    def constraint1(xy, b, c, vmin):
+        x, y = xy
+        return x * y**2 + b * y + c - vmin
+
+    def constraint2(xy, b, c, vmax):
+        x, y = xy
+        return -x * y**2 - b * y - c + vmax
+
+    def constraint3(xy, a, b):
+        x, y = xy
+        return 2 * x * y + b + a
+
+    def constraint4(xy, a, b):
+        x, y = xy
+        return -2 * x * y - b + a
+
+    def constraint5(xy):
+        x, y = xy
+        return y
+
+    def constraint6(xy, T):
+        x, y = xy
+        return T - y
+    
     constraints = ({'type': 'ineq', 'fun': constraint1, 'args': (b, c, vmin)},
                    {'type': 'ineq', 'fun': constraint2, 'args': (b, c, vmax)},
                    {'type': 'ineq', 'fun': constraint3, 'args': (a, b)},
@@ -39,7 +41,7 @@ def feasible_region(a, b, c, T, vmin, vmax):
 
     bounds = [(None, None), (0, None)]  # x is unbounded, y >= 0
 
-    init_x = random.uniform(0, 1000)
+    init_x = random.uniform(0, 1)
     init_y = random.uniform(0, T)
 
     initial_guess = [init_x, init_y]  # Initial guess for x and y
@@ -51,23 +53,188 @@ def feasible_region(a, b, c, T, vmin, vmax):
     else:
         return None
 
+def find_f_max(a, b, c, T):
+
+    def objective_function(t, a, b, c):
+        x = t
+        return -(a*(x**2) + b *x + c)
+
+    def constraint1(t):
+        x = t
+        return x
+
+    def constraint2(t, T):
+        x= t
+        return T - x
+
+    constraints = ({'type': 'ineq', 'fun': constraint1},
+                   {'type': 'ineq', 'fun': constraint2, 'args': (T,)})
+    
+    bounds = [(0, None)]  # x is unbounded, y >= 0
+
+    init_x = random.uniform(0, T)
+
+    initial_guess = [init_x]  # Initial guess for x and y
+
+    result = minimize(objective_function, initial_guess, args=(a, b, c), bounds=bounds, constraints=constraints)
+
+    if result.success:
+        return -result.fun
+    else:
+        return None
+
+def find_f_min(a, b, c, T):
+
+    def objective_function(t, a, b, c):
+        x = t
+        return (a*(x**2) + b *x + c)
+
+    def constraint1(t):
+        x = t
+        return x
+
+    def constraint2(t, T):
+        x= t
+        return T - x
+
+    constraints = ({'type': 'ineq', 'fun': constraint1},
+                   {'type': 'ineq', 'fun': constraint2, 'args': (T,)})
+    
+    bounds = [(0, None)]  # x is unbounded, y >= 0
+
+    init_x = random.uniform(0, T)
+
+    initial_guess = [init_x]  # Initial guess for x and y
+
+    result = minimize(objective_function, initial_guess, args=(a, b, c), bounds=bounds, constraints=constraints)
+
+    if result.success:
+        return -result.fun
+    else:
+        return None
+
+def find_df_max(a, b, T):
+
+    def objective_function(t, a, b):
+        x = t
+        return -(2*a*x + b)
+
+    def constraint1(t):
+        x = t
+        return x
+
+    def constraint2(t, T):
+        x= t
+        return T - x
+
+    constraints = ({'type': 'ineq', 'fun': constraint1},
+                   {'type': 'ineq', 'fun': constraint2, 'args': (T,)})
+    
+    bounds = [(0, None)]  # x is unbounded, y >= 0
+
+    init_x = random.uniform(0, T)
+
+    initial_guess = [init_x]  # Initial guess for x and y
+
+    result = minimize(objective_function, initial_guess, args=(a, b), bounds=bounds, constraints=constraints)
+
+    if result.success:
+        return -result.fun
+    else:
+        return None
+    
+def find_df_min(a, b, T):
+
+    def objective_function(t, a, b):
+        x = t
+        return (2*a*x + b)
+
+    def constraint1(t):
+        x = t
+        return x
+
+    def constraint2(t, T):
+        x= t
+        return T - x
+
+    constraints = ({'type': 'ineq', 'fun': constraint1},
+                   {'type': 'ineq', 'fun': constraint2, 'args': (T,)})
+    
+    bounds = [(0, None)]  # x is unbounded, y >= 0
+
+    init_x = random.uniform(0, T)
+
+    initial_guess = [init_x]  # Initial guess for x and y
+
+    result = minimize(objective_function, initial_guess, args=(a, b), bounds=bounds, constraints=constraints)
+
+    if result.success:
+        return -result.fun
+    else:
+        return None
+
 # User inputs
-a = 0.3
+a = 0.5
 b = 0
 c = 0
 T = 5
 vmin = 0.0
 vmax = 0.5
 
-for i in range(5):
-    print("---------------------------------------------------")
-    # Call the function to determine feasible solution
-    feasible_solution = feasible_region(a, b, c, T, vmin, vmax)
+flag1 = False
+flag2 = False
+flag3 = False
+flag4 = False
 
+while (not flag1 or not flag2 or not flag3 or not flag4):
+
+    feasible_solution = feasible_region(a, b, c, T, vmin, vmax)
     if feasible_solution is not None:
         x_optimal, y_optimal = feasible_solution
-        print("Feasible solution found:")
-        print("x =", x_optimal)
-        print("y =", y_optimal)
     else:
-        print("No feasible solution found.")
+        continue
+
+    max_val_solution = find_f_max(x_optimal, b, c, T)
+    if max_val_solution is not None:
+        max_val = max_val_solution
+        if max_val <= vmax:
+            flag1 = True
+        else:
+            continue
+    else:
+        continue
+
+    min_val_solution = find_f_min(x_optimal, b, c, T)
+    if min_val_solution is not None:
+        min_val = min_val_solution
+        if min_val >= vmin:
+            flag2 = True
+        else:
+            continue
+    else:
+        continue
+
+    max_df_val_solution = find_df_max(x_optimal, b, T)
+    if max_df_val_solution is not None:
+        max_df_val = max_df_val_solution
+        if max_df_val <= a:
+            flag3 = True
+        else:
+            continue
+    else:
+        continue
+
+    min_df_val_solution = find_df_min(x_optimal, b, T)
+    if min_df_val_solution is not None:
+        min_df_val = min_df_val_solution
+        if min_df_val >= -a:
+            flag4 = True
+        else:
+            continue
+    else:
+        continue
+
+print("max =", max_val)
+print("min =", min_val)
+print("max df =", max_df_val)
+print("min df =", min_df_val)
