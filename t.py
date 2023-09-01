@@ -3,6 +3,7 @@
 
 import numpy as np
 from scipy.optimize import minimize
+import matplotlib.pyplot as plt
 import random
 
 
@@ -246,6 +247,26 @@ def calculateBn(last_an, last_bn, T=5):
 def calculateCn(last_an, last_bn, last_cn, T=5):
     return last_cn + last_an*T**2 + last_bn*T
 
+def plotFun(an, bn, cn, T=5):
+
+    fig, ax = plt.subplots(2, 1)
+    t = np.linspace(0, T, 100)  # You can adjust the number of points (100 in this example)
+
+    for a, b, c, i in zip(an, bn, cn, range(len(an))):
+
+        offset = i*T
+        f = a * t**2 + b * t + c
+        ax[0].plot(t+offset, f, color='b')
+        df = 2 * a * t + b
+        ax[1].plot(t+offset, df, color='b')
+
+    ax[0].set_xlabel('t')
+    ax[0].set_ylabel('f(t)')
+    ax[0].grid(True)
+    ax[1].set_xlabel('t')
+    ax[1].set_ylabel('df(t)')
+    ax[1].grid(True)
+
 if __name__ == '__main__':
 
     print("--- 1st ---")
@@ -270,10 +291,4 @@ if __name__ == '__main__':
     print("cn2 =", cn2)
     print("an2 =", an2)
 
-    print("---4rd ---")
-    bn3 = calculateBn(an2, bn2)
-    cn3 = calculateCn(an2, bn2, cn2)
-    an3 = updatePolynomial(an2, bn3, cn3)
-    print("bn3 =", bn3)
-    print("cn3 =", cn3)
-    print("an3 =", an3)
+    plt.show()
