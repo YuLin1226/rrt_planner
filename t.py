@@ -285,28 +285,83 @@ def plotTest():
     cn = [cn0, cn1, cn2, cn3]
     plotFun(an, bn, cn)
     plt.show()
+
+def calculateAn(df0, f_max=0.5, T=5):
+
+    """
+    f(x)  = an * x^2 + bn * x + cn
+    df(x) = 2 * an * x + bn
+    f(0)  = cn
+    df(0) = bn
+    """
+    def randomSelectDfT(x1, x2):
+        return random.uniform(x1, x2)
+    df_max = f_max / T
+    if df0 == 0:
+        dfT = randomSelectDfT(0, df_max)
+    elif df0 > 0:
+        dfT = randomSelectDfT(0, -df_max)
+    else:
+        dfT = randomSelectDfT(0, df_max)
+    an = (dfT - df0) / (2 * T)
+    return an
+
+def printFunction(an, bn, cn):
+
+    print("%f t**2 + %f t + %f"%(an, bn, cn))
+
+def main1():
+
+    AN, BN, CN = [], [], []
+    N = 8
+    for i in range(N):
+        print("--- No. %i loop ---"%(i+1))
+        if i == 0:
+            cn0 = 0
+            bn0 = 0
+            an0 = calculateAn(bn0)
+        else:
+            bn1 = calculateBn(an0, bn0, 5)
+            cn1 = calculateCn(an0, bn0, cn0)
+            an1 = calculateAn(bn1)
+            an0 = an1
+            bn0 = bn1
+            cn0 = cn1
+        printFunction(an0, bn0, cn0)
+        AN.append(an0)
+        BN.append(bn0)
+        CN.append(cn0)
+
+    plotFun(AN, BN, CN)
+    plt.show()
+
+
+
 if __name__ == '__main__':
 
-    print("--- 1st ---")
-    bn0 = 0
-    cn0 = 0
-    an0 = updatePolynomial(None, bn0, cn0)
-    print("an0 =", an0)
+    main1()
 
-    print("--- 2nd ---")
-    bn1 = calculateBn(an0, bn0)
-    cn1 = calculateCn(an0, bn0, cn0)
-    an1 = updatePolynomial(an0, bn1, cn1)
-    print("bn1 =", bn1)
-    print("cn1 =", cn1)
-    print("an1 =", an1)
 
-    print("---3rd ---")
-    bn2 = calculateBn(an1, bn1)
-    cn2 = calculateCn(an1, bn1, cn1)
-    an2 = updatePolynomial(an1, bn2, cn2)
-    print("bn2 =", bn2)
-    print("cn2 =", cn2)
-    print("an2 =", an2)
+    # print("--- 1st ---")
+    # bn0 = 0
+    # cn0 = 0
+    # an0 = updatePolynomial(None, bn0, cn0)
+    # print("an0 =", an0)
 
-    plt.show()
+    # print("--- 2nd ---")
+    # bn1 = calculateBn(an0, bn0)
+    # cn1 = calculateCn(an0, bn0, cn0)
+    # an1 = updatePolynomial(an0, bn1, cn1)
+    # print("bn1 =", bn1)
+    # print("cn1 =", cn1)
+    # print("an1 =", an1)
+
+    # print("---3rd ---")
+    # bn2 = calculateBn(an1, bn1)
+    # cn2 = calculateCn(an1, bn1, cn1)
+    # an2 = updatePolynomial(an1, bn2, cn2)
+    # print("bn2 =", bn2)
+    # print("cn2 =", cn2)
+    # print("an2 =", an2)
+
+    # plt.show()
