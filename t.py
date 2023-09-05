@@ -286,25 +286,48 @@ def plotTest():
     plotFun(an, bn, cn)
     plt.show()
 
-def calculateAn(df0, f_max=0.5, T=5):
+def calculateAn(f0, df0, f_max=0.5, T=5):
 
-    """
-    f(x)  = an * x^2 + bn * x + cn
-    df(x) = 2 * an * x + bn
-    f(0)  = cn
-    df(0) = bn
-    """
+    def calculateRatio(x, y):
+        return abs(x/y)
     def randomSelectDfT(x1, x2):
         return random.uniform(x1, x2)
+    
     df_max = f_max / T
     if df0 == 0:
         dfT = randomSelectDfT(0, df_max)
     elif df0 > 0:
-        dfT = randomSelectDfT(0, -df_max)
+        # 折線向下，先看df + a區會不會大於fmax
+        # 然後再看df + a + b區會不會小於0
+        delta = df0 * T / 2 # delta > 0
+        ratio = calculateRatio(f_max - f0, delta)
+        print("df0 > 0, ratio = ", ratio)
+        if ratio > 1:
+            # f_max - f0 > ratio * delta
+            dfT = randomSelectDfT(0, -df_max)
+        else:
+            # a區最大值為 delta * ratio
+            # f_max - f0 <= ratio * delta
+            dfT = randomSelectDfT(0, df0 * (1 - 1 / ratio))
     else:
-        dfT = randomSelectDfT(0, df_max)
+        # 折線向上，先看df+a區會不會小於0
+        # 然後再看df + a +b區會不會大於fmax
+        delta = df0 * T / 2 # delta < 0 
+        ratio = calculateRatio(f0, delta)
+        print("df0 < 0, ratio = -", ratio)
+        if ratio > 1:
+            # f0 > ratio * delta
+            dfT = randomSelectDfT(0, df_max)
+        else:
+            # f0 <= ratio * delta
+            dfT = randomSelectDfT(0, df0 * (1 - 1 / ratio))
+    
+    print("dfT =", dfT)
     an = (dfT - df0) / (2 * T)
     return an
+
+
+
 
 def printFunction(an, bn, cn):
 
@@ -319,11 +342,11 @@ def main1():
         if i == 0:
             cn0 = 0
             bn0 = 0
-            an0 = calculateAn(bn0)
+            an0 = calculateAn(cn0, bn0)
         else:
             bn1 = calculateBn(an0, bn0, 5)
             cn1 = calculateCn(an0, bn0, cn0)
-            an1 = calculateAn(bn1)
+            an1 = calculateAn(cn1, bn1)
             an0 = an1
             bn0 = bn1
             cn0 = cn1
