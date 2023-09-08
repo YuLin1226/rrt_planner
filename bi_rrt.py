@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from general_bicycle_model import GeneralBicycleModel
 import csv
-
+from generate_random_polynomial import RandomPolynomial
 
 class Obstacle:
     def __init__(self, x:float, y:float, radius:float, flation_dist:float) -> None:
