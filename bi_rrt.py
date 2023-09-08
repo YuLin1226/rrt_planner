@@ -27,10 +27,16 @@ class Obstacle:
         else:
             return False
 
+class Polynomial:
+    def __init__(self, a, b, c) -> None:
+        self.a = a
+        self.b = b
+        self.c = c
+
 class wheelInfo:
-    def __init__(self, travel_speed, steer_angle) -> None:
-        self.travel_speed_ = travel_speed
-        self.steer_angle_ = steer_angle
+    def __init__(self, travel_polynomial, steer_polynomial) -> None:
+        self.travel_polynomial_ = travel_polynomial
+        self.steer_polynomial_ = steer_polynomial
 
 class GeneralizedBicycleModelNode:
     def __init__(self, 
