@@ -179,7 +179,7 @@ def find_df_min(a, b, T):
     else:
         return None
 
-def updatePolynomial(an_guess, bn, cn, T=5, vmin=0.0, vmax=0.5, acc=0.5):
+def updatePolynomial(an_guess, bn, cn, T=2.5, vmin=0.0, vmax=0.5, acc=0.5):
 
     flag1 = False
     flag2 = False
@@ -241,13 +241,13 @@ def updatePolynomial(an_guess, bn, cn, T=5, vmin=0.0, vmax=0.5, acc=0.5):
 
     return x_optimal
 
-def calculateBn(last_an, last_bn, T=5):
+def calculateBn(last_an, last_bn, T=2.5):
     return last_bn + 2*T*last_an
 
-def calculateCn(last_an, last_bn, last_cn, T=5):
+def calculateCn(last_an, last_bn, last_cn, T=2.5):
     return last_cn + last_an*T**2 + last_bn*T
 
-def plotFun(an, bn, cn, T=5):
+def plotFun(an, bn, cn, T=2.5):
 
     fig, ax = plt.subplots(2, 1)
     t = np.linspace(0, T, 100)  # You can adjust the number of points (100 in this example)
@@ -286,48 +286,19 @@ def plotTest():
     plotFun(an, bn, cn)
     plt.show()
 
-def calculateAn(f0, df0, f_max=0.5, T=5):
+def calculateAn(f0, df0, f_max=0.5, T=2.5):
 
-    def calculateRatio(x, y):
-        return abs(x/y)
-    def randomSelectDfT(x1, x2):
-        return random.uniform(x1, x2)
+    # do 2nd times, each loop for 0.5T.
     
-    df_max = f_max / T
     if df0 == 0:
-        dfT = randomSelectDfT(0, df_max)
-    elif df0 > 0:
-        # 折線向下，先看df + a區會不會大於fmax
-        # 然後再看df + a + b區會不會小於0
-        delta = df0 * T / 2 # delta > 0
-        ratio = calculateRatio(f_max - f0, delta)
-        print("df0 > 0, ratio = ", ratio)
-        if ratio > 1:
-            # f_max - f0 > ratio * delta
-            dfT = randomSelectDfT(0, -df_max)
-        else:
-            # a區最大值為 delta * ratio
-            # f_max - f0 <= ratio * delta
-            dfT = randomSelectDfT(0, df0 * (1 - 1 / ratio))
+        ub = (f_max - f0) / T
+        lb = -f0 / T
+        dfT = random.uniform(lb, ub)
     else:
-        # 折線向上，先看df+a區會不會小於0
-        # 然後再看df + a +b區會不會大於fmax
-        delta = df0 * T / 2 # delta < 0 
-        ratio = calculateRatio(f0, delta)
-        print("df0 < 0, ratio = -", ratio)
-        if ratio > 1:
-            # f0 > ratio * delta
-            dfT = randomSelectDfT(0, df_max)
-        else:
-            # f0 <= ratio * delta
-            dfT = randomSelectDfT(0, df0 * (1 - 1 / ratio))
-    
-    print("dfT =", dfT)
+        dfT = 0
+
     an = (dfT - df0) / (2 * T)
     return an
-
-
-
 
 def printFunction(an, bn, cn):
 
@@ -336,7 +307,8 @@ def printFunction(an, bn, cn):
 def main1():
 
     AN, BN, CN = [], [], []
-    N = 8
+    N = 20
+    T = 2.5
     for i in range(N):
         print("--- No. %i loop ---"%(i+1))
         if i == 0:
@@ -344,7 +316,7 @@ def main1():
             bn0 = 0
             an0 = calculateAn(cn0, bn0)
         else:
-            bn1 = calculateBn(an0, bn0, 5)
+            bn1 = calculateBn(an0, bn0)
             cn1 = calculateCn(an0, bn0, cn0)
             an1 = calculateAn(cn1, bn1)
             an0 = an1
