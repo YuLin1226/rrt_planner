@@ -414,6 +414,36 @@ class Planner:
             y = (math.sin(last_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(last_node.yaw_) - math.cos(yaw)) * icr[1] + last_node.y_
         return x, y, yaw
     
+    def computeNextNodePose(self, last_node: GeneralizedBicycleModelNode, vx:float, vy:float, w:float, T:float):
+        "A node has 2 polynomial sets."
+        pass 
+        
+        "First polynomial set"
+        # # Split time interval
+        # num_interval = 100
+        # t = np.linspace(0, T, num_interval+1) 
+        # dt = T / num_interval
+        # x = last_node.x_
+        # y = last_node.y_
+        # yaw = last_node.yaw_
+        # for i in range(t):
+        #     vx = 
+        #     vy = 
+        #     w = 
+        #     x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+        #     y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+        #     yaw = yaw + w * dt
+        "Second polynomial set"
+        # for i in range(t):
+        #     vx = 
+        #     vy = 
+        #     w = 
+        #     x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+        #     y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+        #     yaw = yaw + w * dt
+        # return x, y, yaw
+
+
     def checkConnection(self):
         
         dist_list = [math.sqrt((node.x_ - self.node_lists_from_goal_[-1].x_)**2 + (node.y_ - self.node_lists_from_goal_[-1].y_)**2)
