@@ -270,6 +270,12 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
+
+
+        # 1. 先拿前一個節點的函數
+        # 2. 用Generate_random_polynomial的方法來造 2 個函數（看要不要寫成 call 1 次就會吐2個set）
+        # 3. 然後餵進去給 computeNextNodePose
+        # 4. 最後做成New Node
         # make vel
         steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - self.max_steer_angle_per_loop_,
                                      np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + self.max_steer_angle_per_loop_)
