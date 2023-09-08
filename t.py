@@ -286,14 +286,18 @@ def plotTest():
     plotFun(an, bn, cn)
     plt.show()
 
-def calculateAn(f0, df0, f_max=0.5, T=2.5):
+def calculateAn(f0, df0, f_max=0.5, df_max=0.1, T=2.5):
 
     # do 2nd times, each loop for 0.5T.
     
     if df0 == 0:
         ub = (f_max - f0) / T
-        lb = -f0 / T
+        lb = (-f_max -f0) / T
         dfT = random.uniform(lb, ub)
+        if dfT > df_max:
+            dfT = df_max
+        elif dfT < - df_max:
+            dfT = -df_max
     else:
         dfT = 0
 
@@ -307,7 +311,7 @@ def printFunction(an, bn, cn):
 def main1():
 
     AN, BN, CN = [], [], []
-    N = 20
+    N = 1000
     T = 2.5
     for i in range(N):
         print("--- No. %i loop ---"%(i+1))

@@ -10,7 +10,11 @@ class RandomPolynomial:
     def computeAn(self, f0, df0, f_max=0.5, f_min=-0.5, df_max=0.1, df_min=-0.1, T=2.5):
         if df0 == 0:
             ub = (f_max - f0) / T
+            if ub > df_max:
+                ub = df_max
             lb = (f_min - f0) / T
+            if lb < df_min:
+                lb = df_min
             dfT = random.uniform(lb, ub)
         else:
             dfT = 0
@@ -53,7 +57,7 @@ def main1():
     
     RP = RandomPolynomial()
     AN, BN, CN = [], [], []
-    N = 20
+    N = 100
 
 
     for i in range(N):
@@ -66,7 +70,7 @@ def main1():
                 f_max=0.5,
                 f_min=-0.5,
                 df_max=0.1,
-                df_min=0.1,
+                df_min=-0.1,
                 T=2.5
             )
         else:
@@ -77,7 +81,7 @@ def main1():
                 f_max=0.5,
                 f_min=-0.5,
                 df_max=0.1,
-                df_min=0.1,
+                df_min=-0.1,
                 T=2.5
             )
         printFunction(a, b, c)
