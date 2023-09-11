@@ -403,10 +403,10 @@ class Planner:
                 front_wheel_steer_poly = front_wheel.steer_polynomials_[i]
                 rear_wheel_travel_poly = rear_wheel.travel_polynomials_[i]
                 rear_wheel_steer_poly = rear_wheel.steer_polynomials_[i]
-                front_speed = front_wheel_travel_poly[0] * t**2 + front_wheel_travel_poly[1] * t + front_wheel_travel_poly[2]
-                front_steer = front_wheel_steer_poly[0] * t**2 + front_wheel_steer_poly[1] * t + front_wheel_steer_poly[2]
-                rear_speed = rear_wheel_travel_poly[0] * t**2 + rear_wheel_travel_poly[1] * t + rear_wheel_travel_poly[2]
-                rear_steer = rear_wheel_steer_poly[0] * t**2 + rear_wheel_steer_poly[1] * t + rear_wheel_steer_poly[2]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
                 w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
