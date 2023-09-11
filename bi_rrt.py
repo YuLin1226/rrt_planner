@@ -1,15 +1,13 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-
 import random
 import math
 import copy
-import time
-import matplotlib.pyplot as plt
 import numpy as np
-from general_bicycle_model import GeneralBicycleModel
-import csv
-from generate_random_polynomial import RandomPolynomial
+from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
+from generate_random_polynomial import RandomPolynomial, Polynomial
+from csv_writer import Writer
+from viz import Visualization
 
 class Obstacle:
     def __init__(self, x:float, y:float, radius:float, flation_dist:float) -> None:
@@ -26,38 +24,6 @@ class Obstacle:
             return True
         else:
             return False
-
-class Polynomial:
-    def __init__(self, a, b, c) -> None:
-        self.a = a
-        self.b = b
-        self.c = c
-
-class wheelInfo:
-    def __init__(self, travel_polynomial, steer_polynomial) -> None:
-        self.travel_polynomial_ = travel_polynomial
-        self.steer_polynomial_ = steer_polynomial
-
-class GeneralizedBicycleModelNode:
-    def __init__(self, 
-                 front_wheel:wheelInfo, 
-                 rear_wheel:wheelInfo, 
-                 time_stamp:int, 
-                 x:float, y:float, yaw:float,
-                 vx:float, vy:float, w:float,
-                 motion_mode:str,
-                 parent_idx) -> None:
-        self.front_wheel_ = front_wheel
-        self.rear_wheel_ = rear_wheel
-        self.time_stamp_ = time_stamp
-        self.x_ = x
-        self.y_ = y
-        self.yaw_ = yaw
-        self.vx_ = vx
-        self.vy_ = vy
-        self.w_ = w
-        self.motion_mode_ = motion_mode
-        self.parent_idx_ = parent_idx
 
 class Planner:
     def __init__(self) -> None:
@@ -541,154 +507,38 @@ class Planner:
             self.final_trajectory_.append(new_node)
             node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
 
-class Visualization:
-    def __init__(self) -> None:
-        self.fig, self.ax = plt.subplots()
-        self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
+    def makePolynomials(self, a0, b0, c0, f_max, f_min, df_max, df_min, T):
 
-    def plotPath(self, node_lists):
-
-        self.plotVehicle(node_lists=node_lists)
-
-        for to_node in node_lists:
-            if to_node.parent_idx_ == None:
-                continue
-            from_node = node_lists[to_node.parent_idx_]
-
-            if to_node.motion_mode_ == "crab":
-                self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "differential":
-                self.plotDiffMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "ackermann":
-                self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "connection":
-                self.plotConnectionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "turn":
-                self.plotZeroRadiusTurnPath(from_node=from_node, to_node=to_node)
-            else:
-                print("Plotting Error.")
-
-    def markAnswerNodes(self, node_lists):
-
-        for node in node_lists:
-            self.ax.plot(node.x_, node.y_, "om")
-        
-    def plotVehicle(self, node_lists):
-        
-        for n in node_lists:
-            x = n.x_
-            y = n.y_            
-            arrow_x = 0.5 * math.cos(n.yaw_)
-            arrow_y = 0.5 * math.sin(n.yaw_)
-            self.ax.arrow(n.x_, n.y_, arrow_x, arrow_y, width=0.1, head_width=0.25)
-
-    def plotConnectionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'm-')
-
-    def plotZeroRadiusTurnPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'yo')
-
-    def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'g-')
-
-    def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        
-        pts_x, pts_y = [], []
-
-        vx, vy, w = self.gbm_.computeSystemCommand(
-            front_speed=to_node.front_wheel_.travel_speed_,
-            front_steer=to_node.front_wheel_.steer_angle_,
-            rear_speed=to_node.rear_wheel_.travel_speed_,
-            rear_steer=to_node.rear_wheel_.steer_angle_
+        half_T = T / 2
+        a1, b1, c1 = self.rp_.getNewPolynomial(
+            last_an=a0,
+            last_bn=b0,
+            last_cn=c0,
+            f_max=f_max,
+            f_min=f_min,
+            df_max=df_max,
+            df_min=df_min,
+            T=half_T
         )
-
-        for i in range(10):
-
-            icr = [-vy / w, vx / w]
-            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
-            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
-            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
-            pts_x.append(x)
-            pts_y.append(y)
-
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
-
-        self.ax.plot(pts_x, pts_y, 'r-')
-
-    def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        
-        pts_x, pts_y = [], []
-
-        vx, vy, w = self.gbm_.computeSystemCommand(
-            front_speed=to_node.front_wheel_.travel_speed_,
-            front_steer=to_node.front_wheel_.steer_angle_,
-            rear_speed=to_node.rear_wheel_.travel_speed_,
-            rear_steer=to_node.rear_wheel_.steer_angle_
+        poly_1 = Polynomial(a1, b1, c1)
+        a2, b2, c2 = self.rp_.getNewPolynomial(
+            last_an=a1,
+            last_bn=b1,
+            last_cn=c1,
+            f_max=f_max,
+            f_min=f_min,
+            df_max=df_max,
+            df_min=df_min,
+            T=half_T
         )
-
-        for i in range(10):
-
-            icr = [-vy / w, vx / w]
-            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
-            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
-            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
-            pts_x.append(x)
-            pts_y.append(y)
-
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
-
-        self.ax.plot(pts_x, pts_y, 'b-')
-
-    def vizOn(self):
-        plt.show()
-
-    def vizOff(self):
-        plt.close()
-
-    def plotStartAndGoalPoints(self, start_node: GeneralizedBicycleModelNode, goal_node:GeneralizedBicycleModelNode):
+        poly_2 = Polynomial(a2, b2, c2)
+        return [poly_1, poly_2]
         
-        self.ax.plot(start_node.x_, start_node.y_, "og")
-        self.ax.plot(goal_node.x_, goal_node.y_, "or")
 
-    def plotObstacles(self, obstacles):
-        for obs in obstacles:
-            circle = plt.Circle((obs.x_, obs.y_), obs.radius_, color='k')
-            self.ax.add_patch(circle)
 
-class Writer:
-    def __init__(self) -> None:
-        pass
 
-    def saveTrajectoryAsCSV(self, trajectory):
-        # 開啟輸出的 CSV 檔案
-        with open('output.csv', 'w', newline='') as csvfile:
-            writer = csv.writer(csvfile)
-            writer.writerow(['X', 'Y', 'YAW', 'VX', 'VY', 'W', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp', 'Motion_Mode'])
+# -----------------------------Functions-----------------------------
 
-            for node in trajectory:
-                writer.writerow([ 
-                    node.x_, 
-                    node.y_,
-                    node.yaw_,
-                    node.vx_, 
-                    node.vy_,
-                    node.w_,
-                    node.front_wheel_.steer_angle_,
-                    node.front_wheel_.travel_speed_,
-                    node.rear_wheel_.steer_angle_,
-                    node.rear_wheel_.travel_speed_,
-                    node.time_stamp_,
-                    node.motion_mode_
-                    ])
-            
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
