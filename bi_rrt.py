@@ -255,16 +255,28 @@ class Planner:
         assert last_node.front_wheel_.steer_polynomials_[-1].b_ == last_node.rear_wheel_.steer_polynomials_[-1].b_, "Crab mode error: diff steer not equal."
 
         # make wheel polynomials
-        travel_polynomials = self.makePolynomials(
-            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
-            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
-            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
-            f_max=self.wheel_max_travel_speed_,
-            f_min=self.wheel_min_travel_speed_,
-            df_max=self.wheel_max_travel_speed_inc_rate_,
-            df_min=self.wheel_min_travel_speed_inc_rate_,
-            T=self.T_
-        )
+        if from_start_node:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        else:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
         steer_polynomials = self.makePolynomials(
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
             b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
@@ -277,11 +289,6 @@ class Planner:
         )
         front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
         rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
-
-        # if from_start_node:
-        #     travel_speed = random.uniform(0, self.max_travel_speed_)
-        # else:
-        #     travel_speed = random.uniform(0, -self.max_travel_speed_)
 
         # get next_node's pose
         x, y, yaw = self.computeNextNodePose(
@@ -313,34 +320,51 @@ class Planner:
         assert last_node.rear_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: diff steer is not zero."
 
         # make wheel polynomials
-        front_travel_polynomials = self.makePolynomials(
-            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
-            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
-            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
-            f_max=self.wheel_max_travel_speed_,
-            f_min=self.wheel_min_travel_speed_,
-            df_max=self.wheel_max_travel_speed_inc_rate_,
-            df_min=self.wheel_min_travel_speed_inc_rate_,
-            T=self.T_
-        )
-        rear_travel_polynomials = self.makePolynomials(
-            a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
-            b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
-            c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
-            f_max=self.wheel_max_travel_speed_,
-            f_min=self.wheel_min_travel_speed_,
-            df_max=self.wheel_max_travel_speed_inc_rate_,
-            df_min=self.wheel_min_travel_speed_inc_rate_,
-            T=self.T_
-        )
+        if from_start_node:
+            front_travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+            rear_travel_polynomials = self.makePolynomials(
+                a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        else:
+            front_travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+            rear_travel_polynomials = self.makePolynomials(
+                a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
         differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
         front_wheel = wheelInfo(travel_polynomials=front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
         rear_wheel = wheelInfo(travel_polynomials=rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
-
-        # if from_start_node:
-        #     travel_speed = random.uniform(0, self.max_travel_speed_)
-        # else:
-        #     travel_speed = random.uniform(0, -self.max_travel_speed_)
 
         # get next_node's pose
         x, y, yaw = self.computeNextNodePose(
@@ -372,16 +396,28 @@ class Planner:
         assert last_node.front_wheel_.steer_polynomials_[-1].b_ == -last_node.rear_wheel_.steer_polynomials_[-1].b_, "Ackermann mode error: diff steer not equal."
 
         # make wheel polynomials
-        travel_polynomials = self.makePolynomials(
-            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
-            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
-            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
-            f_max=self.wheel_max_travel_speed_,
-            f_min=self.wheel_min_travel_speed_,
-            df_max=self.wheel_max_travel_speed_inc_rate_,
-            df_min=self.wheel_min_travel_speed_inc_rate_,
-            T=self.T_
-        )
+        if from_start_node:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        else:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
         steer_polynomials = self.makePolynomials(
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
             b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
@@ -395,11 +431,6 @@ class Planner:
         front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
         negative_steer_polynomials = self.negativePolynomials(steer_polynomials)
         rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
-
-        # if from_start_node:
-        #     travel_speed = random.uniform(0, self.max_travel_speed_)
-        # else:
-        #     travel_speed = random.uniform(0, -self.max_travel_speed_)
 
         # get next_node's pose
         x, y, yaw = self.computeNextNodePose(
