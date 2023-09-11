@@ -3,6 +3,7 @@
 
 import math
 import numpy as np
+from generate_random_polynomial import Polynomial
 
 class GeneralBicycleModel:
 
@@ -53,3 +54,26 @@ class GeneralBicycleModel:
         
         system_vx, system_vy, system_w = float(vel[0]), float(vel[1]), float(vel[2])
         return system_vx, system_vy, system_w
+
+class wheelInfo:
+    def __init__(self, travel_polynomials, steer_polynomials) -> None:
+        # 2 poly for each.
+        self.travel_polynomials_ = travel_polynomials
+        self.steer_polynomials_ = steer_polynomials
+
+class GeneralizedBicycleModelNode:
+    def __init__(self, 
+                 front_wheel:wheelInfo, 
+                 rear_wheel:wheelInfo, 
+                 time_stamp:int, 
+                 x:float, y:float, yaw:float,
+                 motion_mode:str,
+                 parent_idx) -> None:
+        self.front_wheel_ = front_wheel
+        self.rear_wheel_ = rear_wheel
+        self.time_stamp_ = time_stamp
+        self.x_ = x
+        self.y_ = y
+        self.yaw_ = yaw
+        self.motion_mode_ = motion_mode
+        self.parent_idx_ = parent_idx

@@ -4,6 +4,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import random
+import math
+
+class Polynomial:
+    def __init__(self, a, b, c) -> None:
+        self.a_ = a
+        self.b_ = b
+        self.c_ = c
 
 class RandomPolynomial:
 
@@ -93,7 +100,96 @@ def main1():
     plotFun(AN, BN, CN, 2.5)
     plt.show()
 
+def main2():
+
+    RP = RandomPolynomial()
+    VAN, VBN, VCN = [], [], []
+    for i in range(4):
+        if i == 0:
+            a, b, c = RP.getNewPolynomial(
+                last_an=0,
+                last_bn=0,
+                last_cn=0,
+                f_max=0.47,
+                f_min=0.0,
+                df_max=0.15,
+                df_min=-0.15,
+                T=2.5
+            )
+        else:
+            a, b, c = RP.getNewPolynomial(
+                last_an=last_a,
+                last_bn=last_b,
+                last_cn=last_c,
+                f_max=0.47,
+                f_min=0.0,
+                df_max=0.15,
+                df_min=-0.15,
+                T=2.5
+            )
+        VAN.append(a)
+        VBN.append(b)
+        VCN.append(c)
+        last_a, last_b, last_c = a, b, c
+
+    SAN, SBN, SCN = [], [], []
+    for i in range(4):
+        if i == 0:
+            a, b, c = RP.getNewPolynomial(
+                last_an=0,
+                last_bn=0,
+                last_cn=0,
+                f_max=np.deg2rad(90),
+                f_min=np.deg2rad(-90),
+                df_max=np.deg2rad(30),
+                df_min=np.deg2rad(-30),
+                T=2.5
+            )
+        else:
+            a, b, c = RP.getNewPolynomial(
+                last_an=last_a,
+                last_bn=last_b,
+                last_cn=last_c,
+                f_max=np.deg2rad(90),
+                f_min=np.deg2rad(-90),
+                df_max=np.deg2rad(30),
+                df_min=np.deg2rad(-30),
+                T=2.5
+            )
+        SAN.append(a)
+        SBN.append(b)
+        SCN.append(c)
+        last_a, last_b, last_c = a, b, c
+
+    fig, ax = plt.subplots(3, 1)
+    T = np.linspace(0, 2.5, 100) 
+    for va, vb, vc, sa, sb, sc, i in zip(VAN, VBN, VCN, SAN, SBN, SCN, range(len(SCN))):
+        VX, VY, W = [],[],[]
+        for t in T:
+            v = va * t**2 + vb * t + vc
+            s = sa * t**2 + sb * t + sc
+            vx = 0.5 * (v * math.cos(s) + v*math.cos(s))
+            vy = 0.5 * (v * math.sin(s) + v*math.sin(s))
+            w = 0.5 * (v * math.sin(s) - v*math.sin(s)) / 1
+            VX.append(vx)
+            VY.append(vy)
+            W.append(w)
+        offset = i*2.5
+        ax[0].plot(T+offset, VX, color='b')
+        ax[1].plot(T+offset, VY, color='b')
+        ax[2].plot(T+offset, W, color='b')
+    ax[0].set_xlabel('t')
+    ax[0].set_ylabel('VX')
+    ax[0].grid(True)
+    ax[1].set_xlabel('t')
+    ax[1].set_ylabel('VY')
+    ax[1].grid(True)
+    ax[2].set_xlabel('t')
+    ax[2].set_ylabel('W')
+    ax[2].grid(True)
+    plt.show()
+
 
 if __name__ == '__main__':
 
-    main1()
+    main2()
