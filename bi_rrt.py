@@ -352,43 +352,56 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
-        # make vel
-        if last_node.front_wheel_.steer_angle_ > -last_node.rear_wheel_.steer_angle_:
-            steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.rear_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
-        else:
-            steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.front_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
+        # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
+        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Ackermann mode error: speed not equal."
+        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Ackermann mode error: diff speed not equal."
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == -last_node.rear_wheel_.steer_polynomials_[-1].c_, "Ackermann mode error: steer not equal."
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == -last_node.rear_wheel_.steer_polynomials_[-1].b_, "Ackermann mode error: diff steer not equal."
 
-        # travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
-        #                               np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
-        
-        if from_start_node:
-            travel_speed = random.uniform(0, self.max_travel_speed_)
-        else:
-            travel_speed = random.uniform(0, -self.max_travel_speed_)
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
-
-        # compute expected pose of new_node
-        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
-            front_speed=front_wheel.travel_speed_,
-            front_steer=front_wheel.steer_angle_,
-            rear_speed=rear_wheel.travel_speed_,
-            rear_steer=rear_wheel.steer_angle_
+        # make wheel polynomials
+        travel_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_
         )
-        assert abs(robot_vy) < 1e-3, "Robot Vy should be zero."
+        steer_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
+            f_max=self.wheel_max_steer_angel_,
+            f_min=self.wheel_min_steer_angel_,
+            df_max=self.wheel_max_steer_angel_inc_rate_,
+            df_min=self.wheel_min_steer_angel_inc_rate_,
+            T=self.T_
+        )
+        front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+        negative_steer_polynomials = self.negativePolynomials(steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
 
-        # compute time needed
-        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        
+        # if from_start_node:
+        #     travel_speed = random.uniform(0, self.max_travel_speed_)
+        # else:
+        #     travel_speed = random.uniform(0, -self.max_travel_speed_)
+
         # get next_node's pose
-        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
-
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="ackermann", parent_idx=last_node_idx)
-
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="ackermann", parent_idx=last_node_idx)
+        
         return new_node
 
     def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
@@ -533,6 +546,18 @@ class Planner:
         poly_2 = Polynomial(a2, b2, c2)
         return [poly_1, poly_2]
         
+    def negativePolynomials(self, polynomials):
+        poly_1 = Polynomial(
+            a=-polynomials[0].a_,
+            b=-polynomials[0].b_,
+            c=-polynomials[0].c_
+        )
+        poly_2 = Polynomial(
+            a=-polynomials[1].a_,
+            b=-polynomials[1].b_,
+            c=-polynomials[1].c_
+        )
+        return [poly_1, poly_2]
 
 
 
