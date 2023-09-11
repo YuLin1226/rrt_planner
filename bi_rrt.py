@@ -540,27 +540,31 @@ class Planner:
 
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
-    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
-    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 0, 0, 0
-    vx, vy, w = 0, 0, 0
-
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
-    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
-    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 20, 20, 0
-    vx, vy, w = 0, 0, 0
-
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w,  motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeObstacles():
     
