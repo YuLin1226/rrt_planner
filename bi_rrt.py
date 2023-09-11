@@ -248,49 +248,35 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
+        # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
+        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Crab mode error: speed not equal."
+        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Crab mode error: diff speed not equal."
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == last_node.rear_wheel_.steer_polynomials_[-1].c_, "Crab mode error: steer not equal."
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == last_node.rear_wheel_.steer_polynomials_[-1].b_, "Crab mode error: diff steer not equal."
+
         # make wheel polynomials
-        front_wheel_travel_polynomials = self.makePolynomials(
-            a0=last_node.front_wheel_.travel_polynomials_[-1][0],
-            b0=last_node.front_wheel_.travel_polynomials_[-1][1],
-            c0=last_node.front_wheel_.travel_polynomials_[-1][2],
+        travel_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
             f_max=self.wheel_max_travel_speed_,
             f_min=self.wheel_min_travel_speed_,
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_
         )
-        front_wheel_steer_polynomials = self.makePolynomials(
-            a0=last_node.front_wheel_.steer_polynomials_[-1][0],
-            b0=last_node.front_wheel_.steer_polynomials_[-1][1],
-            c0=last_node.front_wheel_.steer_polynomials_[-1][2],
+        steer_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
             f_max=self.wheel_max_steer_angel_,
             f_min=self.wheel_min_steer_angel_,
             df_max=self.wheel_max_steer_angel_inc_rate_,
             df_min=self.wheel_min_steer_angel_inc_rate_,
             T=self.T_
         )
-        front_wheel = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
-        rear_wheel_travel_polynomials = self.makePolynomials(
-            a0=last_node.rear_wheel_.travel_polynomials_[-1][0],
-            b0=last_node.rear_wheel_.travel_polynomials_[-1][1],
-            c0=last_node.rear_wheel_.travel_polynomials_[-1][2],
-            f_max=self.wheel_max_travel_speed_,
-            f_min=self.wheel_min_travel_speed_,
-            df_max=self.wheel_max_travel_speed_inc_rate_,
-            df_min=self.wheel_min_travel_speed_inc_rate_,
-            T=self.T_
-        )
-        rear_wheel_steer_polynomials = self.makePolynomials(
-            a0=last_node.rear_wheel_.steer_polynomials_[-1][0],
-            b0=last_node.rear_wheel_.steer_polynomials_[-1][1],
-            c0=last_node.rear_wheel_.steer_polynomials_[-1][2],
-            f_max=self.wheel_max_steer_angel_,
-            f_min=self.wheel_min_steer_angel_,
-            df_max=self.wheel_max_steer_angel_inc_rate_,
-            df_min=self.wheel_min_steer_angel_inc_rate_,
-            T=self.T_
-        )
-        rear_wheel = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
+        front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
 
         # if from_start_node:
         #     travel_speed = random.uniform(0, self.max_travel_speed_)
