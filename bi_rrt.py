@@ -306,42 +306,55 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
-        # make vel
-        if random.uniform(0 , 1) > 0.5:
-            steer_angle = math.pi/2
-        else:
-            steer_angle = -math.pi/2
+        # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == np.deg2rad(self.wheel_max_steer_angel_), "Diff mode error: steer is not max."
+        assert last_node.rear_wheel_.steer_polynomials_[-1].c_ == np.deg2rad(self.wheel_max_steer_angel_), "Diff mode error: steer is not max."
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: diff steer is not zero."
+        assert last_node.rear_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: diff steer is not zero."
 
-        if from_start_node:
-            front_travel_speed = random.uniform(0 , self.max_travel_speed_)
-            rear_travel_speed = random.uniform(0 , self.max_travel_speed_)
-        else:
-            front_travel_speed = random.uniform(0 , -self.max_travel_speed_)
-            rear_travel_speed = random.uniform(0 , -self.max_travel_speed_)
-        
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=front_travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=rear_travel_speed, steer_angle=steer_angle)
-
-        # compute robot vel
-        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
-            front_speed=front_wheel.travel_speed_,
-            front_steer=front_wheel.steer_angle_,
-            rear_speed=rear_wheel.travel_speed_,
-            rear_steer=rear_wheel.steer_angle_
+        # make wheel polynomials
+        front_travel_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_
         )
-        assert abs(robot_vx) < 1e-3, "Robot Vx should be zero."
+        rear_travel_polynomials = self.makePolynomials(
+            a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_
+        )
+        differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
+        front_wheel = wheelInfo(travel_polynomials=front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
 
-        # compute time needed
-        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        
+        # if from_start_node:
+        #     travel_speed = random.uniform(0, self.max_travel_speed_)
+        # else:
+        #     travel_speed = random.uniform(0, -self.max_travel_speed_)
+
         # get next_node's pose
-        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
-
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw,vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="differential", parent_idx=last_node_idx)
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="diff", parent_idx=last_node_idx)
         
         return new_node
 
