@@ -14,31 +14,31 @@ class Polynomial:
 
 class RandomPolynomial:
 
-    def computeAn(self, f0, df0, f_max=0.5, f_min=-0.5, df_max=0.1, df_min=-0.1, T=2.5):
+    def computeAn(self, f0, df0, f_max=0.5, f_min=-0.5, df_max=0.1, df_min=-0.1, half_T=2.5):
         if df0 == 0:
-            ub = (f_max - f0) / T
+            ub = (f_max - f0) / half_T
             if ub > df_max:
                 ub = df_max
-            lb = (f_min - f0) / T
+            lb = (f_min - f0) / half_T
             if lb < df_min:
                 lb = df_min
             dfT = random.uniform(lb, ub)
         else:
             dfT = 0
-        an = (dfT - df0) / (2 * T)
+        an = (dfT - df0) / (2 * half_T)
         return an
     
-    def computeBn(self, last_an, last_bn, T=2.5):
-        return last_bn + 2*T*last_an
+    def computeBn(self, last_an, last_bn, half_T=2.5):
+        return last_bn + 2*half_T*last_an
     
-    def computeCn(self, last_an, last_bn, last_cn, T=2.5):
-        return last_cn + last_an*T**2 + last_bn*T
+    def computeCn(self, last_an, last_bn, last_cn, half_T=2.5):
+        return last_cn + last_an*half_T**2 + last_bn*half_T
     
-    def getNewPolynomial(self, last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, T):
+    def getNewPolynomial(self, last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, half_T):
 
-        new_cn = self.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, T=T)
-        new_bn = self.computeBn(last_an=last_an, last_bn=last_bn, T=T)
-        new_an = self.computeAn(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, T=T)
+        new_cn = self.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+        new_bn = self.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+        new_an = self.computeAn(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
         return new_an, new_bn, new_cn
     
 def printFunction(an, bn, cn):
