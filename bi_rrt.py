@@ -557,7 +557,7 @@ class Planner:
         # make new_node
         new_node = GeneralizedBicycleModelNode(
             front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-            x=x, y=y, yaw=yaw, motion_mode="diff", parent_idx=last_node_idx)
+            x=x, y=y, yaw=yaw, motion_mode="differential", parent_idx=last_node_idx)
         
         return new_node
 
