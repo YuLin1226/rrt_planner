@@ -41,6 +41,44 @@ class RandomPolynomial:
         new_an = self.computeAn(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
         return new_an, new_bn, new_cn
     
+    def makePolynomialConvergeToValue(self, value, last_an, last_bn, last_cn, T):
+        
+        def computeAnForValue(value, f0, df0, half_T=2.5):
+            if df0 == 0:
+                inc = (value - f0) / 2 
+                dfT = inc * 2 / half_T + df0
+            else:
+                dfT = 0
+            an = (dfT - df0) / (2 * half_T)
+            return an
+
+        half_T = T / 2
+        cn_1 = self.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+        bn_1 = self.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+        an_1 = computeAnForValue(value, cn_1, bn_1, half_T)
+
+        cn_2 = self.computeCn(last_an=an_1, last_bn=bn_1, last_cn=cn_1, half_T=half_T)
+        bn_2 = self.computeBn(last_an=an_1, last_bn=bn_1, half_T=half_T)
+        an_2 = computeAnForValue(value, cn_2, bn_2, half_T)
+        
+        return [Polynomial(an_1, bn_1, cn_1), Polynomial(an_2, bn_2, cn_2)]
+    
+    def canConvergeToValue(self, polynomial, value, f_max, f_min, df_max, df_min, T):
+
+        half_T = T / 2
+        df0 = self.computeBn(polynomial.a_, polynomial.b_, half_T)
+        f0 = self.computeCn(polynomial.a_, polynomial.b_, polynomial.c_, half_T)
+        if value > f_max or value < f_min:
+            return False
+        assert df0 == 0, "df/dt(0) should be zero, but now it is %f."%df0
+        ub = (df_max - df0) / 2 * half_T * 2 
+        lb = (df_min - df0) / 2 * half_T * 2 
+        delta = value - f0
+        if delta <= ub and delta >= lb:
+            return True
+        else:
+            return False
+    
 def printFunction(an, bn, cn):
     print("%f t**2 + %f t + %f"%(an, bn, cn))
 
