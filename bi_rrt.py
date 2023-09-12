@@ -249,10 +249,10 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
-        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Crab mode error: speed not equal."
-        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Crab mode error: diff speed not equal."
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == last_node.rear_wheel_.steer_polynomials_[-1].c_, "Crab mode error: steer not equal."
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == last_node.rear_wheel_.steer_polynomials_[-1].b_, "Crab mode error: diff steer not equal."
+        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Crab mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].c_, last_node.rear_wheel_.travel_polynomials_[-1].c_)
+        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Crab mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].b_, last_node.rear_wheel_.travel_polynomials_[-1].b_)
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == last_node.rear_wheel_.steer_polynomials_[-1].c_, "Crab mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, last_node.rear_wheel_.steer_polynomials_[-1].c_)
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == last_node.rear_wheel_.steer_polynomials_[-1].b_, "Crab mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, last_node.rear_wheel_.steer_polynomials_[-1].b_)
 
         # make wheel polynomials
         if from_start_node:
@@ -314,10 +314,10 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == np.deg2rad(self.wheel_max_steer_angel_), "Diff mode error: steer is not max."
-        assert last_node.rear_wheel_.steer_polynomials_[-1].c_ == np.deg2rad(self.wheel_max_steer_angel_), "Diff mode error: steer is not max."
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: diff steer is not zero."
-        assert last_node.rear_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: diff steer is not zero."
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == self.wheel_max_steer_angel_, "Diff mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, np.deg2rad(self.wheel_max_steer_angel_))
+        assert last_node.rear_wheel_.steer_polynomials_[-1].c_ == self.wheel_max_steer_angel_, "Diff mode error: %f != %f"%(last_node.rear_wheel_.steer_polynomials_[-1].c_, np.deg2rad(self.wheel_max_steer_angel_))
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, np.deg2rad(0.0))
+        assert last_node.rear_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: %f != %f"%(last_node.rear_wheel_.steer_polynomials_[-1].b_, np.deg2rad(0.0))
 
         # make wheel polynomials
         if from_start_node:
@@ -390,10 +390,10 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
-        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Ackermann mode error: speed not equal."
-        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Ackermann mode error: diff speed not equal."
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == -last_node.rear_wheel_.steer_polynomials_[-1].c_, "Ackermann mode error: steer not equal."
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == -last_node.rear_wheel_.steer_polynomials_[-1].b_, "Ackermann mode error: diff steer not equal."
+        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].c_, last_node.rear_wheel_.travel_polynomials_[-1].c_)
+        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].b_, last_node.rear_wheel_.travel_polynomials_[-1].b_)
+        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == -last_node.rear_wheel_.steer_polynomials_[-1].c_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, -last_node.rear_wheel_.steer_polynomials_[-1].c_)
+        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == -last_node.rear_wheel_.steer_polynomials_[-1].b_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, -last_node.rear_wheel_.steer_polynomials_[-1].b_)
 
         # make wheel polynomials
         if from_start_node:
