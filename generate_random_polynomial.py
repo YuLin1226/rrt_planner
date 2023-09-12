@@ -140,16 +140,18 @@ def main1():
 
 def main2():
 
+    N = 10
+
     RP = RandomPolynomial()
     VAN, VBN, VCN = [], [], []
-    for i in range(4):
+    for i in range(N):
         if i == 0:
             a, b, c = RP.getNewPolynomial(
                 last_an=0,
                 last_bn=0,
                 last_cn=0,
-                f_max=0.47,
-                f_min=0.0,
+                f_max=0.0,
+                f_min=-0.47,
                 df_max=0.15,
                 df_min=-0.15,
                 T=2.5
@@ -159,8 +161,8 @@ def main2():
                 last_an=last_a,
                 last_bn=last_b,
                 last_cn=last_c,
-                f_max=0.47,
-                f_min=0.0,
+                f_max=0.0,
+                f_min=-0.47,
                 df_max=0.15,
                 df_min=-0.15,
                 T=2.5
@@ -171,7 +173,7 @@ def main2():
         last_a, last_b, last_c = a, b, c
 
     SAN, SBN, SCN = [], [], []
-    for i in range(4):
+    for i in range(N):
         if i == 0:
             a, b, c = RP.getNewPolynomial(
                 last_an=0,
@@ -206,9 +208,10 @@ def main2():
         for t in T:
             v = va * t**2 + vb * t + vc
             s = sa * t**2 + sb * t + sc
-            vx = 0.5 * (v * math.cos(s) + v*math.cos(s))
-            vy = 0.5 * (v * math.sin(s) + v*math.sin(s))
-            w = 0.5 * (v * math.sin(s) - v*math.sin(s)) / 1
+            vx = 0.5 * (v * math.cos(s) + v*math.cos(-s))
+            vy = 0.5 * (v * math.sin(s) + v*math.sin(-s))
+            w = 0.5 * (v * math.sin(s) - v*math.sin(-s)) / 1
+            print("w =", w)
             VX.append(vx)
             VY.append(vy)
             W.append(w)
@@ -227,7 +230,72 @@ def main2():
     ax[2].grid(True)
     plt.show()
 
+def main3():
+
+    RP = RandomPolynomial()
+    AN, BN, CN = [], [], []
+    T = 5
+    half_T = T / 2
+    print("--- No. 1 loop ---")
+    a, b, c = RP.getNewPolynomial(
+        last_an=0,
+        last_bn=0,
+        last_cn=0,
+        f_max=0.5,
+        f_min=0,
+        df_max=0.1,
+        df_min=-0.1,
+        half_T=half_T
+    )
+    AN.append(a)
+    BN.append(b)
+    CN.append(c)
+    print("--- No. 2 loop ---")
+    a, b, c = RP.getNewPolynomial(
+        last_an=a,
+        last_bn=b,
+        last_cn=c,
+        f_max=0.5,
+        f_min=0,
+        df_max=0.1,
+        df_min=-0.1,
+        half_T=half_T
+    )
+    AN.append(a)
+    BN.append(b)
+    CN.append(c)
+    print("--- No. 3 loop ---")
+    canConvergeToValue = RP.canConvergeToValue(
+        polynomial=Polynomial(a, b, c),
+        value=0.3,
+        f_max=0.5,
+        f_min=0,
+        df_max=0.1,
+        df_min=-0.1,
+        T=T
+    )
+    if canConvergeToValue:
+        print("Good")
+        polys = RP.makePolynomialConvergeToValue(
+            value=0.3,
+            last_an=a,
+            last_bn=b,
+            last_cn=c,
+            T=T
+        )
+        AN.append(polys[0].a_)
+        BN.append(polys[0].b_)
+        CN.append(polys[0].c_)
+        AN.append(polys[1].a_)
+        BN.append(polys[1].b_)
+        CN.append(polys[1].c_)
+    
+    plotFun(AN, BN, CN, 2.5)
+    plt.show()
+
+
+
 
 if __name__ == '__main__':
 
-    main2()
+    main3()
