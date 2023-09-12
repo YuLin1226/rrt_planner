@@ -132,11 +132,7 @@ class Planner:
     
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
-        mode_select = random.uniform(0.0, 0.99)
-        if mode_select < 0.1:
-            # This prob is for "reset", 
-            # node expand can start from any type of node with adding a prepare node before the new_node.
-            pass
+        # Maybe we can design another "prepare node" type.
         
         if from_start_node:
             last_node = self.node_lists_from_start_[nearest_node_idx]
@@ -145,9 +141,50 @@ class Planner:
             last_node = self.node_lists_from_goal_[nearest_node_idx]
             last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
 
-        # new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        # new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        if last_node_type == "crab":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain crab.
+            can_switch, switch_node = self.makeSwitchNodeFromCrab(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+        
+        elif last_node_type == "ackermann":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain ackermann.
+            can_switch, switch_node = self.makeSwitchNodeFromAckermann(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+
+        elif last_node_type == "differential":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain differential.
+            can_switch, switch_node = self.makeSwitchNodeFromDifferential(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+
+        elif last_node_type == "crab/ackermann":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else ackermann_node
+
+        elif last_node_type == "crab/differential":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else differential_node
+        else:
+            # this should be the first node from two sets.
+            # so just randomly select one mode.
+            prob = random.random()
+            if prob > 0.66:
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            elif prob < 0.34:
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            else:
+                # in this condition, we need to change angles of the wheels to 90 deg. (c0 = np.deg2rad(90))
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
 
         if from_start_node:
             self.node_lists_from_start_.append(new_node)
