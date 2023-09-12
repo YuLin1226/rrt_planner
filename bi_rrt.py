@@ -753,7 +753,7 @@ class Planner:
             f_min=f_min,
             df_max=df_max,
             df_min=df_min,
-            T=half_T
+            half_T=half_T
         )
         poly_1 = Polynomial(a1, b1, c1)
         a2, b2, c2 = self.rp_.getNewPolynomial(
@@ -764,7 +764,7 @@ class Planner:
             f_min=f_min,
             df_max=df_max,
             df_min=df_min,
-            T=half_T
+            half_T=half_T
         )
         poly_2 = Polynomial(a2, b2, c2)
         return [poly_1, poly_2]
