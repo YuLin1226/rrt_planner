@@ -465,10 +465,14 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
-        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Crab mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].c_, last_node.rear_wheel_.travel_polynomials_[-1].c_)
-        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Crab mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].b_, last_node.rear_wheel_.travel_polynomials_[-1].b_)
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == last_node.rear_wheel_.steer_polynomials_[-1].c_, "Crab mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, last_node.rear_wheel_.steer_polynomials_[-1].c_)
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == last_node.rear_wheel_.steer_polynomials_[-1].b_, "Crab mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, last_node.rear_wheel_.steer_polynomials_[-1].b_)
+        v_check, vf, vr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert v_check, "Crab - travel speed error: %f != %f"%(vf, vr)
+        dv_check, dvf, dvr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert dv_check, "Crab - travel speed derivative error: %f != %f"%(dvf, dvr)
+        s_check, sf, sr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        assert s_check, "Crab - steer error: %f != %f"%(sf, sr)
+        ds_check, dsf, dsr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        assert ds_check, "Crab - steer derivative error: %f != %f"%(dsf, dsr)
 
         # make wheel polynomials
         if from_start_node:
@@ -529,12 +533,16 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
-        # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == self.wheel_max_steer_angel_, "Diff mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, np.deg2rad(self.wheel_max_steer_angel_))
-        assert last_node.rear_wheel_.steer_polynomials_[-1].c_ == self.wheel_max_steer_angel_, "Diff mode error: %f != %f"%(last_node.rear_wheel_.steer_polynomials_[-1].c_, np.deg2rad(self.wheel_max_steer_angel_))
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, np.deg2rad(0.0))
-        assert last_node.rear_wheel_.steer_polynomials_[-1].b_ == np.deg2rad(0.0), "Diff mode error: %f != %f"%(last_node.rear_wheel_.steer_polynomials_[-1].b_, np.deg2rad(0.0))
-
+        # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.rear_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.rear_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        
         # make wheel polynomials
         if from_start_node:
             front_travel_polynomials = self.makePolynomials(
@@ -606,10 +614,14 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
-        assert last_node.front_wheel_.travel_polynomials_[-1].c_ == last_node.rear_wheel_.travel_polynomials_[-1].c_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].c_, last_node.rear_wheel_.travel_polynomials_[-1].c_)
-        assert last_node.front_wheel_.travel_polynomials_[-1].b_ == last_node.rear_wheel_.travel_polynomials_[-1].b_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.travel_polynomials_[-1].b_, last_node.rear_wheel_.travel_polynomials_[-1].b_)
-        assert last_node.front_wheel_.steer_polynomials_[-1].c_ == -last_node.rear_wheel_.steer_polynomials_[-1].c_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].c_, -last_node.rear_wheel_.steer_polynomials_[-1].c_)
-        assert last_node.front_wheel_.steer_polynomials_[-1].b_ == -last_node.rear_wheel_.steer_polynomials_[-1].b_, "Ackermann mode error: %f != %f"%(last_node.front_wheel_.steer_polynomials_[-1].b_, -last_node.rear_wheel_.steer_polynomials_[-1].b_)
+        v_check, vf, vr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert v_check, "Ackermann - travel speed error: %f != %f"%(vf, vr)
+        dv_check, dvf, dvr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert dv_check, "Ackermann - travel speed derivative error: %f != %f"%(dvf, dvr)
+        s_check, sf, sr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        assert s_check, "Ackermann - steer error: %f != %f"%(sf, -sr)
+        ds_check, dsf, dsr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        assert ds_check, "Ackermann - steer derivative error: %f != %f"%(dsf, -dsr)
 
         # make wheel polynomials
         if from_start_node:
@@ -818,6 +830,32 @@ class Planner:
             c=-polynomials[1].c_
         )
         return [poly_1, poly_2]
+    
+    def checkFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
+
+        half_T = self.T_
+
+        if not negative_equivalent:
+            f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
+            f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            return f0_1 == f0_2, f0_1, f0_2
+        else:
+            f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
+            f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            return f0_1 == -f0_2, f0_1, f0_2
+        
+    def checkDerivativeFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
+
+        half_T = self.T_
+
+        if not negative_equivalent:
+            df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
+            df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            return df0_1 == df0_2, df0_1, df0_2
+        else:
+            df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
+            df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            return df0_1 == -df0_2, df0_1, df0_2
 
 
 

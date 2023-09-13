@@ -78,6 +78,13 @@ class RandomPolynomial:
             return True
         else:
             return False
+        
+    def computeValueAtSpecifiedTime(self, poly:Polynomial, t):
+        return self.computeCn(poly.a_, poly.b_, poly.c_, t)
+    
+    def computeDerivativeValueAtSpecifiedTime(self, poly:Polynomial, t):
+        return self.computeBn(poly.a_, poly.b_, t)
+        
     
 def printFunction(an, bn, cn):
     print("%f t**2 + %f t + %f"%(an, bn, cn))
