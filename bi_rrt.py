@@ -536,13 +536,13 @@ class Planner:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
         # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
-        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
         assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
-        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
         assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
-        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.rear_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
         assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
-        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.rear_wheel_.travel_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
         assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
         
         # make wheel polynomials
