@@ -197,7 +197,7 @@ class Planner:
             last_node = self.node_lists_from_start_[last_node_idx]
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
-
+        # the name "_2" represents the latter poly in wheel_info.
         # check if possible to switch to ackermann: can "steer_f" and "steer_r" be 0 within a period T?
         steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
         is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
@@ -314,6 +314,7 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
+        # the name "_2" represents the latter poly in wheel_info.
         # check if possible to switch to crab: can "steer_f" and "steer_r" be 0 within a period T?
         steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
         is_switch_to_crab_successful = self.rp_.canConvergeToValue(
@@ -379,6 +380,7 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
+        # the name "_2" represents the latter poly in wheel_info.
         # check if possible to switch to crab: can "vf" and "vr" be (vf + vr) / 2 within a period T?
         front_travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
         rear_travel_poly_2 = last_node.rear_wheel_.travel_polynomials_[-1]
