@@ -835,7 +835,7 @@ class Planner:
     
     def checkFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
 
-        half_T = self.T_
+        half_T = self.T_ / 2
 
         if not negative_equivalent:
             f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
@@ -848,7 +848,7 @@ class Planner:
         
     def checkDerivativeFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
 
-        half_T = self.T_
+        half_T = self.T_ / 2
 
         if not negative_equivalent:
             df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
