@@ -530,6 +530,12 @@ class Planner:
 
     def makeDifferentialMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
         
+        def generateDifferentialSteerPolynomial(poly:Polynomial, half_T):
+            cn = self.rp_.computeCn(poly.a_, poly.b_, poly.c_, half_T)
+            bn = self.rp_.computeBn(poly.a_, poly.b_, half_T)
+            an = 0
+            return Polynomial(an, bn, cn)
+
         if from_start_node:
             last_node = self.node_lists_from_start_[last_node_idx]
         else:
@@ -588,7 +594,9 @@ class Planner:
                 df_min=self.wheel_min_travel_speed_inc_rate_,
                 T=self.T_
             )
-        differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
+
+        differential_steer_polynomial = generateDifferentialSteerPolynomial(last_node.front_wheel_.steer_polynomials_[-1], self.T_ / 2)
+        differential_steer_polynomials = [differential_steer_polynomial, differential_steer_polynomial]
         front_wheel = wheelInfo(travel_polynomials=front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
         rear_wheel = wheelInfo(travel_polynomials=rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
 
