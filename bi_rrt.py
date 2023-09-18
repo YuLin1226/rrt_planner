@@ -260,7 +260,7 @@ class Planner:
             T=self.T_)
         if is_switch_to_differential_successful:
             new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
-                value=np.deg2rad(0), 
+                value=np.deg2rad(90), 
                 last_an=steer_poly_2.a_, 
                 last_bn=steer_poly_2.b_, 
                 last_cn=steer_poly_2.c_, 
