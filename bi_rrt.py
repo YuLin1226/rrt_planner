@@ -729,6 +729,19 @@ class Planner:
         
     def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
 
+        def transformSpeedPolynomialForNodeInGoalList(speed_poly: Polynomial):
+            half_T = self.T_ / 2
+            new_poly = self.rp_.leftTranslationByT(speed_poly, half_T)
+            new_poly = self.rp_.reflectWithRespectToYaxis(new_poly)
+            new_poly = self.rp_.reflectWithRespectToXaxis(new_poly)
+            return new_poly
+        
+        def transformSteerPolynomialForNodeInGoalList(steer_poly: Polynomial):
+            half_T = self.T_ / 2
+            new_poly = self.rp_.leftTranslationByT(steer_poly, half_T)
+            new_poly = self.rp_.reflectWithRespectToYaxis(new_poly)
+            return new_poly
+
         solution = []
         node_in_start_list = copy.deepcopy(connect_node_in_start_list)
         node_in_goal_list = copy.deepcopy(connect_node_in_goal_list)
