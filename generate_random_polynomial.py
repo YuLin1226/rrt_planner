@@ -85,7 +85,24 @@ class RandomPolynomial:
     def computeDerivativeValueAtSpecifiedTime(self, poly:Polynomial, t):
         return self.computeBn(poly.a_, poly.b_, t)
         
+    def leftTranslationByT(self, poly:Polynomial, T):
+        new_a = poly.a_
+        new_b = poly.b_ + 2 * poly.a_ * T
+        new_c = poly.c_ + poly.b_ * T + poly.a_ * (T**2)
+        return Polynomial(new_a, new_b, new_c)
     
+    def reflectWithRespectToXaxis(self, poly:Polynomial):
+        new_a = -poly.a_
+        new_b = -poly.b_
+        new_c = -poly.c_
+        return Polynomial(new_a, new_b, new_c)
+    
+    def reflectWithRespectToYaxis(self, poly:Polynomial):
+        new_a = poly.a_
+        new_b = -poly.b_
+        new_c = poly.c_
+        return Polynomial(new_a, new_b, new_c)
+
 def printFunction(an, bn, cn):
     print("%f t**2 + %f t + %f"%(an, bn, cn))
 
