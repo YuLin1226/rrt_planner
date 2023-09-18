@@ -848,16 +848,15 @@ class Planner:
         if not negative_equivalent:
             f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
             f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
-            f0_1 = ignoreNumericalError(f0_1)
-            f0_2 = ignoreNumericalError(f0_2)
-
-            return f0_1 == f0_2, f0_1, f0_2
+            err = f0_1 - f0_2
+            err = ignoreNumericalError(err)
+            return err == 0, f0_1, f0_2
         else:
             f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
             f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
-            f0_1 = ignoreNumericalError(f0_1)
-            f0_2 = ignoreNumericalError(f0_2)
-            return f0_1 == -f0_2, f0_1, f0_2
+            err = f0_1 + f0_2
+            err = ignoreNumericalError(err)
+            return err == 0, f0_1, f0_2
         
     def checkDerivativeFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
         
@@ -874,15 +873,15 @@ class Planner:
         if not negative_equivalent:
             df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
             df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
-            df0_1 = ignoreNumericalError(df0_1)
-            df0_2 = ignoreNumericalError(df0_2)
-            return df0_1 == df0_2, df0_1, df0_2
+            err = df0_1 - df0_2
+            err = ignoreNumericalError(err)
+            return err == 0, df0_1, df0_2
         else:
             df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
             df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
-            df0_1 = ignoreNumericalError(df0_1)
-            df0_2 = ignoreNumericalError(df0_2)
-            return df0_1 == -df0_2, df0_1, df0_2
+            err = df0_1 + df0_2
+            err = ignoreNumericalError(err)
+            return err == 0, df0_1, df0_2
 
 
 
