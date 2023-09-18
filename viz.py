@@ -22,6 +22,10 @@ class Visualization:
 
             if to_node.motion_mode_ == "crab":
                 self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
+            elif to_node.motion_mode_ == "crab/differential":
+                self.plotCrabDiffMotionPath(from_node=from_node, to_node=to_node)
+            elif to_node.motion_mode_ == "crab/ackermann":
+                self.plotCrabAckermannMotionPath(from_node=from_node, to_node=to_node)
             elif to_node.motion_mode_ == "differential":
                 self.plotDiffMotionPath(from_node=from_node, to_node=to_node)
             elif to_node.motion_mode_ == "ackermann":
@@ -147,6 +151,66 @@ class Visualization:
         
         self.ax.plot(xs, ys, 'b-')
 
+    def plotCrabDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        
+        x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+        half_T = self.T_ / 2
+        ts = np.linspace(0, half_T, self.num_interval_) 
+        dt = np.average(np.diff(ts))
+        xs = [x]
+        ys = [y]
+
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                yaw = yaw + w * dt
+                xs.append(x)
+                ys.append(y)
+        
+        self.ax.plot(xs, ys, 'y-')
+    
+    def plotCrabAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
+        
+        x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+        half_T = self.T_ / 2
+        ts = np.linspace(0, half_T, self.num_interval_) 
+        dt = np.average(np.diff(ts))
+        xs = [x]
+        ys = [y]
+
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                yaw = yaw + w * dt
+                xs.append(x)
+                ys.append(y)
+        
+        self.ax.plot(xs, ys, 'c-')
+    
     def vizOn(self):
         plt.show()
 
