@@ -835,28 +835,53 @@ class Planner:
     
     def checkFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
 
+        def ignoreNumericalError(val):
+            if val < 1e-8 and val > 0:
+                return 0
+            elif val < 0 and val > -1e-8:
+                return 0
+            else:
+                return val
+
         half_T = self.T_ / 2
 
         if not negative_equivalent:
             f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
             f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            f0_1 = ignoreNumericalError(f0_1)
+            f0_2 = ignoreNumericalError(f0_2)
+
             return f0_1 == f0_2, f0_1, f0_2
         else:
             f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
             f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            f0_1 = ignoreNumericalError(f0_1)
+            f0_2 = ignoreNumericalError(f0_2)
             return f0_1 == -f0_2, f0_1, f0_2
         
     def checkDerivativeFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
-
+        
+        def ignoreNumericalError(val):
+            if val < 1e-8 and val > 0:
+                return 0
+            elif val < 0 and val > -1e-8:
+                return 0
+            else:
+                return val
+        
         half_T = self.T_ / 2
 
         if not negative_equivalent:
             df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
             df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            df0_1 = ignoreNumericalError(df0_1)
+            df0_2 = ignoreNumericalError(df0_2)
             return df0_1 == df0_2, df0_1, df0_2
         else:
             df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
             df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            df0_1 = ignoreNumericalError(df0_1)
+            df0_2 = ignoreNumericalError(df0_2)
             return df0_1 == -df0_2, df0_1, df0_2
 
 
