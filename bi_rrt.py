@@ -753,66 +753,60 @@ class Planner:
         solution.append(self.start_node_)
         solution.reverse()
 
-        for node in solution:       
-            if len(self.final_trajectory_) == 0:
+        for i, node in enumerate(solution):
+            # Cuz there's no parent_idx for first node, so just append it only.
+            if i == 0:
                 self.final_trajectory_.append(node)
                 continue
-            node.parent_idx_ = len(self.final_trajectory_) -1
+            node.parent_idx_ = i-1
             self.final_trajectory_.append(node)
 
-        # Here, we miss a connection node (crab + zero_radius turn)
-        # implement methods here directly, cuz member functions are not compatible now.
-        ""
-        # crab node
-        dist = math.sqrt((self.final_trajectory_[-1].x_ - node_in_goal_list.x_)**2 + (self.final_trajectory_[-1].y_ - node_in_goal_list.y_)**2)
-        dt = dist / self.max_travel_speed_
-        steer_angle = math.atan2(self.final_trajectory_[-1].y_ - node_in_goal_list.y_ , self.final_trajectory_[-1].x_ - node_in_goal_list.x_)
-        crab_vx = self.max_travel_speed_ * math.cos(steer_angle)
-        crab_vy = self.max_travel_speed_ * math.sin(steer_angle)
-        crab_w = 0
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)    
-        # make new_node
-        new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=self.final_trajectory_[-1].yaw_,
-            vx=crab_vx, vy=crab_vy, w=crab_w, motion_mode="crab", parent_idx=len(self.final_trajectory_)-1)
-        self.final_trajectory_.append(new_node)
-        ""
-        # zero_radius turn node (Not Yet Finished)
-        # wheel_info, time_stamp
-        ""
-        turn_vx = 0
-        turn_vy = 0
-        turn_w = 0
-        new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=node_in_goal_list.yaw_, 
-            vx=turn_vx, vy=turn_vy, w=turn_w, motion_mode="turn", parent_idx=len(self.final_trajectory_)-1)
-        self.final_trajectory_.append(new_node)
+        """
+        目前上半部只設計了 from_start_path 的答案塞進 solution 中。
+        目前下半部只設計了 from_goal_path 的答案塞進 solution 中。
+        ---
+        中間的 connection_nodes 還沒有設計出邏輯，所以還不能實做。
+        """
 
         while not node_in_goal_list.parent_idx_ == None:
+            # In from_goal_path, we select current and target nodes to generate a new node that follows from_start_path type.
+            # Current Node: we take polynomials from this node.
+            # Target Node: we take poses from this node.
 
-            node_in_goal_list.front_wheel_.travel_speed_ = -node_in_goal_list.front_wheel_.travel_speed_
-            node_in_goal_list.rear_wheel_.travel_speed_ = -node_in_goal_list.rear_wheel_.travel_speed_
-            front_wheel = copy.deepcopy(node_in_goal_list.front_wheel_)
-            rear_wheel = copy.deepcopy(node_in_goal_list.rear_wheel_)
-            x = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].x_
-            y = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].y_
-            yaw = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].yaw_
-            vx = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vx_
-            vy = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vy_
-            w = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].w_
+            # do we need deep copy here?
+            current_node = node_in_goal_list
+            target_node = self.node_lists_from_goal_[current_node.parent_idx_]
 
-            dt = node_in_goal_list.time_stamp_ - self.node_lists_from_goal_[node_in_goal_list.parent_idx_].time_stamp_
+            front_wheel_travel_poly_1 = transformSpeedPolynomialForNodeInGoalList(current_node.front_wheel_.travel_polynomials_[1])
+            front_wheel_travel_poly_2 = transformSpeedPolynomialForNodeInGoalList(current_node.front_wheel_.travel_polynomials_[0])
+            front_wheel_steer_poly_1 = transformSteerPolynomialForNodeInGoalList(current_node.front_wheel_.steer_polynomials_[1])
+            front_wheel_steer_poly_2 = transformSteerPolynomialForNodeInGoalList(current_node.front_wheel_.steer_polynomials_[0])
+            front_wheel_info = wheelInfo([front_wheel_travel_poly_1, front_wheel_travel_poly_2], [front_wheel_steer_poly_1, front_wheel_steer_poly_2])
 
-            # make new_node
+            rear_wheel_travel_poly_1 = transformSpeedPolynomialForNodeInGoalList(current_node.rear_wheel_.travel_polynomials_[1])
+            rear_wheel_travel_poly_2 = transformSpeedPolynomialForNodeInGoalList(current_node.rear_wheel_.travel_polynomials_[0])
+            rear_wheel_steer_poly_1 = transformSteerPolynomialForNodeInGoalList(current_node.rear_wheel_.steer_polynomials_[1])
+            rear_wheel_steer_poly_2 = transformSteerPolynomialForNodeInGoalList(current_node.rear_wheel_.steer_polynomials_[0])
+            rear_wheel_info = wheelInfo([rear_wheel_travel_poly_1, rear_wheel_travel_poly_2], [rear_wheel_steer_poly_1, rear_wheel_steer_poly_2])
+
+            # How to design time_stamp & parent_idx ?
             new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-                x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
-            self.final_trajectory_.append(new_node)
-            node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
+                front_wheel=front_wheel_info,
+                rear_wheel=rear_wheel_info,
+                time_stamp=0,
+                x=target_node.x_,
+                y=target_node.y_,
+                yaw=target_node.yaw_,
+                motion_mode=current_node.motion_mode_,
+                parent_idx=0
+            )
+
+            # append into solution.
+            solution.append(new_node)
+
+            # move to next node.
+            node_in_goal_list = target_node
+            
 
     def makePolynomials(self, a0, b0, c0, f_max, f_min, df_max, df_min, T):
 
