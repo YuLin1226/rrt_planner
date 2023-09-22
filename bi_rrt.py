@@ -1,15 +1,13 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-
 import random
 import math
 import copy
-import time
-import matplotlib.pyplot as plt
 import numpy as np
-from general_bicycle_model import GeneralBicycleModel
-import csv
-
+from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
+from generate_random_polynomial import RandomPolynomial, Polynomial
+from csv_writer import Writer
+from viz import Visualization
 
 class Obstacle:
     def __init__(self, x:float, y:float, radius:float, flation_dist:float) -> None:
@@ -27,32 +25,6 @@ class Obstacle:
         else:
             return False
 
-class wheelInfo:
-    def __init__(self, travel_speed, steer_angle) -> None:
-        self.travel_speed_ = travel_speed
-        self.steer_angle_ = steer_angle
-
-class GeneralizedBicycleModelNode:
-    def __init__(self, 
-                 front_wheel:wheelInfo, 
-                 rear_wheel:wheelInfo, 
-                 time_stamp:int, 
-                 x:float, y:float, yaw:float,
-                 vx:float, vy:float, w:float,
-                 motion_mode:str,
-                 parent_idx) -> None:
-        self.front_wheel_ = front_wheel
-        self.rear_wheel_ = rear_wheel
-        self.time_stamp_ = time_stamp
-        self.x_ = x
-        self.y_ = y
-        self.yaw_ = yaw
-        self.vx_ = vx
-        self.vy_ = vy
-        self.w_ = w
-        self.motion_mode_ = motion_mode
-        self.parent_idx_ = parent_idx
-
 class Planner:
     def __init__(self) -> None:
 
@@ -67,12 +39,27 @@ class Planner:
         self.start_node_ = None
         self.goal_node_ = None
         self.fixed_length_ = 1
-        self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
+        self.wheel_base_ = 1
+        self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
+        self.rp_ = RandomPolynomial()
         self.max_travel_speed_ = 0.5
         self.max_steer_angle_per_loop_ = math.pi / 180 * 20
+        self.travel_speed_inc_rate_ = 0.2
+        self.steer_angle_inc_rate_ = np.deg2rad(30)
+        self.dt_ = 0.2
         self.search_area_ = [[-10,100], [-10,100]]
         self.tolerance_ = 1
         self.iteration_nums_ = 1000
+
+        self.wheel_max_travel_speed_ = 0.47
+        self.wheel_min_travel_speed_ = 0.0
+        self.wheel_max_travel_speed_inc_rate_ = 0.15
+        self.wheel_min_travel_speed_inc_rate_ = -0.15
+        self.wheel_max_steer_angel_ = np.deg2rad(90)
+        self.wheel_min_steer_angel_ = np.deg2rad(-90)
+        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
+        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
+        self.T_ = 5
 
     def addObstacles(self, obs:Obstacle):
         self.obstacle_lists.append(obs)
@@ -95,17 +82,17 @@ class Planner:
             # Step 3 : node expansion
             self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
 
-            # from goal
-            # Step 1 : sample
-            sample = self.sample(from_start_node=False)
-            # Step 2 : find nearest node
-            nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=False)
-            # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=False)
+            # # from goal
+            # # Step 1 : sample
+            # sample = self.sample(from_start_node=False)
+            # # Step 2 : find nearest node
+            # nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=False)
+            # # Step 3 : node expansion
+            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=False)
 
-            # Check connection
-            if self.checkConnection():
-                break
+            # # Check connection
+            # if self.checkConnection():
+            #     break
 
         return self.node_lists_from_start_, self.node_lists_from_goal_
 
@@ -135,25 +122,352 @@ class Planner:
             idx = dist_list.index(min(dist_list))
         return idx
     
+    def getNodeType(self, idx, from_start_node:bool) -> str:
+
+        if from_start_node:
+            node = self.node_lists_from_start_[idx]
+        else:
+            node = self.node_lists_from_goal_[idx]
+        return node.motion_mode_
+    
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
-        mode_select = random.uniform(0.0, 0.99)
-        if mode_select < 0.05:
-            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        elif mode_select >= 0.05 and mode_select < 0.1:
-            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
-        else:
-            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        # Maybe we can design another "prepare node" type.
         
-        # check obs collision
-        for obs in self.obstacle_lists:
-            if obs.checkCollision(new_node.x_, new_node.y_):
-                return
-            
+        if from_start_node:
+            last_node = self.node_lists_from_start_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+        else:
+            last_node = self.node_lists_from_goal_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+
+        if last_node_type == "crab":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain crab.
+            can_switch, switch_node = self.makeSwitchNodeFromCrab(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+        
+        elif last_node_type == "ackermann":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain ackermann.
+            can_switch, switch_node = self.makeSwitchNodeFromAckermann(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+
+        elif last_node_type == "differential":
+            # check if possible to switch mode
+            # if possible, randomly select switch or remain differential.
+            can_switch, switch_node = self.makeSwitchNodeFromDifferential(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if can_switch:
+                new_node = new_node if random.random() > 0.5 else switch_node
+
+        elif last_node_type == "crab/ackermann":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else ackermann_node
+
+        elif last_node_type == "crab/differential":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else differential_node
+
+        elif last_node_type == "ackermann/crab":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else ackermann_node
+
+        elif last_node_type == "differential/crab":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else differential_node
+        
+        else:
+            # this should be the first node from two sets.
+            # so just randomly select one mode.
+            prob = random.random()
+            if prob > 0.66:
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            elif prob < 0.34:
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            else:
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
         if from_start_node:
             self.node_lists_from_start_.append(new_node)
         else:
             self.node_lists_from_goal_.append(new_node)
+
+    def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
+        
+        if from_start_node:
+            last_node = self.node_lists_from_start_[last_node_idx]
+        else:
+            last_node = self.node_lists_from_goal_[last_node_idx]
+        # the name "_2" represents the latter poly in wheel_info.
+        # check if possible to switch to ackermann: can "steer_f" and "steer_r" be 0 within a period T?
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=np.deg2rad(0), 
+            f_max=self.wheel_max_steer_angel_, 
+            f_min=self.wheel_min_steer_angel_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)
+        if is_switch_to_ackermann_successful:
+            new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+                value=np.deg2rad(0), 
+                last_an=steer_poly_2.a_, 
+                last_bn=steer_poly_2.b_, 
+                last_cn=steer_poly_2.c_, 
+                T=self.T_)
+            if from_start_node:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_max_travel_speed_,
+                    f_min=self.wheel_min_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            else:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_min_travel_speed_,
+                    f_min=-self.wheel_max_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            # get next_node's pose
+            x, y, yaw = self.computeNextNodePose(
+                last_x=last_node.x_, 
+                last_y=last_node.y_, 
+                last_yaw=last_node.yaw_, 
+                front_wheel=front_wheel, 
+                rear_wheel=rear_wheel, 
+                T=self.T_)
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                x=x, y=y, yaw=yaw, motion_mode="crab/ackermann", parent_idx=last_node_idx)
+        # check if possible to switch to diff: can "steer_f" and "steer_r" be pi/2 within a period T?
+        is_switch_to_differential_successful = self.rp_.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=np.deg2rad(90), 
+            f_max=self.wheel_max_steer_angel_, 
+            f_min=self.wheel_min_steer_angel_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)
+        if is_switch_to_differential_successful:
+            new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+                value=np.deg2rad(90), 
+                last_an=steer_poly_2.a_, 
+                last_bn=steer_poly_2.b_, 
+                last_cn=steer_poly_2.c_, 
+                T=self.T_)
+            if from_start_node:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_max_travel_speed_,
+                    f_min=self.wheel_min_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            else:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_min_travel_speed_,
+                    f_min=-self.wheel_max_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            # get next_node's pose
+            x, y, yaw = self.computeNextNodePose(
+                last_x=last_node.x_, 
+                last_y=last_node.y_, 
+                last_yaw=last_node.yaw_, 
+                front_wheel=front_wheel, 
+                rear_wheel=rear_wheel, 
+                T=self.T_)
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                x=x, y=y, yaw=yaw, motion_mode="crab/differential", parent_idx=last_node_idx)
+
+        if is_switch_to_ackermann_successful:
+            return is_switch_to_ackermann_successful, new_node
+        
+        if is_switch_to_differential_successful:
+            return is_switch_to_differential_successful, new_node
+
+        return False, last_node
+
+    def makeSwitchNodeFromAckermann(self, last_node_idx, from_start_node:bool):
+        if from_start_node:
+            last_node = self.node_lists_from_start_[last_node_idx]
+        else:
+            last_node = self.node_lists_from_goal_[last_node_idx]
+
+        # the name "_2" represents the latter poly in wheel_info.
+        # check if possible to switch to crab: can "steer_f" and "steer_r" be 0 within a period T?
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        is_switch_to_crab_successful = self.rp_.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=np.deg2rad(0), 
+            f_max=self.wheel_max_steer_angel_, 
+            f_min=self.wheel_min_steer_angel_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)
+        if is_switch_to_crab_successful:
+            new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+                value=np.deg2rad(0), 
+                last_an=steer_poly_2.a_, 
+                last_bn=steer_poly_2.b_, 
+                last_cn=steer_poly_2.c_, 
+                T=self.T_)
+            if from_start_node:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_max_travel_speed_,
+                    f_min=self.wheel_min_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            else:
+                new_travel_polynomials = self.makePolynomials(
+                    a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                    b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                    c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                    f_max=self.wheel_min_travel_speed_,
+                    f_min=-self.wheel_max_travel_speed_,
+                    df_max=self.wheel_max_travel_speed_inc_rate_,
+                    df_min=self.wheel_min_travel_speed_inc_rate_,
+                    T=self.T_)
+            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            negative_steer_polynomials = self.negativePolynomials(new_steer_polynomials)
+            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=negative_steer_polynomials)
+            # get next_node's pose
+            x, y, yaw = self.computeNextNodePose(
+                last_x=last_node.x_, 
+                last_y=last_node.y_, 
+                last_yaw=last_node.yaw_, 
+                front_wheel=front_wheel, 
+                rear_wheel=rear_wheel, 
+                T=self.T_)
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=last_node_idx)
+
+        if is_switch_to_crab_successful:
+            return is_switch_to_crab_successful, new_node
+
+        return False, last_node
+    
+    def makeSwitchNodeFromDifferential(self, last_node_idx, from_start_node:bool):
+        
+        if from_start_node:
+            last_node = self.node_lists_from_start_[last_node_idx]
+        else:
+            last_node = self.node_lists_from_goal_[last_node_idx]
+
+        # the name "_2" represents the latter poly in wheel_info.
+        # check if possible to switch to crab: can "vf" and "vr" be (vf + vr) / 2 within a period T?
+        front_travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+        rear_travel_poly_2 = last_node.rear_wheel_.travel_polynomials_[-1]
+
+        vf = self.rp_.computeCn(front_travel_poly_2.a_, front_travel_poly_2.b_, front_travel_poly_2.c_, self.T_ / 2)
+        vr = self.rp_.computeCn(rear_travel_poly_2.a_, rear_travel_poly_2.b_, rear_travel_poly_2.c_, self.T_ / 2)
+        target_v = (vf + vr) / 2
+
+        if from_start_node:
+            flag_1 = self.rp_.canConvergeToValue(
+                polynomial=front_travel_poly_2, 
+                value=target_v, 
+                f_max=self.wheel_max_travel_speed_, 
+                f_min=self.wheel_min_travel_speed_, 
+                df_max=self.wheel_max_travel_speed_inc_rate_, 
+                df_min=self.wheel_min_travel_speed_inc_rate_, 
+                T=self.T_)
+            flag_2 = self.rp_.canConvergeToValue(
+                polynomial=front_travel_poly_2, 
+                value=target_v, 
+                f_max=self.wheel_max_travel_speed_, 
+                f_min=self.wheel_min_travel_speed_, 
+                df_max=self.wheel_max_travel_speed_inc_rate_, 
+                df_min=self.wheel_min_travel_speed_inc_rate_, 
+                T=self.T_)
+        else:
+            flag_1 = self.rp_.canConvergeToValue(
+                polynomial=front_travel_poly_2, 
+                value=target_v, 
+                f_max=self.wheel_min_travel_speed_, 
+                f_min=-self.wheel_max_travel_speed_, 
+                df_max=self.wheel_max_travel_speed_inc_rate_, 
+                df_min=self.wheel_min_travel_speed_inc_rate_, 
+                T=self.T_)
+            flag_2 = self.rp_.canConvergeToValue(
+                polynomial=front_travel_poly_2, 
+                value=target_v, 
+                f_max=self.wheel_min_travel_speed_, 
+                f_min=-self.wheel_max_travel_speed_, 
+                df_max=self.wheel_max_travel_speed_inc_rate_, 
+                df_min=self.wheel_min_travel_speed_inc_rate_, 
+                T=self.T_)
+        is_switch_to_crab_successful = flag_1 & flag_2
+        
+        if is_switch_to_crab_successful:
+            new_front_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+                value=np.deg2rad(0), 
+                last_an=front_travel_poly_2.a_, 
+                last_bn=front_travel_poly_2.b_, 
+                last_cn=front_travel_poly_2.c_, 
+                T=self.T_)
+            new_rear_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+                value=np.deg2rad(0), 
+                last_an=rear_travel_poly_2.a_, 
+                last_bn=rear_travel_poly_2.b_, 
+                last_cn=rear_travel_poly_2.c_, 
+                T=self.T_)
+            differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
+            front_wheel = wheelInfo(travel_polynomials=new_front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+            rear_wheel = wheelInfo(travel_polynomials=new_rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+            # get next_node's pose
+            x, y, yaw = self.computeNextNodePose(
+                last_x=last_node.x_, 
+                last_y=last_node.y_, 
+                last_yaw=last_node.yaw_, 
+                front_wheel=front_wheel, 
+                rear_wheel=rear_wheel, 
+                T=self.T_)
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                x=x, y=y, yaw=yaw, motion_mode="differential/crab", parent_idx=last_node_idx)
+
+        if is_switch_to_crab_successful:
+            return is_switch_to_crab_successful, new_node
+
+        return False, last_node
 
     def makeCrabMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
         
@@ -162,86 +476,166 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
-        # make vel
-        steer_angle = random.uniform(np.max([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) - self.max_steer_angle_per_loop_,
-                                     np.min([last_node.front_wheel_.steer_angle_, last_node.rear_wheel_.steer_angle_]) + self.max_steer_angle_per_loop_)
-        # travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
-        #                               np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
-        
-        if from_start_node:
-            travel_speed = random.uniform(0, self.max_travel_speed_)
-        else:
-            travel_speed = random.uniform(0, -self.max_travel_speed_)
+        # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
+        v_check, vf, vr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert v_check, "Crab - travel speed error: %f != %f"%(vf, vr)
+        dv_check, dvf, dvr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert dv_check, "Crab - travel speed derivative error: %f != %f"%(dvf, dvr)
+        s_check, sf, sr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        assert s_check, "Crab - steer error: %f != %f"%(sf, sr)
+        ds_check, dsf, dsr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        assert ds_check, "Crab - steer derivative error: %f != %f"%(dsf, dsr)
 
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        
-        # compute robot vel
-        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
-            front_speed=front_wheel.travel_speed_,
-            front_steer=front_wheel.steer_angle_,
-            rear_speed=rear_wheel.travel_speed_,
-            rear_steer=rear_wheel.steer_angle_
+        # make wheel polynomials
+        if from_start_node:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        else:
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        steer_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
+            f_max=self.wheel_max_steer_angel_,
+            f_min=self.wheel_min_steer_angel_,
+            df_max=self.wheel_max_steer_angel_inc_rate_,
+            df_min=self.wheel_min_steer_angel_inc_rate_,
+            T=self.T_
         )
-        assert abs(robot_w) < 1e-3, "Robot W should be zero."
-        
-        # compute time needed
-        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        
+        front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+
         # get next_node's pose
-        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
         
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="crab", parent_idx=last_node_idx)
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="crab", parent_idx=last_node_idx)
         
         return new_node
 
     def makeDifferentialMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
         
+        def makeInitNode(init_node:GeneralizedBicycleModelNode):
+            travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+            steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(90))]
+            front_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            rear_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            return GeneralizedBicycleModelNode(
+                front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=init_node.time_stamp_,
+                x=init_node.x_, y=init_node.y_, yaw=init_node.yaw_, motion_mode="None", parent_idx=None)
+
+        def generateDifferentialSteerPolynomial(poly:Polynomial, half_T):
+            cn = self.rp_.computeCn(poly.a_, poly.b_, poly.c_, half_T)
+            bn = self.rp_.computeBn(poly.a_, poly.b_, half_T)
+            an = 0
+            return Polynomial(an, bn, cn)
+
         if from_start_node:
             last_node = self.node_lists_from_start_[last_node_idx]
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
+        
+        if last_node_idx == 0:
+            # We need this, cuz the init wheel_infos of start_node & goal_node are not suitable for differential mode.
+            last_node = makeInitNode(last_node)
 
-        # make vel
-        if random.uniform(0 , 1) > 0.5:
-            steer_angle = math.pi/2
-        else:
-            steer_angle = -math.pi/2
-
+        # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        
+        # make wheel polynomials
         if from_start_node:
-            front_travel_speed = random.uniform(0 , self.max_travel_speed_)
-            rear_travel_speed = random.uniform(0 , self.max_travel_speed_)
+            front_travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+            rear_travel_polynomials = self.makePolynomials(
+                a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
         else:
-            front_travel_speed = random.uniform(0 , -self.max_travel_speed_)
-            rear_travel_speed = random.uniform(0 , -self.max_travel_speed_)
-        
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=front_travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=rear_travel_speed, steer_angle=steer_angle)
+            front_travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+            rear_travel_polynomials = self.makePolynomials(
+                a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
 
-        # compute robot vel
-        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
-            front_speed=front_wheel.travel_speed_,
-            front_steer=front_wheel.steer_angle_,
-            rear_speed=rear_wheel.travel_speed_,
-            rear_steer=rear_wheel.steer_angle_
-        )
-        assert abs(robot_vx) < 1e-3, "Robot Vx should be zero."
+        differential_steer_polynomial = generateDifferentialSteerPolynomial(last_node.front_wheel_.steer_polynomials_[-1], self.T_ / 2)
+        differential_steer_polynomials = [differential_steer_polynomial, differential_steer_polynomial]
+        front_wheel = wheelInfo(travel_polynomials=front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
 
-        # compute time needed
-        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        
         # get next_node's pose
-        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
-
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw,vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="differential", parent_idx=last_node_idx)
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="differential", parent_idx=last_node_idx)
         
         return new_node
 
@@ -252,60 +646,93 @@ class Planner:
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
 
-        # make vel
-        if last_node.front_wheel_.steer_angle_ > -last_node.rear_wheel_.steer_angle_:
-            steer_angle = random.uniform(last_node.front_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.rear_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
-        else:
-            steer_angle = random.uniform(last_node.rear_wheel_.steer_angle_ - self.max_steer_angle_per_loop_, +last_node.front_wheel_.steer_angle_ + self.max_steer_angle_per_loop_)
+        # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
+        v_check, vf, vr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert v_check, "Ackermann - travel speed error: %f != %f"%(vf, vr)
+        dv_check, dvf, dvr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        assert dv_check, "Ackermann - travel speed derivative error: %f != %f"%(dvf, dvr)
+        s_check, sf, sr = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        assert s_check, "Ackermann - steer error: %f != %f"%(sf, -sr)
+        ds_check, dsf, dsr = self.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        assert ds_check, "Ackermann - steer derivative error: %f != %f"%(dsf, -dsr)
 
-        # travel_speed = random.uniform(np.max([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) - 0.1,
-        #                               np.min([last_node.front_wheel_.travel_speed_, last_node.rear_wheel_.travel_speed_]) + 0.1)
-        
+        # make wheel polynomials
         if from_start_node:
-            travel_speed = random.uniform(0, self.max_travel_speed_)
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
         else:
-            travel_speed = random.uniform(0, -self.max_travel_speed_)
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=travel_speed, steer_angle=-steer_angle)
-
-        # compute expected pose of new_node
-        robot_vx, robot_vy, robot_w = self.gbm_.computeSystemCommand(
-            front_speed=front_wheel.travel_speed_,
-            front_steer=front_wheel.steer_angle_,
-            rear_speed=rear_wheel.travel_speed_,
-            rear_steer=rear_wheel.steer_angle_
+            travel_polynomials = self.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_min_travel_speed_,
+                f_min=-self.wheel_max_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_
+            )
+        steer_polynomials = self.makePolynomials(
+            a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
+            f_max=self.wheel_max_steer_angel_,
+            f_min=self.wheel_min_steer_angel_,
+            df_max=self.wheel_max_steer_angel_inc_rate_,
+            df_min=self.wheel_min_steer_angel_inc_rate_,
+            T=self.T_
         )
-        assert abs(robot_vy) < 1e-3, "Robot Vy should be zero."
+        front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+        negative_steer_polynomials = self.negativePolynomials(steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
 
-        # compute time needed
-        dt = self.fixed_length_ / math.sqrt(robot_vx**2 + robot_vy**2)
-        
         # get next_node's pose
-        x, y, yaw = self.computeNextNodePose(last_node=last_node, vx=robot_vx, vy=robot_vy, w=robot_w, dt=dt)
-
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        
         # make new_node
         new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + dt,
-            x=x, y=y, yaw=yaw, vx=robot_vx, vy=robot_vy, w=robot_w, motion_mode="ackermann", parent_idx=last_node_idx)
-
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="ackermann", parent_idx=last_node_idx)
+        
         return new_node
 
-    def computeNextNodePose(self, last_node: GeneralizedBicycleModelNode, vx:float, vy:float, w:float, dt:float):
-
-        if abs(w) < 1e-3:
-            # crab mode
-            yaw = last_node.yaw_
-            x = last_node.x_ + (math.cos(yaw) * vx - math.sin(yaw) * vy)*dt
-            y = last_node.y_ + (math.sin(yaw) * vx + math.cos(yaw) * vy)*dt
-        else:
-            # diff & ackermann mode
-            icr = [-vy / w, vx / w]
-            yaw = last_node.yaw_ + w * dt
-            x = (math.cos(last_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(last_node.yaw_) - math.sin(yaw)) * icr[1] + last_node.x_
-            y = (math.sin(last_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(last_node.yaw_) - math.cos(yaw)) * icr[1] + last_node.y_
+    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
+        "A node has 2 polynomial sets."
+        x, y, yaw = last_x, last_y, last_yaw
+        half_T = T / 2
+        ts = np.linspace(0, half_T, num_interval) 
+        dt = np.average(np.diff(ts))
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = front_wheel.travel_polynomials_[i]
+                front_wheel_steer_poly = front_wheel.steer_polynomials_[i]
+                rear_wheel_travel_poly = rear_wheel.travel_polynomials_[i]
+                rear_wheel_steer_poly = rear_wheel.steer_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                yaw = yaw + w * dt
         return x, y, yaw
-    
+
     def checkConnection(self):
         
         dist_list = [math.sqrt((node.x_ - self.node_lists_from_goal_[-1].x_)**2 + (node.y_ - self.node_lists_from_goal_[-1].y_)**2)
@@ -325,6 +752,19 @@ class Planner:
         
     def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
 
+        def transformSpeedPolynomialForNodeInGoalList(speed_poly: Polynomial):
+            half_T = self.T_ / 2
+            new_poly = self.rp_.leftTranslationByT(speed_poly, half_T)
+            new_poly = self.rp_.reflectWithRespectToYaxis(new_poly)
+            new_poly = self.rp_.reflectWithRespectToXaxis(new_poly)
+            return new_poly
+        
+        def transformSteerPolynomialForNodeInGoalList(steer_poly: Polynomial):
+            half_T = self.T_ / 2
+            new_poly = self.rp_.leftTranslationByT(steer_poly, half_T)
+            new_poly = self.rp_.reflectWithRespectToYaxis(new_poly)
+            return new_poly
+
         solution = []
         node_in_start_list = copy.deepcopy(connect_node_in_start_list)
         node_in_goal_list = copy.deepcopy(connect_node_in_goal_list)
@@ -336,238 +776,181 @@ class Planner:
         solution.append(self.start_node_)
         solution.reverse()
 
-        for node in solution:       
-            if len(self.final_trajectory_) == 0:
+        for i, node in enumerate(solution):
+            # Cuz there's no parent_idx for first node, so just append it only.
+            if i == 0:
                 self.final_trajectory_.append(node)
                 continue
-            node.parent_idx_ = len(self.final_trajectory_) -1
+            node.parent_idx_ = i-1
             self.final_trajectory_.append(node)
 
-        # Here, we miss a connection node (crab + zero_radius turn)
-        # implement methods here directly, cuz member functions are not compatible now.
-        ""
-        # crab node
-        dist = math.sqrt((self.final_trajectory_[-1].x_ - node_in_goal_list.x_)**2 + (self.final_trajectory_[-1].y_ - node_in_goal_list.y_)**2)
-        dt = dist / self.max_travel_speed_
-        steer_angle = math.atan2(self.final_trajectory_[-1].y_ - node_in_goal_list.y_ , self.final_trajectory_[-1].x_ - node_in_goal_list.x_)
-        crab_vx = self.max_travel_speed_ * math.cos(steer_angle)
-        crab_vy = self.max_travel_speed_ * math.sin(steer_angle)
-        crab_w = 0
-        # compute wheel info
-        front_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)
-        rear_wheel = wheelInfo(travel_speed=self.max_travel_speed_, steer_angle=steer_angle)    
-        # make new_node
-        new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=self.final_trajectory_[-1].yaw_,
-            vx=crab_vx, vy=crab_vy, w=crab_w, motion_mode="crab", parent_idx=len(self.final_trajectory_)-1)
-        self.final_trajectory_.append(new_node)
-        ""
-        # zero_radius turn node (Not Yet Finished)
-        # wheel_info, time_stamp
-        ""
-        turn_vx = 0
-        turn_vy = 0
-        turn_w = 0
-        new_node = GeneralizedBicycleModelNode(
-            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-            x=node_in_goal_list.x_, y=node_in_goal_list.y_, yaw=node_in_goal_list.yaw_, 
-            vx=turn_vx, vy=turn_vy, w=turn_w, motion_mode="turn", parent_idx=len(self.final_trajectory_)-1)
-        self.final_trajectory_.append(new_node)
+        """
+        目前上半部只設計了 from_start_path 的答案塞進 solution 中。
+        目前下半部只設計了 from_goal_path 的答案塞進 solution 中。
+        ---
+        中間的 connection_nodes 還沒有設計出邏輯，所以還不能實做。
+        """
 
         while not node_in_goal_list.parent_idx_ == None:
+            # In from_goal_path, we select current and target nodes to generate a new node that follows from_start_path type.
+            # Current Node: we take polynomials from this node.
+            # Target Node: we take poses from this node.
 
-            node_in_goal_list.front_wheel_.travel_speed_ = -node_in_goal_list.front_wheel_.travel_speed_
-            node_in_goal_list.rear_wheel_.travel_speed_ = -node_in_goal_list.rear_wheel_.travel_speed_
-            front_wheel = copy.deepcopy(node_in_goal_list.front_wheel_)
-            rear_wheel = copy.deepcopy(node_in_goal_list.rear_wheel_)
-            x = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].x_
-            y = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].y_
-            yaw = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].yaw_
-            vx = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vx_
-            vy = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].vy_
-            w = self.node_lists_from_goal_[node_in_goal_list.parent_idx_].w_
+            # do we need deep copy here?
+            current_node = node_in_goal_list
+            target_node = self.node_lists_from_goal_[current_node.parent_idx_]
 
-            dt = node_in_goal_list.time_stamp_ - self.node_lists_from_goal_[node_in_goal_list.parent_idx_].time_stamp_
+            front_wheel_travel_poly_1 = transformSpeedPolynomialForNodeInGoalList(current_node.front_wheel_.travel_polynomials_[1])
+            front_wheel_travel_poly_2 = transformSpeedPolynomialForNodeInGoalList(current_node.front_wheel_.travel_polynomials_[0])
+            front_wheel_steer_poly_1 = transformSteerPolynomialForNodeInGoalList(current_node.front_wheel_.steer_polynomials_[1])
+            front_wheel_steer_poly_2 = transformSteerPolynomialForNodeInGoalList(current_node.front_wheel_.steer_polynomials_[0])
+            front_wheel_info = wheelInfo([front_wheel_travel_poly_1, front_wheel_travel_poly_2], [front_wheel_steer_poly_1, front_wheel_steer_poly_2])
 
-            # make new_node
+            rear_wheel_travel_poly_1 = transformSpeedPolynomialForNodeInGoalList(current_node.rear_wheel_.travel_polynomials_[1])
+            rear_wheel_travel_poly_2 = transformSpeedPolynomialForNodeInGoalList(current_node.rear_wheel_.travel_polynomials_[0])
+            rear_wheel_steer_poly_1 = transformSteerPolynomialForNodeInGoalList(current_node.rear_wheel_.steer_polynomials_[1])
+            rear_wheel_steer_poly_2 = transformSteerPolynomialForNodeInGoalList(current_node.rear_wheel_.steer_polynomials_[0])
+            rear_wheel_info = wheelInfo([rear_wheel_travel_poly_1, rear_wheel_travel_poly_2], [rear_wheel_steer_poly_1, rear_wheel_steer_poly_2])
+
+            # How to design time_stamp & parent_idx ?
             new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=self.final_trajectory_[-1].time_stamp_ + dt,
-                x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode=node_in_goal_list.motion_mode_, parent_idx=len(self.final_trajectory_)-1)
-            self.final_trajectory_.append(new_node)
-            node_in_goal_list = self.node_lists_from_goal_[node_in_goal_list.parent_idx_]
+                front_wheel=front_wheel_info,
+                rear_wheel=rear_wheel_info,
+                time_stamp=0,
+                x=target_node.x_,
+                y=target_node.y_,
+                yaw=target_node.yaw_,
+                motion_mode=current_node.motion_mode_,
+                parent_idx=0
+            )
 
-class Visualization:
-    def __init__(self) -> None:
-        self.fig, self.ax = plt.subplots()
-        self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
+            # append into solution.
+            solution.append(new_node)
 
-    def plotPath(self, node_lists):
-
-        self.plotVehicle(node_lists=node_lists)
-
-        for to_node in node_lists:
-            if to_node.parent_idx_ == None:
-                continue
-            from_node = node_lists[to_node.parent_idx_]
-
-            if to_node.motion_mode_ == "crab":
-                self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "differential":
-                self.plotDiffMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "ackermann":
-                self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "connection":
-                self.plotConnectionPath(from_node=from_node, to_node=to_node)
-            elif to_node.motion_mode_ == "turn":
-                self.plotZeroRadiusTurnPath(from_node=from_node, to_node=to_node)
-            else:
-                print("Plotting Error.")
-
-    def markAnswerNodes(self, node_lists):
-
-        for node in node_lists:
-            self.ax.plot(node.x_, node.y_, "om")
-        
-    def plotVehicle(self, node_lists):
-        
-        for n in node_lists:
-            x = n.x_
-            y = n.y_            
-            arrow_x = 0.5 * math.cos(n.yaw_)
-            arrow_y = 0.5 * math.sin(n.yaw_)
-            self.ax.arrow(n.x_, n.y_, arrow_x, arrow_y, width=0.1, head_width=0.25)
-
-    def plotConnectionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'm-')
-
-    def plotZeroRadiusTurnPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'yo')
-
-    def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
-        self.ax.plot(pts_x, pts_y, 'g-')
-
-    def plotDiffMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        
-        pts_x, pts_y = [], []
-
-        vx, vy, w = self.gbm_.computeSystemCommand(
-            front_speed=to_node.front_wheel_.travel_speed_,
-            front_steer=to_node.front_wheel_.steer_angle_,
-            rear_speed=to_node.rear_wheel_.travel_speed_,
-            rear_steer=to_node.rear_wheel_.steer_angle_
-        )
-
-        for i in range(10):
-
-            icr = [-vy / w, vx / w]
-            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
-            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
-            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
-            pts_x.append(x)
-            pts_y.append(y)
-
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
-
-        self.ax.plot(pts_x, pts_y, 'r-')
-
-    def plotAckermannMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        
-        pts_x, pts_y = [], []
-
-        vx, vy, w = self.gbm_.computeSystemCommand(
-            front_speed=to_node.front_wheel_.travel_speed_,
-            front_steer=to_node.front_wheel_.steer_angle_,
-            rear_speed=to_node.rear_wheel_.travel_speed_,
-            rear_steer=to_node.rear_wheel_.steer_angle_
-        )
-
-        for i in range(10):
-
-            icr = [-vy / w, vx / w]
-            yaw = from_node.yaw_ + (to_node.yaw_ - from_node.yaw_) / 10 * i
-            x = (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[0] - (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[1] + from_node.x_
-            y = (math.sin(from_node.yaw_) - math.sin(yaw)) * icr[0] + (math.cos(from_node.yaw_) - math.cos(yaw)) * icr[1] + from_node.y_
-            pts_x.append(x)
-            pts_y.append(y)
-
-        pts_x.append(to_node.x_)
-        pts_y.append(to_node.y_)
-
-        self.ax.plot(pts_x, pts_y, 'b-')
-
-    def vizOn(self):
-        plt.show()
-
-    def vizOff(self):
-        plt.close()
-
-    def plotStartAndGoalPoints(self, start_node: GeneralizedBicycleModelNode, goal_node:GeneralizedBicycleModelNode):
-        
-        self.ax.plot(start_node.x_, start_node.y_, "og")
-        self.ax.plot(goal_node.x_, goal_node.y_, "or")
-
-    def plotObstacles(self, obstacles):
-        for obs in obstacles:
-            circle = plt.Circle((obs.x_, obs.y_), obs.radius_, color='k')
-            self.ax.add_patch(circle)
-
-class Writer:
-    def __init__(self) -> None:
-        pass
-
-    def saveTrajectoryAsCSV(self, trajectory):
-        # 開啟輸出的 CSV 檔案
-        with open('output.csv', 'w', newline='') as csvfile:
-            writer = csv.writer(csvfile)
-            writer.writerow(['X', 'Y', 'YAW', 'VX', 'VY', 'W', 'FrontWheel_SteerAngle', 'FrontWheel_TravelSpeed', 'RearWheel_SteerAngle', 'RearWheel_TravelSpeed', 'TimeStamp', 'Motion_Mode'])
-
-            for node in trajectory:
-                writer.writerow([ 
-                    node.x_, 
-                    node.y_,
-                    node.yaw_,
-                    node.vx_, 
-                    node.vy_,
-                    node.w_,
-                    node.front_wheel_.steer_angle_,
-                    node.front_wheel_.travel_speed_,
-                    node.rear_wheel_.steer_angle_,
-                    node.rear_wheel_.travel_speed_,
-                    node.time_stamp_,
-                    node.motion_mode_
-                    ])
+            # move to next node.
+            node_in_goal_list = target_node
             
+    def makePolynomials(self, a0, b0, c0, f_max, f_min, df_max, df_min, T):
+
+        half_T = T / 2
+        a1, b1, c1 = self.rp_.getNewPolynomial(
+            last_an=a0,
+            last_bn=b0,
+            last_cn=c0,
+            f_max=f_max,
+            f_min=f_min,
+            df_max=df_max,
+            df_min=df_min,
+            half_T=half_T
+        )
+        poly_1 = Polynomial(a1, b1, c1)
+        a2, b2, c2 = self.rp_.getNewPolynomial(
+            last_an=a1,
+            last_bn=b1,
+            last_cn=c1,
+            f_max=f_max,
+            f_min=f_min,
+            df_max=df_max,
+            df_min=df_min,
+            half_T=half_T
+        )
+        poly_2 = Polynomial(a2, b2, c2)
+        return [poly_1, poly_2]
+        
+    def negativePolynomials(self, polynomials):
+        poly_1 = Polynomial(
+            a=-polynomials[0].a_,
+            b=-polynomials[0].b_,
+            c=-polynomials[0].c_
+        )
+        poly_2 = Polynomial(
+            a=-polynomials[1].a_,
+            b=-polynomials[1].b_,
+            c=-polynomials[1].c_
+        )
+        return [poly_1, poly_2]
+    
+    def checkFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
+
+        def ignoreNumericalError(val):
+            if val < 1e-8 and val > 0:
+                return 0
+            elif val < 0 and val > -1e-8:
+                return 0
+            else:
+                return val
+
+        half_T = self.T_ / 2
+
+        if not negative_equivalent:
+            f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
+            f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            err = f0_1 - f0_2
+            err = ignoreNumericalError(err)
+            return err == 0, f0_1, f0_2
+        else:
+            f0_1 = self.rp_.computeValueAtSpecifiedTime(poly_1, half_T)
+            f0_2 = self.rp_.computeValueAtSpecifiedTime(poly_2, half_T)
+            err = f0_1 + f0_2
+            err = ignoreNumericalError(err)
+            return err == 0, f0_1, f0_2
+        
+    def checkDerivativeFunctionInitValueEquivalentCondition(self, poly_1:Polynomial, poly_2:Polynomial, negative_equivalent=False):
+        
+        def ignoreNumericalError(val):
+            if val < 1e-8 and val > 0:
+                return 0
+            elif val < 0 and val > -1e-8:
+                return 0
+            else:
+                return val
+        
+        half_T = self.T_ / 2
+
+        if not negative_equivalent:
+            df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
+            df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            err = df0_1 - df0_2
+            err = ignoreNumericalError(err)
+            return err == 0, df0_1, df0_2
+        else:
+            df0_1 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_1, half_T)
+            df0_2 = self.rp_.computeDerivativeValueAtSpecifiedTime(poly_2, half_T)
+            err = df0_1 + df0_2
+            err = ignoreNumericalError(err)
+            return err == 0, df0_1, df0_2
+
+
+
+# -----------------------------Functions-----------------------------
+
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
-    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
-    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 0, 0, 0
-    vx, vy, w = 0, 0, 0
-
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w, motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
-    front_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
-    rear_wheel_info = wheelInfo(travel_speed=0, steer_angle=0)
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 20, 20, 0
-    vx, vy, w = 0, 0, 0
-
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
-        x=x, y=y, yaw=yaw, vx=vx, vy=vy, w=w,  motion_mode="None", parent_idx=None)
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeObstacles():
     
@@ -585,8 +968,7 @@ def makeObstacles():
 
     return obstacles
 
-if __name__ == '__main__' :
-
+def main1():
     p = Planner()
     viz = Visualization()
     w = Writer()
@@ -595,19 +977,14 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     obstacles = makeObstacles()
     
-    # for obs in obstacles:
-    #     p.addObstacles(obs=obs)
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-    # viz.plotPath(node_lists=node_lists_from_start)
-    # viz.plotPath(node_lists=node_lists_from_goal)
-    viz.plotPath(node_lists=p.final_trajectory_)
-    # viz.markAnswerNodes(node_lists=p.final_trajectory_)
-    viz.plotObstacles(obstacles=obstacles)
-
-    # for idx in range(len(node_lists) -1):
-    #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
+    viz.plotPath(node_lists=node_lists_from_start)
 
     viz.vizOn()
-    w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
+    # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
 
+
+if __name__ == '__main__' :
+
+    main1()
