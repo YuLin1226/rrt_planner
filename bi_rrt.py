@@ -82,17 +82,17 @@ class Planner:
             # Step 3 : node expansion
             self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
 
-            # from goal
-            # Step 1 : sample
-            sample = self.sample(from_start_node=False)
-            # Step 2 : find nearest node
-            nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=False)
-            # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=False)
+            # # from goal
+            # # Step 1 : sample
+            # sample = self.sample(from_start_node=False)
+            # # Step 2 : find nearest node
+            # nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=False)
+            # # Step 3 : node expansion
+            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=False)
 
-            # Check connection
-            if self.checkConnection():
-                break
+            # # Check connection
+            # if self.checkConnection():
+            #     break
 
         return self.node_lists_from_start_, self.node_lists_from_goal_
 
