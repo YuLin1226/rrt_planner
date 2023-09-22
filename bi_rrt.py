@@ -96,6 +96,8 @@ class Planner:
 
             if self.checkGoalReached():
                 print("Goal Reached.")
+                self.goal_reached_ = True
+                self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
                 break
 
         return self.node_lists_from_start_, self.node_lists_from_goal_
@@ -760,6 +762,17 @@ class Planner:
         dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
         return dist <= self.tolerance_**2
         
+    def getFinalSolutionFromStartNodeLists(self, terminated_node:GeneralizedBicycleModelNode):
+        
+        solution = []
+        node_in_start_list = copy.deepcopy(terminated_node)
+        while not node_in_start_list.parent_idx_ == None:
+            solution.append(node_in_start_list)
+            node_in_start_list = self.node_lists_from_start_[node_in_start_list.parent_idx_]
+        solution.append(self.start_node_)
+        solution.reverse()
+        return solution
+    
     def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
 
         def transformSpeedPolynomialForNodeInGoalList(speed_poly: Polynomial):
@@ -990,9 +1003,11 @@ def main1():
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
-
+    if p.goal_reached_:
+        # viz.markAnswerNodes(p.final_trajectory_)
+        viz.plotVehicle(p.final_trajectory_)
+        w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
-    # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
 
 
 if __name__ == '__main__' :
