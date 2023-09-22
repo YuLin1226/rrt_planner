@@ -968,8 +968,7 @@ def makeObstacles():
 
     return obstacles
 
-if __name__ == '__main__' :
-
+def main1():
     p = Planner()
     viz = Visualization()
     w = Writer()
@@ -978,19 +977,14 @@ if __name__ == '__main__' :
     goal_node = makeGoalNode()
     obstacles = makeObstacles()
     
-    # for obs in obstacles:
-    #     p.addObstacles(obs=obs)
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-    # viz.plotPath(node_lists=node_lists_from_start)
-    # viz.plotPath(node_lists=node_lists_from_goal)
-    viz.plotPath(node_lists=p.final_trajectory_)
-    # viz.markAnswerNodes(node_lists=p.final_trajectory_)
-    viz.plotObstacles(obstacles=obstacles)
-
-    # for idx in range(len(node_lists) -1):
-    #     viz.plotCrabMotionPath(from_node=node_lists[idx], to_node=node_lists[idx+1])
+    viz.plotPath(node_lists=node_lists_from_start)
 
     viz.vizOn()
-    w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
+    # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
 
+
+if __name__ == '__main__' :
+
+    main1()
