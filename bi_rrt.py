@@ -94,6 +94,10 @@ class Planner:
             # if self.checkConnection():
             #     break
 
+            if self.checkGoalReached():
+                print("Goal Reached.")
+                break
+
         return self.node_lists_from_start_, self.node_lists_from_goal_
 
     def sample(self, from_start_node:bool):
@@ -749,6 +753,12 @@ class Planner:
             return True
         else:
             return False
+
+    def checkGoalReached(self):
+
+        node = self.node_lists_from_start_[-1]
+        dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
+        return dist <= self.tolerance_**2
         
     def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
 
