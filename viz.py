@@ -208,7 +208,8 @@ class Visualization:
     def plotStartAndGoalPoints(self, start_node: GeneralizedBicycleModelNode, goal_node:GeneralizedBicycleModelNode):
         
         self.ax.plot(start_node.x_, start_node.y_, "og")
-        self.ax.plot(goal_node.x_, goal_node.y_, "or")
+        goal_circle = plt.Circle((goal_node.x_, goal_node.y_), 2.5, fill=True, color="red")
+        self.ax.add_patch(goal_circle)
 
     def plotObstacles(self, obstacles):
         for obs in obstacles:
