@@ -194,7 +194,6 @@ class Planner:
             elif prob < 0.34:
                 new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
             else:
-                # in this condition, we need to change angles of the wheels to 90 deg. (c0 = np.deg2rad(90))
                 new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
 
         if from_start_node:
@@ -541,6 +540,15 @@ class Planner:
 
     def makeDifferentialMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
         
+        def makeInitNode(init_node:GeneralizedBicycleModelNode):
+            travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+            steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(90))]
+            front_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            rear_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            return GeneralizedBicycleModelNode(
+                front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=init_node.time_stamp_,
+                x=init_node.x_, y=init_node.y_, yaw=init_node.yaw_, motion_mode="None", parent_idx=None)
+
         def generateDifferentialSteerPolynomial(poly:Polynomial, half_T):
             cn = self.rp_.computeCn(poly.a_, poly.b_, poly.c_, half_T)
             bn = self.rp_.computeBn(poly.a_, poly.b_, half_T)
@@ -551,6 +559,10 @@ class Planner:
             last_node = self.node_lists_from_start_[last_node_idx]
         else:
             last_node = self.node_lists_from_goal_[last_node_idx]
+        
+        if last_node_idx == 0:
+            # We need this, cuz the init wheel_infos of start_node & goal_node are not suitable for differential mode.
+            last_node = makeInitNode(last_node)
 
         # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
         s_check, s, _ = self.checkFunctionInitValueEquivalentCondition(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
@@ -915,10 +927,10 @@ class Planner:
 def makeStartNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
-    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
     rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
-    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 0, 0, 0
@@ -929,10 +941,10 @@ def makeStartNode() -> GeneralizedBicycleModelNode:
 def makeGoalNode() -> GeneralizedBicycleModelNode:
     
     front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
-    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
     rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
-    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
     x, y, yaw = 20, 20, 0
