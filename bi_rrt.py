@@ -174,6 +174,17 @@ class Planner:
             crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
             differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
             new_node = crab_node if random.random() > 0.5 else differential_node
+
+        elif last_node_type == "ackermann/crab":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else ackermann_node
+
+        elif last_node_type == "differential/crab":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            new_node = crab_node if random.random() > 0.5 else differential_node
+        
         else:
             # this should be the first node from two sets.
             # so just randomly select one mode.
@@ -366,7 +377,7 @@ class Planner:
             # make new_node
             new_node = GeneralizedBicycleModelNode(
                 front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="crab/ackermann", parent_idx=last_node_idx)
+                x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=last_node_idx)
 
         if is_switch_to_crab_successful:
             return is_switch_to_crab_successful, new_node
@@ -452,7 +463,7 @@ class Planner:
             # make new_node
             new_node = GeneralizedBicycleModelNode(
                 front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="crab/differential", parent_idx=last_node_idx)
+                x=x, y=y, yaw=yaw, motion_mode="differential/crab", parent_idx=last_node_idx)
 
         if is_switch_to_crab_successful:
             return is_switch_to_crab_successful, new_node
@@ -807,7 +818,6 @@ class Planner:
             # move to next node.
             node_in_goal_list = target_node
             
-
     def makePolynomials(self, a0, b0, c0, f_max, f_min, df_max, df_min, T):
 
         half_T = T / 2
