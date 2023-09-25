@@ -86,7 +86,7 @@ class Visualization:
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
@@ -116,7 +116,7 @@ class Visualization:
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
@@ -146,7 +146,7 @@ class Visualization:
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
@@ -190,7 +190,7 @@ class Visualization:
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
