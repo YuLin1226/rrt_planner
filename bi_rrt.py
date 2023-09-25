@@ -59,6 +59,8 @@ class Planner:
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
         self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
         self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
+        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(45)
+        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
         self.T_ = 5
 
     def addObstacles(self, obs:Obstacle):
@@ -253,8 +255,8 @@ class Planner:
         is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(0), 
-            f_max=self.wheel_max_steer_angel_, 
-            f_min=self.wheel_min_steer_angel_, 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
@@ -370,8 +372,8 @@ class Planner:
         is_switch_to_crab_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(0), 
-            f_max=self.wheel_max_steer_angel_, 
-            f_min=self.wheel_min_steer_angel_, 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
@@ -723,8 +725,8 @@ class Planner:
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
             b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
             c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
-            f_max=self.wheel_max_steer_angel_,
-            f_min=self.wheel_min_steer_angel_,
+            f_max=self.wheel_max_steer_angel_for_ackermann_,
+            f_min=self.wheel_min_steer_angel_for_ackermann_,
             df_max=self.wheel_max_steer_angel_inc_rate_,
             df_min=self.wheel_min_steer_angel_inc_rate_,
             T=self.T_
