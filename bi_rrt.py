@@ -80,7 +80,8 @@ class Planner:
             # Step 2 : find nearest node
             nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
             # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="differential")
 
             # # from goal
             # # Step 1 : sample
@@ -207,6 +208,39 @@ class Planner:
         else:
             self.node_lists_from_goal_.append(new_node)
 
+    def nodeExpandSingleMode(self, nearest_node_idx, from_start_node:bool, mode_used:str):
+
+        # Maybe we can design another "prepare node" type.
+        
+        if from_start_node:
+            last_node = self.node_lists_from_start_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+        else:
+            last_node = self.node_lists_from_goal_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+
+        if last_node_type == "crab":
+            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        
+        elif last_node_type == "ackermann":
+            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        elif last_node_type == "differential":
+            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        
+        else:
+            if mode_used == "crab":
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if mode_used == "ackermann":
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if mode_used == "differential":
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        if from_start_node:
+            self.node_lists_from_start_.append(new_node)
+        else:
+            self.node_lists_from_goal_.append(new_node)
+    
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
         if from_start_node:
