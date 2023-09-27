@@ -123,7 +123,7 @@ class Planner:
 
         steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
         travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
-        is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
+        is_switch_to_crab_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(0), 
             f_max=self.wheel_max_steer_angel_for_ackermann_, 
@@ -131,7 +131,7 @@ class Planner:
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)        
-        assert is_switch_to_ackermann_successful, "Case 2 Analysis Error."
+        assert is_switch_to_crab_successful, "Case 2 Analysis Error."
 
         new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
             value=np.deg2rad(0), 
@@ -177,7 +177,7 @@ class Planner:
 
         steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
         travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
-        is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
+        is_switch_to_differential_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(90), 
             f_max=self.wheel_max_steer_angel_, 
@@ -185,7 +185,7 @@ class Planner:
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)        
-        assert is_switch_to_ackermann_successful, "Case 3 Analysis Error."
+        assert is_switch_to_differential_successful, "Case 3 Analysis Error."
 
         new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
             value=np.deg2rad(90), 
