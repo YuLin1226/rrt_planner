@@ -47,9 +47,10 @@ class Planner:
         self.travel_speed_inc_rate_ = 0.2
         self.steer_angle_inc_rate_ = np.deg2rad(30)
         self.dt_ = 0.2
-        self.search_area_ = [[-10,100], [-10,100]]
-        self.tolerance_ = 1
-        self.iteration_nums_ = 1000
+        self.search_area_ = [[-10,30], [-10,30]]
+        self.tolerance_ = 2.5
+        self.goal_reached_ = False
+        self.iteration_nums_ = 300
 
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
@@ -83,7 +84,7 @@ class Planner:
             nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
             # Step 3 : node expansion
             # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
-            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="differential")
+            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="ackermann")
 
             # # from goal
             # # Step 1 : sample
