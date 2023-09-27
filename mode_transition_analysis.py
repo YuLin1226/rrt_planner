@@ -220,6 +220,71 @@ class Planner:
 
         return self.node_lists_from_start_
     
+    def analyseCase4(self):
+
+        self.start_node_ = self.makeInitNode(self.wheel_max_travel_speed_, np.deg2rad(90), 0.0, np.deg2rad(90), "differential")
+        self.node_lists_from_start_.append(self.start_node_)
+
+        last_node = self.start_node_
+
+        front_travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+        rear_travel_poly_2 = last_node.rear_wheel_.travel_polynomials_[-1]
+
+        vf = self.rp_.computeCn(front_travel_poly_2.a_, front_travel_poly_2.b_, front_travel_poly_2.c_, self.T_ / 2)
+        vr = self.rp_.computeCn(rear_travel_poly_2.a_, rear_travel_poly_2.b_, rear_travel_poly_2.c_, self.T_ / 2)
+        target_v = (vf + vr) / 2
+
+        flag_1 = self.rp_.canConvergeToValue(
+            polynomial=front_travel_poly_2, 
+            value=target_v, 
+            f_max=self.wheel_max_travel_speed_, 
+            f_min=self.wheel_min_travel_speed_, 
+            df_max=self.wheel_max_travel_speed_inc_rate_, 
+            df_min=self.wheel_min_travel_speed_inc_rate_, 
+            T=self.T_)
+        flag_2 = self.rp_.canConvergeToValue(
+            polynomial=front_travel_poly_2, 
+            value=target_v, 
+            f_max=self.wheel_max_travel_speed_, 
+            f_min=self.wheel_min_travel_speed_, 
+            df_max=self.wheel_max_travel_speed_inc_rate_, 
+            df_min=self.wheel_min_travel_speed_inc_rate_, 
+            T=self.T_)
+
+        is_switch_to_crab_successful = flag_1 & flag_2
+        assert is_switch_to_crab_successful, "Case 4 Analysis Error."
+
+        new_front_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=target_v, 
+            last_an=front_travel_poly_2.a_, 
+            last_bn=front_travel_poly_2.b_, 
+            last_cn=front_travel_poly_2.c_, 
+            T=self.T_)
+        new_rear_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=target_v, 
+            last_an=rear_travel_poly_2.a_, 
+            last_bn=rear_travel_poly_2.b_, 
+            last_cn=rear_travel_poly_2.c_, 
+            T=self.T_)
+        differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
+        front_wheel = wheelInfo(travel_polynomials=new_front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=new_rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="differential/crab", parent_idx=0)
+        
+        self.node_lists_from_start_.append(new_node)
+        return self.node_lists_from_start_
+
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
         if from_start_node:
@@ -849,7 +914,8 @@ if __name__ == "__main__":
     viz = Visualization()
     # nodes = p.analyseCase1()
     # nodes = p.analyseCase2()
-    nodes = p.analyseCase3()
+    # nodes = p.analyseCase3()
+    nodes = p.analyseCase4()
     viz.plotPath(nodes)
     viz.vizOn()
     
