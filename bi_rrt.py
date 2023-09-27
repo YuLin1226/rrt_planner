@@ -47,9 +47,10 @@ class Planner:
         self.travel_speed_inc_rate_ = 0.2
         self.steer_angle_inc_rate_ = np.deg2rad(30)
         self.dt_ = 0.2
-        self.search_area_ = [[-10,100], [-10,100]]
-        self.tolerance_ = 1
-        self.iteration_nums_ = 1000
+        self.search_area_ = [[-10,30], [-10,30]]
+        self.tolerance_ = 2.5
+        self.goal_reached_ = False
+        self.iteration_nums_ = 300
 
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
@@ -59,6 +60,8 @@ class Planner:
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
         self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
         self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
+        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(45)
+        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
         self.T_ = 5
 
     def addObstacles(self, obs:Obstacle):
@@ -80,7 +83,8 @@ class Planner:
             # Step 2 : find nearest node
             nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
             # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="ackermann")
 
             # # from goal
             # # Step 1 : sample
@@ -93,6 +97,12 @@ class Planner:
             # # Check connection
             # if self.checkConnection():
             #     break
+
+            if self.checkGoalReached():
+                print("Goal Reached.")
+                self.goal_reached_ = True
+                self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
+                break
 
         return self.node_lists_from_start_, self.node_lists_from_goal_
 
@@ -201,6 +211,39 @@ class Planner:
         else:
             self.node_lists_from_goal_.append(new_node)
 
+    def nodeExpandSingleMode(self, nearest_node_idx, from_start_node:bool, mode_used:str):
+
+        # Maybe we can design another "prepare node" type.
+        
+        if from_start_node:
+            last_node = self.node_lists_from_start_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+        else:
+            last_node = self.node_lists_from_goal_[nearest_node_idx]
+            last_node_type = self.getNodeType(nearest_node_idx, from_start_node)
+
+        if last_node_type == "crab":
+            new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        
+        elif last_node_type == "ackermann":
+            new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        elif last_node_type == "differential":
+            new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+        
+        else:
+            if mode_used == "crab":
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if mode_used == "ackermann":
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+            if mode_used == "differential":
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        if from_start_node:
+            self.node_lists_from_start_.append(new_node)
+        else:
+            self.node_lists_from_goal_.append(new_node)
+    
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
         if from_start_node:
@@ -213,8 +256,8 @@ class Planner:
         is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(0), 
-            f_max=self.wheel_max_steer_angel_, 
-            f_min=self.wheel_min_steer_angel_, 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
@@ -330,8 +373,8 @@ class Planner:
         is_switch_to_crab_successful = self.rp_.canConvergeToValue(
             polynomial=steer_poly_2, 
             value=np.deg2rad(0), 
-            f_max=self.wheel_max_steer_angel_, 
-            f_min=self.wheel_min_steer_angel_, 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
             df_max=self.wheel_max_steer_angel_inc_rate_, 
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
@@ -683,8 +726,8 @@ class Planner:
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
             b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
             c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
-            f_max=self.wheel_max_steer_angel_,
-            f_min=self.wheel_min_steer_angel_,
+            f_max=self.wheel_max_steer_angel_for_ackermann_,
+            f_min=self.wheel_min_steer_angel_for_ackermann_,
             df_max=self.wheel_max_steer_angel_inc_rate_,
             df_min=self.wheel_min_steer_angel_inc_rate_,
             T=self.T_
@@ -727,7 +770,7 @@ class Planner:
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
                 vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                w = 0.5 * (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
@@ -749,7 +792,24 @@ class Planner:
             return True
         else:
             return False
+
+    def checkGoalReached(self):
+
+        node = self.node_lists_from_start_[-1]
+        dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
+        return dist <= self.tolerance_**2
         
+    def getFinalSolutionFromStartNodeLists(self, terminated_node:GeneralizedBicycleModelNode):
+        
+        solution = []
+        node_in_start_list = copy.deepcopy(terminated_node)
+        while not node_in_start_list.parent_idx_ == None:
+            solution.append(node_in_start_list)
+            node_in_start_list = self.node_lists_from_start_[node_in_start_list.parent_idx_]
+        solution.append(self.start_node_)
+        solution.reverse()
+        return solution
+    
     def getFinalSolutionFromTwoNodeLists(self, connect_node_in_start_list:GeneralizedBicycleModelNode, connect_node_in_goal_list:GeneralizedBicycleModelNode):
 
         def transformSpeedPolynomialForNodeInGoalList(speed_poly: Polynomial):
@@ -980,9 +1040,11 @@ def main1():
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
-
+    if p.goal_reached_:
+        # viz.markAnswerNodes(p.final_trajectory_)
+        viz.plotVehicle(p.final_trajectory_)
+        w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
-    # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
 
 
 if __name__ == '__main__' :
