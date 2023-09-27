@@ -114,7 +114,59 @@ class Planner:
 
         return self.node_lists_from_start_
     
-    
+    def analyseCase2(self):
+
+        self.start_node_ = self.makeInitNode(self.wheel_max_travel_speed_, np.deg2rad(44.99), self.wheel_max_travel_speed_, np.deg2rad(-44.99), "ackermann")
+        self.node_lists_from_start_.append(self.start_node_)
+
+        last_node = self.start_node_
+
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+        is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=np.deg2rad(0), 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)        
+        assert is_switch_to_ackermann_successful, "Case 2 Analysis Error."
+
+        new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=np.deg2rad(0), 
+            last_an=steer_poly_2.a_, 
+            last_bn=steer_poly_2.b_, 
+            last_cn=steer_poly_2.c_, 
+            T=self.T_)
+        
+        new_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=0.47, 
+            last_an=travel_poly_2.a_, 
+            last_bn=travel_poly_2.b_, 
+            last_cn=travel_poly_2.c_, 
+            T=self.T_)
+
+        front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+        negative_steer_polynomials = self.negativePolynomials(new_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=negative_steer_polynomials)
+
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=0)
+
+        self.node_lists_from_start_.append(new_node)
+
+        return self.node_lists_from_start_
 
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
@@ -743,7 +795,8 @@ if __name__ == "__main__":
 
     p = Planner()
     viz = Visualization()
-    nodes = p.analyseCase1()
+    # nodes = p.analyseCase1()
+    nodes = p.analyseCase2()
     viz.plotPath(nodes)
     viz.vizOn()
     
