@@ -4,16 +4,37 @@ from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNo
 import numpy as np
 
 class Visualization:
-    def __init__(self) -> None:
+
+
+    def __init__(self, car_size=[1.5, 0.6]) -> None:
+        
+        self.length_ = car_size[0]
+        self.width_ = car_size[1]
         self.fig, self.ax = plt.subplots()
         self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
         self.T_ = 5
         self.num_interval_ = 100
         self.wheel_base_ = 1
+        self.show_car_ = True
 
+    def plotCar(self, x, y, yaw, truckcolor="-k"): 
+    
+        outline = np.array([[-self.length_/2, self.length_/2, self.length_/2, -self.length_/2, -self.length_/2],
+                            [self.width_ / 2, self.width_ / 2, - self.width_ / 2, -self.width_ / 2, self.width_ / 2]])
+
+        Rot1 = np.array([[math.cos(yaw), math.sin(yaw)],
+                        [-math.sin(yaw), math.cos(yaw)]])
+
+        outline = (outline.T.dot(Rot1)).T
+        outline[0, :] += x
+        outline[1, :] += y
+
+        plt.plot(np.array(outline[0, :]).flatten(),
+                np.array(outline[1, :]).flatten(), truckcolor)
+        
     def plotPath(self, node_lists):
 
-        self.plotVehicle(node_lists=node_lists)
+        # self.plotVehicle(node_lists=node_lists)
 
         for to_node in node_lists:
             if to_node.parent_idx_ == None:
@@ -92,6 +113,8 @@ class Visualization:
                 yaw = yaw + w * dt
                 xs.append(x)
                 ys.append(y)
+                if self.show_car_:
+                    self.plotCar(x, y, yaw)
         
         self.ax.plot(xs, ys, 'g-')
 
@@ -122,6 +145,8 @@ class Visualization:
                 yaw = yaw + w * dt
                 xs.append(x)
                 ys.append(y)
+                if self.show_car_:
+                    self.plotCar(x, y, yaw)
         
         self.ax.plot(xs, ys, 'r-')
 
@@ -152,6 +177,8 @@ class Visualization:
                 yaw = yaw + w * dt
                 xs.append(x)
                 ys.append(y)
+                if self.show_car_:
+                    self.plotCar(x, y, yaw)
         
         self.ax.plot(xs, ys, 'b-')
 
@@ -196,6 +223,8 @@ class Visualization:
                 yaw = yaw + w * dt
                 xs.append(x)
                 ys.append(y)
+                if self.show_car_:
+                    self.plotCar(x, y, yaw)
         
         self.ax.plot(xs, ys, linestyle = line_style, color=viz_type)
 
