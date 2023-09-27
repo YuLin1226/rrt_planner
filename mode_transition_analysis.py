@@ -48,78 +48,71 @@ class Planner:
         self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
         self.T_ = 5
 
-    def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
-        self.start_node_ = start_node
-        self.goal_node_ = goal_node
-        # add start node to lists
+    def makeInitNode(self, vf, sf, vr, sr, mode):
+
+        front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, vf)]
+        front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, sf)]
+        front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+        rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, vr)]
+        rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, sr)]
+        rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
+        time_stamp = 0
+        x, y, yaw = 0, 0, 0
+        return GeneralizedBicycleModelNode(
+            front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
+            x=x, y=y, yaw=yaw, motion_mode=mode, parent_idx=None)
+
+    def analyseCase1(self):
+
+        self.start_node_ = self.makeInitNode(self.wheel_max_travel_speed_, np.deg2rad(74.99), self.wheel_max_travel_speed_, np.deg2rad(74.99), "crab")
         self.node_lists_from_start_.append(self.start_node_)
-        self.node_lists_from_goal_.append(self.goal_node_)
 
+        last_node = self.start_node_
 
-        for i in range(self.iteration_nums_):
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+        is_switch_to_ackermann_successful = self.rp_.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=np.deg2rad(0), 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)        
+        assert is_switch_to_ackermann_successful, "Case 1 Analysis Error."
 
-            # from start
-            # Step 1 : sample
-            sample = self.sample(from_start_node=True)
-            # Step 2 : find nearest node
-            nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
-            # Step 3 : node expansion
-            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
-            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="ackermann")
-
-            # # from goal
-            # # Step 1 : sample
-            # sample = self.sample(from_start_node=False)
-            # # Step 2 : find nearest node
-            # nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=False)
-            # # Step 3 : node expansion
-            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=False)
-
-            # # Check connection
-            # if self.checkConnection():
-            #     break
-
-            if self.checkGoalReached():
-                print("Goal Reached.")
-                self.goal_reached_ = True
-                self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
-                break
-
-        return self.node_lists_from_start_, self.node_lists_from_goal_
-
-    def sample(self, from_start_node:bool):
+        new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=np.deg2rad(0), 
+            last_an=steer_poly_2.a_, 
+            last_bn=steer_poly_2.b_, 
+            last_cn=steer_poly_2.c_, 
+            T=self.T_)
         
-        # 0.3 should be an user-defined param
-        if random.randint(0, 100) > 0.3:
-            sample = [  random.uniform(self.search_area_[0][0], self.search_area_[0][1]),
-                        random.uniform(self.search_area_[1][0], self.search_area_[1][1])    ]
-        else:
-            if from_start_node:
-                sample = [self.goal_node_.x_, self.goal_node_.y_]
-            else:
-                sample = [self.start_node_.x_, self.start_node_.y_]
-        
-        return sample
+        new_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=0.47, 
+            last_an=travel_poly_2.a_, 
+            last_bn=travel_poly_2.b_, 
+            last_cn=travel_poly_2.c_, 
+            T=self.T_)
 
-    def findNearestNodeIndex(self, sample, from_start_node:bool):
+        front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
 
-        if from_start_node:
-            dist_list = [(node.x_ - sample[0]) ** 2 + (node.y_ - sample[1]) ** 2
-                    for node in self.node_lists_from_start_]
-            idx = dist_list.index(min(dist_list))
-        else:
-            dist_list = [(node.x_ - sample[0]) ** 2 + (node.y_ - sample[1]) ** 2
-                    for node in self.node_lists_from_goal_]
-            idx = dist_list.index(min(dist_list))
-        return idx
-    
-    def getNodeType(self, idx, from_start_node:bool) -> str:
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="crab/ackermann", parent_idx=0)
 
-        if from_start_node:
-            node = self.node_lists_from_start_[idx]
-        else:
-            node = self.node_lists_from_goal_[idx]
-        return node.motion_mode_
+        self.node_lists_from_start_.append(new_node)
+
+        return self.node_lists_from_start_
     
     def nodeExpand(self, nearest_node_idx, from_start_node:bool):
 
@@ -700,7 +693,7 @@ class Planner:
         
         return new_node
 
-    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
+    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=99):
         "A node has 2 polynomial sets."
         x, y, yaw = last_x, last_y, last_yaw
         half_T = T / 2
@@ -815,3 +808,11 @@ class Planner:
             return err == 0, df0_1, df0_2
 
 
+if __name__ == "__main__":
+
+    p = Planner()
+    viz = Visualization()
+    nodes = p.analyseCase1()
+    viz.plotPath(nodes)
+    viz.vizOn()
+    
