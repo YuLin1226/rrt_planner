@@ -2,6 +2,7 @@ from bresenham import bresenham
 import numpy as np
 import matplotlib.pyplot as plt
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
+import math
 
 class AreaCalculation:
     
@@ -16,7 +17,19 @@ class AreaCalculation:
         4. set all area to black
         5. sum up all black grids and return area value.
         """
-        pass
+        vertices = []
+        for node in nodes:
+            node = GeneralizedBicycleModelNode()
+            x, y, yaw = node.x_, node.y_, node.yaw_
+            x1 = car_size[0]*math.cos(yaw) - car_size[1]*math.sin(yaw) + x
+            y1 = car_size[0]*math.sin(yaw) + car_size[1]*math.cos(yaw) + y
+            x2 = car_size[0]*math.cos(yaw) - ((-1)*car_size[1])*math.sin(yaw) + x
+            y2 = car_size[0]*math.sin(yaw) + ((-1)*car_size[1])*math.cos(yaw) + y
+            x3 = ((-1)*car_size[0])*math.cos(yaw) - car_size[1]*math.sin(yaw) + x
+            y3 = ((-1)*car_size[0])*math.sin(yaw) + car_size[1]*math.cos(yaw) + y
+            x4 = ((-1)*car_size[0])*math.cos(yaw) - ((-1)*car_size[1])*math.sin(yaw) + x
+            y4 = ((-1)*car_size[0])*math.sin(yaw) + ((-1)*car_size[1])*math.cos(yaw) + y
+            
 
     def findAreaPoints(self, vertices_in_matrix:list):
         """
