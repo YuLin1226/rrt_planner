@@ -7,6 +7,7 @@ import numpy as np
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
 from generate_random_polynomial import RandomPolynomial, Polynomial
 from area_calculation import AreaCalculation
+from viz import Visualization
 import matplotlib.pyplot as plt
 
 class Planner:
@@ -262,6 +263,92 @@ class Planner:
             T=self.T_)
         new_rear_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
             value=target_v, 
+            last_an=rear_travel_poly_2.a_, 
+            last_bn=rear_travel_poly_2.b_, 
+            last_cn=rear_travel_poly_2.c_, 
+            T=self.T_)
+        differential_steer_polynomials = [Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_), Polynomial(0, 0, last_node.front_wheel_.steer_polynomials_[-1].c_)]
+        front_wheel = wheelInfo(travel_polynomials=new_front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=new_rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+        # make new_node
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="differential/crab", parent_idx=0)
+        
+        self.node_lists_from_start_.append(new_node)
+        return self.node_lists_from_start_
+
+    def analyseCase5(self, theta_in_deg):
+
+        self.start_node_ = self.makeInitNode(self.max_travel_speed_, np.deg2rad(theta_in_deg), self.max_travel_speed_, np.deg2rad(-theta_in_deg), "ackermann")
+        self.node_lists_from_start_.append(self.start_node_)
+
+        last_node = self.start_node_
+
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+
+        new_steer_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=np.deg2rad(theta_in_deg), 
+            last_an=steer_poly_2.a_, 
+            last_bn=steer_poly_2.b_, 
+            last_cn=steer_poly_2.c_, 
+            T=self.T_)
+        
+        new_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=0.47, 
+            last_an=travel_poly_2.a_, 
+            last_bn=travel_poly_2.b_, 
+            last_cn=travel_poly_2.c_, 
+            T=self.T_)
+
+        front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+        negative_steer_polynomials = self.negativePolynomials(new_steer_polynomials)
+        rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=negative_steer_polynomials)
+
+        # get next_node's pose
+        x, y, yaw = self.computeNextNodePose(
+            last_x=last_node.x_, 
+            last_y=last_node.y_, 
+            last_yaw=last_node.yaw_, 
+            front_wheel=front_wheel, 
+            rear_wheel=rear_wheel, 
+            T=self.T_)
+
+        new_node = GeneralizedBicycleModelNode(
+            front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+            x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=0)
+
+        self.node_lists_from_start_.append(new_node)
+
+        return self.node_lists_from_start_
+    
+    def analyseCase6(self, vf, vr):
+
+        self.start_node_ = self.makeInitNode(vf, np.deg2rad(90), vr, np.deg2rad(90), "differential")
+        self.node_lists_from_start_.append(self.start_node_)
+
+        last_node = self.start_node_
+
+        front_travel_poly_2 = last_node.front_wheel_.travel_polynomials_[-1]
+        rear_travel_poly_2 = last_node.rear_wheel_.travel_polynomials_[-1]
+
+        new_front_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=vf, 
+            last_an=front_travel_poly_2.a_, 
+            last_bn=front_travel_poly_2.b_, 
+            last_cn=front_travel_poly_2.c_, 
+            T=self.T_)
+        new_rear_travel_polynomials = self.rp_.makePolynomialConvergeToValue(
+            value=vr, 
             last_an=rear_travel_poly_2.a_, 
             last_bn=rear_travel_poly_2.b_, 
             last_cn=rear_travel_poly_2.c_, 
@@ -1001,19 +1088,37 @@ def analyseCase1InDiscreteSpace(num):
         velocities.append(v)
     return velocities, areas
 
-if __name__ == "__main__":
-    velocities4, areas4 = analyseCase4InDiscreteSpace(100)
-    velocities3, areas3 = analyseCase3InDiscreteSpace(100)
-    velocities2, areas2 = analyseCase2InDiscreteSpace(100)
-    velocities1, areas1 = analyseCase1InDiscreteSpace(100)
+def case5():
+    p = Planner()
+    viz = Visualization()
+    theta_in_deg = 45
+    nodes = p.analyseCase5(theta_in_deg)
+    viz.plotPath(nodes)
+    viz.vizOn()
+    
+def case6():
+    p = Planner()
+    viz = Visualization()
+    vf = 0.47
+    vr = 0.3
+    nodes = p.analyseCase6(vf, vr)
+    viz.plotPath(nodes)
+    viz.vizOn()
 
-    plt.plot(velocities4, areas4, label='Case4: Differential to Crab', color='red')
-    plt.plot(velocities3, areas3, label='Case3: Crab to Differential', color='blue')
-    plt.plot(velocities2, areas2, label='Case2: Ackermann to Crab', color='green')
-    plt.plot(velocities1, areas1, label='Case1: Crab to Ackermann', color='orange')
-    plt.legend()
-    plt.xlabel("Velocity")
-    plt.ylabel("Moved Area")
-    plt.show()
+if __name__ == "__main__":
+    # velocities4, areas4 = analyseCase4InDiscreteSpace(100)
+    # velocities3, areas3 = analyseCase3InDiscreteSpace(100)
+    # velocities2, areas2 = analyseCase2InDiscreteSpace(100)
+    # velocities1, areas1 = analyseCase1InDiscreteSpace(100)
+
+    # plt.plot(velocities4, areas4, label='Case4: Differential to Crab', color='red')
+    # plt.plot(velocities3, areas3, label='Case3: Crab to Differential', color='blue')
+    # plt.plot(velocities2, areas2, label='Case2: Ackermann to Crab', color='green')
+    # plt.plot(velocities1, areas1, label='Case1: Crab to Ackermann', color='orange')
+    # plt.legend()
+    # plt.xlabel("Velocity")
+    # plt.ylabel("Moved Area")
+    # plt.show()
     
-    
+    # case5()
+    case6()
