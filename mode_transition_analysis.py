@@ -168,9 +168,9 @@ class Planner:
 
         return self.node_lists_from_start_
 
-    def analyseCase3(self):
+    def analyseCase3(self, v):
 
-        self.start_node_ = self.makeInitNode(self.wheel_max_travel_speed_, np.deg2rad(15.01), self.wheel_max_travel_speed_, np.deg2rad(15.01), "crab")
+        self.start_node_ = self.makeInitNode(v, np.deg2rad(15.01), v, np.deg2rad(15.01), "crab")
         self.node_lists_from_start_.append(self.start_node_)
 
         last_node = self.start_node_
@@ -959,9 +959,26 @@ def analyseCase4InDiscreteSpace(num):
     plt.ylabel("Moved Area")
     plt.show()
 
-    
+def analyseCase3InDiscreteSpace(num):
+    ac = AreaCalculation()
+    ratio = np.linspace(0, 1, num)
+    velocities = []
+    areas = []
+    for r in ratio:
+        p = Planner()
+        v = p.wheel_max_travel_speed_ * r
+        nodes = p.analyseCase3(v=v)
+        interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
+        area = ac.getArea(interpolated_nodes)
+        areas.append(area)
+        velocities.append(v)
+    plt.plot(velocities, areas, 'k-')
+    plt.xlabel("Velocity")
+    plt.ylabel("Moved Area")
+    plt.show()    
 
 if __name__ == "__main__":
-    analyseCase4InDiscreteSpace(100)
+    # analyseCase4InDiscreteSpace(100)
+    analyseCase3InDiscreteSpace(100)
     
     
