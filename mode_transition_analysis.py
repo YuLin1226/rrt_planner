@@ -6,9 +6,8 @@ import copy
 import numpy as np
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
 from generate_random_polynomial import RandomPolynomial, Polynomial
-from csv_writer import Writer
-from viz import Visualization
 from area_calculation import AreaCalculation
+import matplotlib.pyplot as plt
 
 class Planner:
     def __init__(self) -> None:
