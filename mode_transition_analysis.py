@@ -220,9 +220,9 @@ class Planner:
 
         return self.node_lists_from_start_
     
-    def analyseCase4(self):
+    def analyseCase4(self, vf, vr):
 
-        self.start_node_ = self.makeInitNode(self.wheel_max_travel_speed_, np.deg2rad(90), 0.0, np.deg2rad(90), "differential")
+        self.start_node_ = self.makeInitNode(vf, np.deg2rad(90), vr, np.deg2rad(90), "differential")
         self.node_lists_from_start_.append(self.start_node_)
 
         last_node = self.start_node_
@@ -939,18 +939,29 @@ class Planner:
             return err == 0, df0_1, df0_2
 
 
-if __name__ == "__main__":
-
-    p = Planner()
-    viz = Visualization()
+def analyseCase4InDiscreteSpace(num):
     ac = AreaCalculation()
-    # nodes = p.analyseCase1()
-    # nodes = p.analyseCase2()
-    # nodes = p.analyseCase3()
-    nodes = p.analyseCase4()
-    interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
-    area = ac.getArea(interpolated_nodes)
-    print("area = ", area)
-    # viz.plotPath(nodes)
-    # viz.vizOn()
+    ratio = np.linspace(0, 1, num)
+    velocities = []
+    areas = []
+    for r in ratio:
+        p = Planner()
+        vf = p.wheel_max_travel_speed_ * r
+        vr = 0.0
+        nodes = p.analyseCase4(vf=vf, vr=vr)
+        interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
+        area = ac.getArea(interpolated_nodes)
+        areas.append(area)
+        dv = (vf - vr)
+        velocities.append(dv)
+    plt.plot(velocities, areas, 'k-')
+    plt.xlabel("Velocity")
+    plt.ylabel("Moved Area")
+    plt.show()
+
+    
+
+if __name__ == "__main__":
+    analyseCase4InDiscreteSpace(100)
+    
     
