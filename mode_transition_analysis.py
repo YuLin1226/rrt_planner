@@ -8,6 +8,7 @@ from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNo
 from generate_random_polynomial import RandomPolynomial, Polynomial
 from csv_writer import Writer
 from viz import Visualization
+from area_calculation import AreaCalculation
 
 class Planner:
     def __init__(self) -> None:
@@ -285,6 +286,37 @@ class Planner:
         self.node_lists_from_start_.append(new_node)
         return self.node_lists_from_start_
 
+    def interpolateNodes(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval_=100):
+        
+        x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+        half_T = self.T_ / 2
+        ts = np.linspace(0, half_T, num_interval_) 
+        dt = np.average(np.diff(ts))
+        nodes = []
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                yaw = yaw + w * dt
+                
+                node = GeneralizedBicycleModelNode(
+                    to_node.front_wheel_, to_node.rear_wheel_, 
+                    from_node.time_stamp_ + (i*half_T) + (t/half_T), 
+                    x, y, yaw, motion_mode=to_node.motion_mode_, parent_idx=None)
+                nodes.append(node)
+        return nodes
+            
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
         if from_start_node:
@@ -912,10 +944,14 @@ if __name__ == "__main__":
 
     p = Planner()
     viz = Visualization()
+    ac = AreaCalculation()
     # nodes = p.analyseCase1()
     # nodes = p.analyseCase2()
     # nodes = p.analyseCase3()
     nodes = p.analyseCase4()
-    viz.plotPath(nodes)
-    viz.vizOn()
+    interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
+    area = ac.getArea(interpolated_nodes)
+    print("area = ", area)
+    # viz.plotPath(nodes)
+    # viz.vizOn()
     
