@@ -1088,6 +1088,45 @@ def analyseCase1InDiscreteSpace(num):
         velocities.append(v)
     return velocities, areas
 
+def analyseCase5InDiscreteSpace(num):
+    ac = AreaCalculation()
+    ratio = np.linspace(0, 1, num)
+    thetas = []
+    yaws = []
+    areas = []
+    for r in ratio:
+        p = Planner()
+        # p.wheel_max_steer_angel_for_ackermann_ is 45 deg.
+        theta_in_deg = 45 * r
+        nodes = p.analyseCase5(theta_in_deg)
+        dyaw = nodes[1].yaw_ - nodes[0].yaw_ 
+        interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
+        area = ac.getArea(interpolated_nodes)
+        areas.append(area)
+        thetas.append(theta_in_deg)
+        yaws.append(dyaw)
+    return thetas, areas, yaws
+
+def analyseCase6InDiscreteSpace(num):
+    ac = AreaCalculation()
+    ratio = np.linspace(0, 1, num)
+    velocities = []
+    yaws = []
+    areas = []
+    for r in ratio:
+        p = Planner()
+        vf = p.max_travel_speed_
+        vr = p.max_travel_speed_ * r
+        nodes = p.analyseCase6(vf, vr)
+        dyaw = nodes[1].yaw_ - nodes[0].yaw_ 
+        interpolated_nodes = p.interpolateNodes(nodes[0], nodes[1])
+        area = ac.getArea(interpolated_nodes)
+        areas.append(area)
+        dv = vf - vr
+        velocities.append(dv)
+        yaws.append(dyaw)
+    return velocities, areas, yaws
+
 def case5():
     p = Planner()
     viz = Visualization()
@@ -1120,5 +1159,22 @@ if __name__ == "__main__":
     # plt.ylabel("Moved Area")
     # plt.show()
     
-    # case5()
-    case6()
+    # thetas5, areas5, yaws5 = analyseCase5InDiscreteSpace(100)
+    # plt.plot(thetas5, areas5, 'k-')
+    # plt.xlabel("Theta (deg)")
+    # plt.ylabel("Moved Area")
+    # plt.figure()
+    # plt.plot(thetas5, yaws5, 'k-')
+    # plt.xlabel("Theta (deg)")
+    # plt.ylabel("Orientation Changed")
+    # plt.show()
+
+    thetas6, areas6, yaws6 = analyseCase6InDiscreteSpace(100)
+    plt.plot(thetas6, areas6, 'k-')
+    plt.xlabel("Velocity Difference Between 2 Wheels")
+    plt.ylabel("Moved Area")
+    plt.figure()
+    plt.plot(thetas6, yaws6, 'k-')
+    plt.xlabel("Velocity Difference Between 2 Wheels")
+    plt.ylabel("Orientation Changed")
+    plt.show()
