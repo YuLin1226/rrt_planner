@@ -9,7 +9,7 @@ import cv2
 
 class AreaCalculation:
     
-    def __init__(self, size=(2000, 2000), res = 0.01) -> None:
+    def __init__(self, size=(2000, 2000), res = 0.01, origin_offset=(10, 10)) -> None:
         """
         resolution: 1 grid for 1cm*1cm
         size: 2000 * 2000 grids
@@ -17,6 +17,7 @@ class AreaCalculation:
         self.size_ = size
         self.res_ = res
         self.m_ = np.zeros(size, dtype=np.uint8)
+        self.origin_offset_ = origin_offset
 
     def getArea(self, nodes, car_size=[1.5, 0.6]):
         """
@@ -25,7 +26,7 @@ class AreaCalculation:
         3. set all area to black
         4. sum up all black grids and return area value.
         """
-        
+    
         for node in nodes:
             # node = GeneralizedBicycleModelNode()
             x, y, yaw = node.x_, node.y_, node.yaw_
@@ -59,12 +60,12 @@ class AreaCalculation:
         y ~ [0, 20], unit: m
         resolution: 1 grid for 0.01m*0.01m
         """
-        assert x < 20, "Out of range: X = %f"%x
-        assert x > 0, "Out of range: X = %f"%x
-        assert y < 20, "Out of range: Y = %f"%y
-        assert y > 0, "Out of range: Y = %f"%y
-        x_in_matrix = round(x / self.res_)
-        y_in_matrix = round(y / self.res_)
+        assert x + self.origin_offset_[0] < 20, "Out of range: X = %f"%(x + self.origin_offset_[0])
+        assert x + self.origin_offset_[0] > 0, "Out of range: X = %f"%(x + self.origin_offset_[0])
+        assert y + self.origin_offset_[1] < 20, "Out of range: Y = %f"%(y + self.origin_offset_[1])
+        assert y + self.origin_offset_[1] > 0, "Out of range: Y = %f"%(y + self.origin_offset_[1])
+        x_in_matrix = round((x + self.origin_offset_[0]) / self.res_)
+        y_in_matrix = round((y + self.origin_offset_[1]) / self.res_)
         return x_in_matrix, y_in_matrix
 
 def main():
