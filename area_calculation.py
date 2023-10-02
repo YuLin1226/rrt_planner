@@ -1,6 +1,5 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-from bresenham import bresenham
 import numpy as np
 import matplotlib.pyplot as plt
 from general_bicycle_model import GeneralizedBicycleModelNode, wheelInfo
