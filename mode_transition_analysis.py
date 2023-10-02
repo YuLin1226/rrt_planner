@@ -954,10 +954,7 @@ def analyseCase4InDiscreteSpace(num):
         areas.append(area)
         dv = (vf - vr)
         velocities.append(dv)
-    plt.plot(velocities, areas, 'k-')
-    plt.xlabel("Velocity")
-    plt.ylabel("Moved Area")
-    plt.show()
+    return velocities, areas
 
 def analyseCase3InDiscreteSpace(num):
     ac = AreaCalculation()
@@ -972,10 +969,7 @@ def analyseCase3InDiscreteSpace(num):
         area = ac.getArea(interpolated_nodes)
         areas.append(area)
         velocities.append(v)
-    plt.plot(velocities, areas, 'k-')
-    plt.xlabel("Velocity")
-    plt.ylabel("Moved Area")
-    plt.show()    
+    return velocities, areas
 
 def analyseCase2InDiscreteSpace(num):
     ac = AreaCalculation()
@@ -990,10 +984,7 @@ def analyseCase2InDiscreteSpace(num):
         area = ac.getArea(interpolated_nodes)
         areas.append(area)
         velocities.append(v)
-    plt.plot(velocities, areas, 'k-')
-    plt.xlabel("Velocity")
-    plt.ylabel("Moved Area")
-    plt.show()
+    return velocities, areas
 
 def analyseCase1InDiscreteSpace(num):
     ac = AreaCalculation()
@@ -1008,15 +999,21 @@ def analyseCase1InDiscreteSpace(num):
         area = ac.getArea(interpolated_nodes)
         areas.append(area)
         velocities.append(v)
-    plt.plot(velocities, areas, 'k-')
-    plt.xlabel("Velocity")
-    plt.ylabel("Moved Area")
-    plt.show()   
+    return velocities, areas
 
 if __name__ == "__main__":
-    # analyseCase4InDiscreteSpace(100)
-    # analyseCase3InDiscreteSpace(100)
-    # analyseCase2InDiscreteSpace(100)
-    analyseCase1InDiscreteSpace(100)
+    velocities4, areas4 = analyseCase4InDiscreteSpace(100)
+    velocities3, areas3 = analyseCase3InDiscreteSpace(100)
+    velocities2, areas2 = analyseCase2InDiscreteSpace(100)
+    velocities1, areas1 = analyseCase1InDiscreteSpace(100)
+
+    plt.plot(velocities4, areas4, label='Case4: Differential to Crab', color='red')
+    plt.plot(velocities3, areas3, label='Case3: Crab to Differential', color='blue')
+    plt.plot(velocities2, areas2, label='Case2: Ackermann to Crab', color='green')
+    plt.plot(velocities1, areas1, label='Case1: Crab to Ackermann', color='orange')
+    plt.legend()
+    plt.xlabel("Velocity")
+    plt.ylabel("Moved Area")
+    plt.show()
     
     
