@@ -10,22 +10,6 @@ from csv_writer import Writer
 from viz import Visualization
 import cv2
 
-class Obstacle:
-    def __init__(self, x:float, y:float, radius:float, flation_dist:float) -> None:
-        # Assume it's a circle-shaped obstacle.
-        self.x_ = x
-        self.y_ = y
-        self.radius_ = radius
-        self.flation_dist_ = flation_dist
-
-    def checkCollision(self, robot_x:float, robot_y:float) -> bool:
-
-        dist = math.sqrt((robot_x - self.x_)**2 + (robot_y - self.y_)**2)
-        if dist < self.radius_ + self.flation_dist_:
-            return True
-        else:
-            return False
-
 class Planner:
     def __init__(self) -> None:
 
@@ -1009,6 +993,11 @@ class MapServer:
     def getMapGridValue(self, x_grid, y_grid):
         assert self.map_ is not None, "Error: Map has not been loaded."
         return self.map_[x_grid, y_grid]
+    
+    def checkCollision(self, x, y):
+        x_grid, y_grid = self.transformPositionToMapGrid(x, y)
+        val = self.getMapGridValue(x_grid, y_grid)
+        return val == 0
         
 
 # -----------------------------Functions-----------------------------
