@@ -9,6 +9,7 @@ from generate_random_polynomial import RandomPolynomial, Polynomial
 from csv_writer import Writer
 from viz import Visualization
 from map_server import MapServer
+from bresenham import bresenham
 
 class Planner:
     def __init__(self) -> None:
@@ -231,17 +232,76 @@ class Planner:
         else:
             self.node_lists_from_goal_.append(new_node)
     
-    def checkNodeCollision(self, current_node, from_start_node):
+    def checkNodeCollision(self, current_node:GeneralizedBicycleModelNode, from_start_node:bool):
 
         def checkPositionCollision(x, y):
             x_grid, y_grid = self.map_.transformPositionToMapGrid(x, y)
             return self.map_.checkCollision(x_grid, y_grid)
 
-        is_collided = False
+        def getVehicleContourPoints(x, y, yaw, length=1.5, width=0.6):
+            x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            contour = []
+            contour = contour + list(bresenham(x1, y1, x2, y2))
+            contour = contour + list(bresenham(x2, y2, x3, y3))
+            contour = contour + list(bresenham(x3, y3, x4, y4))
+            contour = contour + list(bresenham(x4, y4, x1, y1))
+            return contour
+
+        def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
+            x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+            half_T = self.T_ / 2
+            ts = np.linspace(0, half_T, 20) 
+            dt = np.average(np.diff(ts))
+            xs = [x]
+            ys = [y]
+            yaws = [yaw]
+            for i in range(2):
+                for t in ts:
+                    front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                    front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                    rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                    rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                    front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                    front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                    rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                    rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                    vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                    vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                    w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                    x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                    y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                    yaw = yaw + w * dt
+                    xs.append(x)
+                    ys.append(y)
+                    yaws.append(yaw)
+            return xs, ys, yaws
+
         last_node = self.node_lists_from_start_[current_node.parent_idx_] if from_start_node else self.node_lists_from_goal_[current_node.parent_idx_]
         # step1 看current_node中心點是否黑色區域
+        if checkPositionCollision(current_node.x_, current_node.y_):
+            return True
         # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+        current_node_contour_points = getVehicleContourPoints(current_node.x_, current_node.y_, current_node.yaw_)
+        for contour_point_x, contour_point_y in current_node_contour_points:
+            if checkPositionCollision(contour_point_x, contour_point_y):
+                return True
         # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+        xs, ys, yaws = getTraversedPoses(last_node, current_node)
+        for x, y, yaw in zip(xs, ys, yaws):
+            if checkPositionCollision(x, y):
+                return True
+            traversed_node_contour_points = getVehicleContourPoints(x, y, yaw)
+            for contour_point_x, contour_point_y in traversed_node_contour_points:
+                if checkPositionCollision(contour_point_x, contour_point_y):
+                    return True
+        return False
 
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
