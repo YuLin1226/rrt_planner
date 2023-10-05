@@ -223,11 +223,26 @@ class Planner:
             if mode_used == "differential":
                 new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
 
+        if self.checkNodeCollision(new_node, from_start_node):
+            return
+
         if from_start_node:
             self.node_lists_from_start_.append(new_node)
         else:
             self.node_lists_from_goal_.append(new_node)
     
+    def checkNodeCollision(self, current_node, from_start_node):
+
+        def checkPositionCollision(x, y):
+            x_grid, y_grid = self.map_.transformPositionToMapGrid(x, y)
+            return self.map_.checkCollision(x_grid, y_grid)
+
+        is_collided = False
+        last_node = self.node_lists_from_start_[current_node.parent_idx_] if from_start_node else self.node_lists_from_goal_[current_node.parent_idx_]
+        # step1 看current_node中心點是否黑色區域
+        # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+        # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
         
         if from_start_node:
