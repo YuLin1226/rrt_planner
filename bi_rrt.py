@@ -1064,10 +1064,15 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
     rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
-    x, y, yaw = 20, 20, 0
+    x, y, yaw = 8.18, 15.18, 0
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
+
+def makeMap() -> MapServer:
+    map_server = MapServer()
+    map_server.loadMapImage("map.png", [0, 0], 0.05)
+    return map_server
 
 def main1():
     p = Planner()
@@ -1076,7 +1081,9 @@ def main1():
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    
+    map_server = makeMap()
+    p.addStaticMap(map_server)
+
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
