@@ -18,8 +18,7 @@ class Planner:
         self.tree_connection_dist_ = 5
 
         self.final_trajectory_ = []
-
-        self.obstacle_lists = []
+        self.map_ = None
 
         self.start_node_ = None
         self.goal_node_ = None
@@ -49,8 +48,8 @@ class Planner:
         self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
         self.T_ = 5
 
-    def addObstacles(self, obs:Obstacle):
-        self.obstacle_lists.append(obs)
+    def addStaticMap(self, map_server):
+        self.map_ = map_server
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):
         self.start_node_ = start_node
