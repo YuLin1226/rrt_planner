@@ -1030,22 +1030,6 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
-def makeObstacles():
-    
-    obstacles = []
-
-    obs1 = Obstacle(10, 10, 5, 3)
-    obs2 = Obstacle(30, 10, 5, 3)
-    obs3 = Obstacle(15, 40, 5, 3)
-    obs4 = Obstacle(50, 7, 5, 3)
-
-    obstacles.append(obs1)
-    obstacles.append(obs2)
-    obstacles.append(obs3)
-    obstacles.append(obs4)
-
-    return obstacles
-
 def main1():
     p = Planner()
     viz = Visualization()
@@ -1053,7 +1037,6 @@ def main1():
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    obstacles = makeObstacles()
     
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
