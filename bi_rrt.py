@@ -48,7 +48,7 @@ class Planner:
         self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
         self.T_ = 5
 
-    def addStaticMap(self, map_server):
+    def addStaticMap(self, map_server:MapServer):
         self.map_ = map_server
 
     def makePlan(self, start_node:GeneralizedBicycleModelNode, goal_node: GeneralizedBicycleModelNode):

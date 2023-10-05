@@ -31,6 +31,9 @@ class MapServer:
         return self.map_[x_grid, y_grid]
     
     def checkCollision(self, x, y):
+        """
+        Return True represents a collided grid.
+        """
         x_grid, y_grid = self.transformPositionToMapGrid(x, y)
         val = self.getMapGridValue(x_grid, y_grid)
         return val == 0
