@@ -33,9 +33,9 @@ class Planner:
         self.steer_angle_inc_rate_ = np.deg2rad(30)
         self.dt_ = 0.2
         self.search_area_ = [[-10,30], [-10,30]]
-        self.tolerance_ = 2.5
+        self.tolerance_ = 1
         self.goal_reached_ = False
-        self.iteration_nums_ = 300
+        self.iteration_nums_ = 10000
 
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
@@ -1060,7 +1060,7 @@ def makeStartNode() -> GeneralizedBicycleModelNode:
     rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
-    x, y, yaw = 0, 0, 0
+    x, y, yaw = 1, 1, 0
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
@@ -1074,14 +1074,14 @@ def makeGoalNode() -> GeneralizedBicycleModelNode:
     rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
     rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
     time_stamp = 0
-    x, y, yaw = 8.18, 15.18, 0
+    x, y, yaw = 15.18, 8.18, 0
     return GeneralizedBicycleModelNode(
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.05)
+    map_server.loadMapImage("map.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -1095,11 +1095,12 @@ def main1():
     p.addStaticMap(map_server)
 
     node_lists_from_start, node_lists_from_goal = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotMap(map_server)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
     if p.goal_reached_:
-        # viz.markAnswerNodes(p.final_trajectory_)
-        viz.plotVehicle(p.final_trajectory_)
+        viz.markAnswerNodes(p.final_trajectory_)
+        # viz.plotVehicle(p.final_trajectory_)
         w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
 
