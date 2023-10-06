@@ -34,7 +34,6 @@ class MapServer:
         # |
         # |_ _ _ _ y
         # But the position direction is opposite, so map value shoule be [y_grid, x_grid]
-        print(size_x, size_y, x_grid, y_grid)
         return self.map_[y_grid, x_grid]
     
     def checkCollision(self, x, y):
