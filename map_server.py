@@ -25,19 +25,28 @@ class MapServer:
         return x_grid, y_grid
         
     def getMapGridValue(self, x_grid, y_grid):
-        size_x, size_y = np.shape(self.map_)
+        size_y, size_x = np.shape(self.map_)
         assert self.map_ is not None, "Error: Map has not been loaded."
-        assert x_grid >= 0 and x_grid <= size_x, "Grid Out of Map Range: (%f ,%f ), But (%f ,%f )"%(size_x, size_y, x_grid, y_grid)
-        assert y_grid >= 0 and y_grid <= size_y, "Grid Out of Map Range: (%f ,%f ), But (%f ,%f )"%(size_x, size_y, x_grid, y_grid)
-        return self.map_[x_grid, y_grid]
+        # We need to add "-1" behind cuz number starts from 0.
+        assert x_grid >= 0 and x_grid <= size_x - 1, "Grid Out of Map Range: (%f ,%f ), But (%f ,%f )"%(size_x, size_y, x_grid, y_grid)
+        assert y_grid >= 0 and y_grid <= size_y - 1, "Grid Out of Map Range: (%f ,%f ), But (%f ,%f )"%(size_x, size_y, x_grid, y_grid)
+        # Cuz the map direction is:
+        # x
+        # |
+        # |
+        # |_ _ _ _ y
+        # But the position direction is opposite, so map value shoule be [y_grid, x_grid]
+        print(size_x, size_y, x_grid, y_grid)
+        return self.map_[y_grid, x_grid]
     
     def checkCollision(self, x, y):
         """
         Return True represents a collided grid.
         """
         x_grid, y_grid = self.transformPositionToMapGrid(x, y)
-        size_x, size_y = np.shape(self.map_)
-        if x_grid < 0 or x_grid > size_x or y_grid < 0 or y_grid > size_y:
+        size_y, size_x = np.shape(self.map_)
+        # We need to add "-1" behind cuz number starts from 0.
+        if x_grid < 0 or x_grid > size_x - 1 or y_grid < 0 or y_grid > size_y - 1:
             return True
         val = self.getMapGridValue(x_grid, y_grid)
         return val == 0
