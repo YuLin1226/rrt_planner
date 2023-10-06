@@ -217,6 +217,9 @@ class Visualization:
         self.ax.plot(xs, ys, linestyle = line_style, color=viz_type)
 
     def vizOn(self):
+        if self.show_on_map_:
+            self.ax.set_xlim(xmin=0, xmax=np.shape(self.map_server_.map_)[1])
+            self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
         plt.show()
 
     def vizOff(self):
