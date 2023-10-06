@@ -68,8 +68,8 @@ class Planner:
             # Step 2 : find nearest node
             nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
             # Step 3 : node expansion
-            # self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
-            self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="ackermann")
+            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            # self.nodeExpandSingleMode(nearest_node_idx=nearest_node_idx, from_start_node=True, mode_used="ackermann")
 
             # # from goal
             # # Step 1 : sample
@@ -190,6 +190,9 @@ class Planner:
                 new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
             else:
                 new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+
+        if self.checkNodeCollision(new_node, from_start_node):
+            return
 
         if from_start_node:
             self.node_lists_from_start_.append(new_node)
