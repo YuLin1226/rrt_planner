@@ -16,8 +16,6 @@ class MapServer:
         self.map_ = cv2.cvtColor(map_image, cv2.COLOR_RGB2GRAY)
         self.offset_ = offset
         self.res_ = resolution
-        self.x_boundary_ = [0, np.shape(self.map_)[0] * self.res_]
-        self.y_boundary_ = [0, np.shape(self.map_)[1] * self.res_]
     
     def transformPositionToMapGrid(self, x, y):
         x_grid = round((x - self.offset_[0]) / self.res_)
