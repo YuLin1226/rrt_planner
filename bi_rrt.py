@@ -247,11 +247,17 @@ class Planner:
             y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
             x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
             y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            
+            x1_grid, y1_grid = self.map_.transformPositionToMapGrid(x1, y1)
+            x2_grid, y2_grid = self.map_.transformPositionToMapGrid(x2, y2)
+            x3_grid, y3_grid = self.map_.transformPositionToMapGrid(x3, y3)
+            x4_grid, y4_grid = self.map_.transformPositionToMapGrid(x4, y4)
+            
             contour = []
-            contour = contour + list(bresenham(x1, y1, x2, y2))
-            contour = contour + list(bresenham(x2, y2, x3, y3))
-            contour = contour + list(bresenham(x3, y3, x4, y4))
-            contour = contour + list(bresenham(x4, y4, x1, y1))
+            contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
+            contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
+            contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
+            contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
             return contour
 
         def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
