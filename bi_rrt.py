@@ -300,15 +300,14 @@ class Planner:
         # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
         if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
             return True
+        
         # # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
         # xs, ys, yaws = getTraversedPoses(last_node, current_node)
         # for x, y, yaw in zip(xs, ys, yaws):
-        #     if checkPositionCollision(x, y):
+        #     if checkCenterPostionCollision(x, y):
         #         return True
-        #     traversed_node_contour_points = getVehicleContourPoints(x, y, yaw)
-        #     for contour_point_x, contour_point_y in traversed_node_contour_points:
-        #         if checkPositionCollision(contour_point_x, contour_point_y):
-        #             return True
+        #     if checkVehicleGeometryCollision(x, y, yaw):
+        #         return True
         return False
 
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):
