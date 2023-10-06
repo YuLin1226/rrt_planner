@@ -234,10 +234,11 @@ class Planner:
     
     def checkNodeCollision(self, current_node:GeneralizedBicycleModelNode, from_start_node:bool):
 
-        def checkPositionCollision(x, y):
-            return self.map_.checkCollision(x, y)
+        def checkCenterPostionCollision(x, y):
+            x_grid, y_grid = self.map_.transformPositionToMapGrid(x, y)
+            return self.map_.checkCollision(x_grid, y_grid)
 
-        def getVehicleContourPoints(x, y, yaw, length=1.5, width=0.6):
+        def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
             x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
             y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
             x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
@@ -257,7 +258,11 @@ class Planner:
             contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
             contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
             contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
-            return contour
+            for x_grid, y_grid in contour:
+                if self.map_.checkCollision(x_grid, y_grid):
+                    return True
+            return False
+            
 
         def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
             x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
@@ -290,22 +295,20 @@ class Planner:
 
         last_node = self.node_lists_from_start_[current_node.parent_idx_] if from_start_node else self.node_lists_from_goal_[current_node.parent_idx_]
         # step1 看current_node中心點是否黑色區域
-        if checkPositionCollision(current_node.x_, current_node.y_):
+        if checkCenterPostionCollision(current_node.x_, current_node.y_):
             return True
         # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-        current_node_contour_points = getVehicleContourPoints(current_node.x_, current_node.y_, current_node.yaw_)
-        for contour_point_x, contour_point_y in current_node_contour_points:
-            if checkPositionCollision(contour_point_x, contour_point_y):
-                return True
-        # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
-        xs, ys, yaws = getTraversedPoses(last_node, current_node)
-        for x, y, yaw in zip(xs, ys, yaws):
-            if checkPositionCollision(x, y):
-                return True
-            traversed_node_contour_points = getVehicleContourPoints(x, y, yaw)
-            for contour_point_x, contour_point_y in traversed_node_contour_points:
-                if checkPositionCollision(contour_point_x, contour_point_y):
-                    return True
+        if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+            return True
+        # # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+        # xs, ys, yaws = getTraversedPoses(last_node, current_node)
+        # for x, y, yaw in zip(xs, ys, yaws):
+        #     if checkPositionCollision(x, y):
+        #         return True
+        #     traversed_node_contour_points = getVehicleContourPoints(x, y, yaw)
+        #     for contour_point_x, contour_point_y in traversed_node_contour_points:
+        #         if checkPositionCollision(contour_point_x, contour_point_y):
+        #             return True
         return False
 
     def makeSwitchNodeFromCrab(self, last_node_idx, from_start_node:bool):

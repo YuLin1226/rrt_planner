@@ -36,11 +36,10 @@ class MapServer:
         # But the position direction is opposite, so map value shoule be [y_grid, x_grid]
         return self.map_[y_grid, x_grid]
     
-    def checkCollision(self, x, y):
+    def checkCollision(self, x_grid, y_grid):
         """
         Return True represents a collided grid.
         """
-        x_grid, y_grid = self.transformPositionToMapGrid(x, y)
         size_y, size_x = np.shape(self.map_)
         # We need to add "-1" behind cuz number starts from 0.
         if x_grid < 0 or x_grid > size_x - 1 or y_grid < 0 or y_grid > size_y - 1:
