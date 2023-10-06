@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import math
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode
 import numpy as np
+from map_server import MapServer
 
 class Visualization:
     def __init__(self) -> None:
@@ -10,6 +11,13 @@ class Visualization:
         self.T_ = 5
         self.num_interval_ = 100
         self.wheel_base_ = 1
+        self.show_on_map_ = False
+        self.map_server_ = None
+
+    def plotMap(self, map_server:MapServer):
+        self.map_server_ = map_server
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.show_on_map_ = True
 
     def plotPath(self, node_lists):
 
@@ -42,27 +50,29 @@ class Visualization:
                 print("Plotting Error.")
 
     def markAnswerNodes(self, node_lists):
-
         for node in node_lists:
-            self.ax.plot(node.x_, node.y_, "om")
+            x, y = self.pointsToShowOnMapOperation(node.x_, node.y_)
+            self.ax.plot(x, y, "om")
         
     def plotVehicle(self, node_lists):
         
-        for n in node_lists:
-            x = n.x_
-            y = n.y_            
-            arrow_x = 0.5 * math.cos(n.yaw_)
-            arrow_y = 0.5 * math.sin(n.yaw_)
-            self.ax.arrow(n.x_, n.y_, arrow_x, arrow_y, width=0.1, head_width=0.25)
-
+        for n in node_lists:       
+            x, y = self.pointsToShowOnMapOperation(n.x_, n.y_)
+            arrow_x, arrow_y = self.pointsToShowOnMapOperation(0.5*math.cos(n.yaw_), 0.5 * math.sin(n.yaw_))
+            self.ax.arrow(x, y, arrow_x, arrow_y, width=0.1, head_width=0.25)
+        
     def plotConnectionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
+        from_x, from_y = self.pointsToShowOnMapOperation(from_node.x_, from_node.y_)
+        to_x, to_y = self.pointsToShowOnMapOperation(to_node.x_, to_node.y_)
+        pts_x = [from_x, to_x]
+        pts_y = [from_y, to_y]
         self.ax.plot(pts_x, pts_y, 'm-')
 
     def plotZeroRadiusTurnPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
-        pts_x = [from_node.x_, to_node.x_]
-        pts_y = [from_node.y_, to_node.y_]
+        from_x, from_y = self.pointsToShowOnMapOperation(from_node.x_, from_node.y_)
+        to_x, to_y = self.pointsToShowOnMapOperation(to_node.x_, to_node.y_)
+        pts_x = [from_x, to_x]
+        pts_y = [from_y, to_y]
         self.ax.plot(pts_x, pts_y, 'yo')
 
     def plotCrabMotionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
@@ -71,9 +81,9 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        xs = [x]
-        ys = [y]
-
+        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+        xs = [pt_x]
+        ys = [pt_y]
         for i in range(2):
             for t in ts:
                 front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
@@ -90,8 +100,9 @@ class Visualization:
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
-                xs.append(x)
-                ys.append(y)
+                pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+                xs.append(pt_x)
+                ys.append(pt_y)
         
         self.ax.plot(xs, ys, 'g-')
 
@@ -101,8 +112,9 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        xs = [x]
-        ys = [y]
+        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+        xs = [pt_x]
+        ys = [pt_y]
 
         for i in range(2):
             for t in ts:
@@ -120,8 +132,9 @@ class Visualization:
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
-                xs.append(x)
-                ys.append(y)
+                pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+                xs.append(pt_x)
+                ys.append(pt_y)
         
         self.ax.plot(xs, ys, 'r-')
 
@@ -131,8 +144,9 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        xs = [x]
-        ys = [y]
+        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+        xs = [pt_x]
+        ys = [pt_y]
 
         for i in range(2):
             for t in ts:
@@ -150,8 +164,9 @@ class Visualization:
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
-                xs.append(x)
-                ys.append(y)
+                pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+                xs.append(pt_x)
+                ys.append(pt_y)
         
         self.ax.plot(xs, ys, 'b-')
 
@@ -175,8 +190,9 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        xs = [x]
-        ys = [y]
+        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+        xs = [pt_x]
+        ys = [pt_y]
 
         for i in range(2):
             for t in ts:
@@ -194,8 +210,9 @@ class Visualization:
                 x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
-                xs.append(x)
-                ys.append(y)
+                pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+                xs.append(pt_x)
+                ys.append(pt_y)
         
         self.ax.plot(xs, ys, linestyle = line_style, color=viz_type)
 
@@ -207,11 +224,15 @@ class Visualization:
 
     def plotStartAndGoalPoints(self, start_node: GeneralizedBicycleModelNode, goal_node:GeneralizedBicycleModelNode):
         
-        self.ax.plot(start_node.x_, start_node.y_, "og")
-        goal_circle = plt.Circle((goal_node.x_, goal_node.y_), 2.5, fill=True, color="red")
+        start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
+        goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
+        circle_size = 2.5 if not self.show_on_map_ else 75
+        self.ax.plot(start_x, start_y, "og")
+        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
         self.ax.add_patch(goal_circle)
 
-    def plotObstacles(self, obstacles):
-        for obs in obstacles:
-            circle = plt.Circle((obs.x_, obs.y_), obs.radius_, color='k')
-            self.ax.add_patch(circle)
+    def pointsToShowOnMapOperation(self, x, y):
+        if self.show_on_map_:
+            x, y = self.map_server_.transformPositionToMapGrid(x, y)
+        return x, y
+        
