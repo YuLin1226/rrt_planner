@@ -21,8 +21,6 @@ class Visualization:
 
     def plotPath(self, node_lists):
 
-        self.plotVehicle(node_lists=node_lists)
-
         for to_node in node_lists:
             if to_node.parent_idx_ == None:
                 continue
@@ -229,7 +227,7 @@ class Visualization:
         
         start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
         goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
-        circle_size = 2.5 if not self.show_on_map_ else 75
+        circle_size = 2.5 if not self.show_on_map_ else 100
         self.ax.plot(start_x, start_y, "og")
         goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
         self.ax.add_patch(goal_circle)
