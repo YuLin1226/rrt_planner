@@ -235,8 +235,7 @@ class Planner:
     def checkNodeCollision(self, current_node:GeneralizedBicycleModelNode, from_start_node:bool):
 
         def checkPositionCollision(x, y):
-            x_grid, y_grid = self.map_.transformPositionToMapGrid(x, y)
-            return self.map_.checkCollision(x_grid, y_grid)
+            return self.map_.checkCollision(x, y)
 
         def getVehicleContourPoints(x, y, yaw, length=1.5, width=0.6):
             x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
