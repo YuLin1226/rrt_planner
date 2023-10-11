@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
 import random
+import matplotlib.pyplot as plt
 import math
 import copy
 import numpy as np
 from csv_writer import Writer
-from viz import Visualization
 from map_server import MapServer
 
 class Node:
@@ -17,6 +17,75 @@ class Node:
         self.w_ = w
         self.parent_idx_ = parent_idx
         self.map_ = None
+
+class Visualization:
+    def __init__(self) -> None:
+        self.fig, self.ax = plt.subplots()
+        self.wheel_base_ = 1
+        self.show_on_map_ = False
+        self.map_server_ = None
+
+    def plotMap(self, map_server:MapServer):
+        self.map_server_ = map_server
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.show_on_map_ = True
+
+    def pointsToShowOnMapOperation(self, x, y):
+        if self.show_on_map_:
+            x, y = self.map_server_.transformPositionToMapGrid(x, y)
+        return x, y
+
+    def plotPath(self, node_lists):
+
+        xs = []
+        ys = []
+
+        for node in node_lists:
+            x, y = node.x_, node.y_
+            pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)    
+            xs.append(pt_x)
+            ys.append(pt_y)
+        
+        self.ax.plot(xs, ys, 'g-')
+
+        # for to_node in node_lists:
+        #     if to_node.parent_idx_ == None:
+        #         continue
+        #     from_node = node_lists[to_node.parent_idx_]
+
+    def plotCrabMotionPath(self, from_node: Node, to_node: Node):
+        
+        x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+        xs = [pt_x]
+        ys = [pt_y]
+
+            # vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+            # vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+            # w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+            # x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+            # y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+            # yaw = yaw + w * dt
+            # pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
+            # xs.append(pt_x)
+            # ys.append(pt_y)
+        
+        self.ax.plot(xs, ys, 'g-')
+
+    def vizOn(self):
+        if self.show_on_map_:
+            self.ax.set_xlim(xmin=0, xmax=np.shape(self.map_server_.map_)[1])
+            self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
+        plt.show()
+
+    def plotStartAndGoalPoints(self, start_node:Node, goal_node:Node):
+        
+        start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
+        goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
+        circle_size = 2.5 if not self.show_on_map_ else 100
+        self.ax.plot(start_x, start_y, "og")
+        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
+        self.ax.add_patch(goal_circle)
 
 class Planner:
 
