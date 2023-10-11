@@ -93,25 +93,29 @@ class Planner:
         self.node_lists_from_start_ = []
         self.goal_reached_ = False
         self.final_trajectory_ = None
-        self.search_area_ = [[-10,30], [-10,30]]
+        self.search_area_ = [[0,30], [0,30]]
         self.linear_v_max_ = 0.47
-        self.angular_v_max_ = np.deg2rad(30)
+        self.angular_v_max_ = np.deg2rad(15)
+        self.start_node_ = None
+        self.goal_node_ = None
+        self.iteration_nums_ = 3000
+        self.tolerance_ = 1
+        self.dt_ = 5
 
-    def makePlan(self, start_node):
+    def makePlan(self, start_node, goal_node):
         self.start_node_ = start_node
-        # add start node to lists
+        self.goal_node_ = goal_node
         self.node_lists_from_start_.append(self.start_node_)
-
 
         for i in range(self.iteration_nums_):
 
             # from start
             # Step 1 : sample
-            sample = self.sample(from_start_node=True)
+            sample = self.sample()
             # Step 2 : find nearest node
-            nearest_node_idx = self.findNearestNodeIndex(sample=sample, from_start_node=True)
+            nearest_node_idx = self.findNearestNodeIndex(sample=sample)
             # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx, from_start_node=True)
+            self.nodeExpand(nearest_node_idx=nearest_node_idx)
 
             if self.checkGoalReached():
                 print("Goal Reached.")
@@ -124,7 +128,7 @@ class Planner:
     def sample(self):
         
         # 0.3 should be an user-defined param
-        if random.randint(0, 100) > 0.3:
+        if random.randint(0, 100) > 50:
             sample = [  random.uniform(self.search_area_[0][0], self.search_area_[0][1]),
                         random.uniform(self.search_area_[1][0], self.search_area_[1][1])    ]
         else:
@@ -141,7 +145,7 @@ class Planner:
     
     def nodeExpand(self, nearest_node_idx):
         
-        def getDisplacement(v, w, dt=0.1):
+        def getDisplacement(v, w, dt):
             if w == 0:
                 dyaw = 0
                 dx = v * dt
@@ -153,7 +157,7 @@ class Planner:
                 dy = radius * (1 - math.cos(dyaw))
             return dx, dy, dyaw
             
-        def getPathCost(nearest_node, tmp_node, m1, m2):
+        def getPathCost(nearest_node, tmp_node, m1=1, m2=0):
             dist = (nearest_node.x_ - tmp_node.x_)**2 + (nearest_node.y_ - tmp_node.y_)**2
             dist_cost = m1 * math.sqrt(dist)
             angle = abs(tmp_node.yaw_ - nearest_node.yaw_)
@@ -163,16 +167,18 @@ class Planner:
         cost = None
         new_node = None
         nearest_node = self.node_lists_from_start_[nearest_node_idx]
-        v_candidate = np.linspace(0, self.linear_v_max_, 20) 
-        w_candidate = np.linspace(0, self.angular_v_max_, 20) 
+        v_candidate = np.linspace(0, self.linear_v_max_, 10) 
+        w_candidate = np.linspace(-self.angular_v_max_, self.angular_v_max_, 21) 
 
         for v in v_candidate:
+            if v == 0:
+                continue
             for w in w_candidate:
-                dx, dy, dyaw = getDisplacement(v, w)
+                dx, dy, dyaw = getDisplacement(v, w, self.dt_)
                 x_tmp = nearest_node.x_ + (dx * math.cos(nearest_node.yaw_) - dy * math.sin(nearest_node.yaw_))
                 y_tmp = nearest_node.y_ + (dx * math.sin(nearest_node.yaw_) + dy * math.cos(nearest_node.yaw_))
                 yaw_tmp = math.atan2(math.sin(nearest_node.yaw_ + dyaw), math.cos(nearest_node.yaw_ + dyaw))
-                tmp_node = None
+                tmp_node = Node(x=x_tmp, y=y_tmp, yaw=yaw_tmp, v=v, w=w, parent_idx=nearest_node_idx)
                 tmp_cost = getPathCost(nearest_node, tmp_node)
                 
                 # Need to add obstacle check here.
@@ -184,11 +190,30 @@ class Planner:
                 if tmp_cost < cost:
                     cost = tmp_cost
                     new_node = tmp_node
-        
-        return new_node
+
+        if new_node is not None:
+            self.node_lists_from_start_.append(new_node)
 
     def addStaticMap(self, map_server:MapServer):
         self.map_ = map_server
+
+    def checkGoalReached(self):
+
+        node = self.node_lists_from_start_[-1]
+        dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
+        return dist <= self.tolerance_**2
+
+    def getFinalSolutionFromStartNodeLists(self, terminated_node:Node):
+        
+        solution = []
+        node_in_start_list = copy.deepcopy(terminated_node)
+        while not node_in_start_list.parent_idx_ == None:
+            solution.append(node_in_start_list)
+            node_in_start_list = self.node_lists_from_start_[node_in_start_list.parent_idx_]
+        solution.append(self.start_node_)
+        solution.reverse()
+        return solution
+
 
 # -----------------------------Functions-----------------------------
 
@@ -205,7 +230,7 @@ def makeGoalNode() -> Node:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    map_server.loadMapImage("empty_map.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -216,16 +241,16 @@ def main1():
     start_node = makeStartNode()
     goal_node = makeGoalNode()
     map_server = makeMap()
-    p.addStaticMap(map_server)
+    # p.addStaticMap(map_server)
 
-    node_lists_from_start = p.makePlan(start_node=start_node)
-    viz.plotMap(map_server)
-    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    node_lists_from_start = p.makePlan(start_node=start_node, goal_node=goal_node)
+    # viz.plotMap(map_server)
+    # viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
-    if p.goal_reached_:
-        viz.markAnswerNodes(p.final_trajectory_)
-        # viz.plotVehicle(p.final_trajectory_)
-        w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
+    # if p.goal_reached_:
+    #     viz.markAnswerNodes(p.final_trajectory_)
+    #     # viz.plotVehicle(p.final_trajectory_)
+    #     w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
 
 
