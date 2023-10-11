@@ -95,7 +95,7 @@ class Planner:
         self.final_trajectory_ = None
         self.search_area_ = [[0,30], [0,30]]
         self.linear_v_max_ = 0.47
-        self.angular_v_max_ = np.deg2rad(15)
+        self.angular_v_max_ = np.deg2rad(30)
         self.start_node_ = None
         self.goal_node_ = None
         self.iteration_nums_ = 3000
@@ -128,7 +128,7 @@ class Planner:
     def sample(self):
         
         # 0.3 should be an user-defined param
-        if random.randint(0, 100) > 50:
+        if random.randint(0, 100) > 30:
             sample = [  random.uniform(self.search_area_[0][0], self.search_area_[0][1]),
                         random.uniform(self.search_area_[1][0], self.search_area_[1][1])    ]
         else:
@@ -167,8 +167,15 @@ class Planner:
         cost = None
         new_node = None
         nearest_node = self.node_lists_from_start_[nearest_node_idx]
-        v_candidate = np.linspace(0, self.linear_v_max_, 10) 
-        w_candidate = np.linspace(-self.angular_v_max_, self.angular_v_max_, 21) 
+
+        # 如果真的照作者的candidate去寫的話
+        # 因為每一次候選都是固定值的，然後Cost又和nearest相減，這樣會直接消除全域性
+        # 導致會出現繞圈圈的節點擴展特性
+        v_range = random.uniform(0, self.linear_v_max_)
+        w_range = random.uniform(0, self.angular_v_max_)
+
+        v_candidate = np.linspace(0, v_range, 10) 
+        w_candidate = np.linspace(-w_range, w_range, 21) 
 
         for v in v_candidate:
             if v == 0:
