@@ -27,6 +27,31 @@ class Visualization:
         self.map_server_ = None
         self.dt_ = 5
 
+    def markAnswerNodes(self, node_lists):
+        for node in node_lists:
+            x, y = self.pointsToShowOnMapOperation(node.x_, node.y_)
+            self.ax.plot(x, y, "om")
+
+    def plotVehicle(self, node_lists, length=1.5, width=0.6):
+        
+        for n in node_lists:       
+            x, y, yaw = n.x_, n.y_, n.yaw_
+            x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            x1, y1 = self.pointsToShowOnMapOperation(x1, y1)
+            x2, y2 = self.pointsToShowOnMapOperation(x2, y2)
+            x3, y3 = self.pointsToShowOnMapOperation(x3, y3)
+            x4, y4 = self.pointsToShowOnMapOperation(x4, y4)
+            pts_x = [x1, x2, x3, x4, x1]
+            pts_y = [y1, y2, y3, y4, y1]
+            self.ax.plot(pts_x, pts_y, 'm-')
+
     def plotMap(self, map_server:MapServer):
         self.map_server_ = map_server
         self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
