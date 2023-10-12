@@ -64,6 +64,7 @@ class Visualization:
             dx, dy, _ = getDisplacement(to_node.v_, to_node.w_, t)
             x = from_node.x_ + (dx * math.cos(from_node.yaw_) - dy * math.sin(from_node.yaw_))
             y = from_node.y_ + (dx * math.sin(from_node.yaw_) + dy * math.cos(from_node.yaw_))
+            x, y = self.pointsToShowOnMapOperation(x, y)
             xs.append(x)
             ys.append(y)
 
@@ -245,11 +246,11 @@ def main1():
     start_node = makeStartNode()
     goal_node = makeGoalNode()
     map_server = makeMap()
-    # p.addStaticMap(map_server)
+    p.addStaticMap(map_server)
 
     node_lists_from_start = p.makePlan(start_node=start_node, goal_node=goal_node)
-    # viz.plotMap(map_server)
-    # viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotMap(map_server)
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
     # if p.goal_reached_:
     #     viz.markAnswerNodes(p.final_trajectory_)
