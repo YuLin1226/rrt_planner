@@ -25,7 +25,7 @@ class Visualization:
         self.wheel_base_ = 1
         self.show_on_map_ = False
         self.map_server_ = None
-        self.dt_ = 5
+        self.dt_ = 1
 
     def markAnswerNodes(self, node_lists):
         for node in node_lists:
@@ -117,14 +117,14 @@ class Planner:
         self.node_lists_from_start_ = []
         self.goal_reached_ = False
         self.final_trajectory_ = None
-        self.search_area_ = [[0,30], [0,30]]
+        self.search_area_ = [[-10,30], [-10,30]]
         self.linear_v_max_ = 0.47
         self.angular_v_max_ = np.deg2rad(30)
         self.start_node_ = None
         self.goal_node_ = None
-        self.iteration_nums_ = 3000
+        self.iteration_nums_ = 30000
         self.tolerance_ = 1
-        self.dt_ = 5
+        self.dt_ = 1
 
     def makePlan(self, start_node, goal_node):
         self.start_node_ = start_node
@@ -152,7 +152,7 @@ class Planner:
     def sample(self):
         
         # 0.3 should be an user-defined param
-        if random.randint(0, 100) > 30:
+        if random.randint(0, 100) > 10:
             sample = [  random.uniform(self.search_area_[0][0], self.search_area_[0][1]),
                         random.uniform(self.search_area_[1][0], self.search_area_[1][1])    ]
         else:
@@ -198,8 +198,8 @@ class Planner:
         v_range = random.uniform(0, self.linear_v_max_)
         w_range = random.uniform(0, self.angular_v_max_)
 
-        v_candidate = np.linspace(0, v_range, 10) 
-        w_candidate = np.linspace(-w_range, w_range, 21) 
+        v_candidate = np.linspace(0, v_range, 3) 
+        w_candidate = np.linspace(-w_range, w_range, 7) 
 
         for v in v_candidate:
             if v == 0:
@@ -258,50 +258,47 @@ class Planner:
                     return True
             return False
             
-        def getTraversedPoses(from_node:Node, to_node:Node, num_interval=20):
-            x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
-            # half_T = self.dt_ / 2
-            # ts = np.linspace(0, half_T, 20) 
-            # dt = np.average(np.diff(ts))
-            # xs = [x]
-            # ys = [y]
-            # yaws = [yaw]
-            # for i in range(2):
-            #     for t in ts:
-            #         front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
-            #         front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
-            #         rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
-            #         rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
-            #         front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
-            #         front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
-            #         rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
-            #         rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
-            #         vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
-            #         vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-            #         w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
-            #         x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
-            #         y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
-            #         yaw = yaw + w * dt
-            #         xs.append(x)
-            #         ys.append(y)
-            #         yaws.append(yaw)
-            # return xs, ys, yaws
+        def getTraversedPoses(from_node:Node, to_node:Node, num_interval=2):
+            
+            def getDisplacement(v, w, dt):
+                if w == 0:
+                    dyaw = 0
+                    dx = v * dt
+                    dy = 0
+                else:
+                    radius = v / w
+                    dyaw = w * dt
+                    dx = radius * math.sin(dyaw)
+                    dy = radius * (1 - math.cos(dyaw))
+                return dx, dy, dyaw
+            xs, ys, yaws = [], [], []
+            ts = np.linspace(0, self.dt_, num_interval) 
+            for t in ts:
+                dx, dy, dyaw = getDisplacement(to_node.v_, to_node.w_, t)
+                x = from_node.x_ + (dx * math.cos(from_node.yaw_) - dy * math.sin(from_node.yaw_))
+                y = from_node.y_ + (dx * math.sin(from_node.yaw_) + dy * math.cos(from_node.yaw_))
+                yaw = math.atan2(math.sin(from_node.yaw_ + dyaw), math.cos(from_node.yaw_ + dyaw))
+                xs.append(x)
+                ys.append(y)
+                yaws.append(yaw)
+            return xs, ys, yaws
+
 
         last_node = self.node_lists_from_start_[current_node.parent_idx_]
-        # step1 看current_node中心點是否黑色區域
-        if checkCenterPostionCollision(current_node.x_, current_node.y_):
-            return True
-        # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-        if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
-            return True
+        # # step1 看current_node中心點是否黑色區域
+        # if checkCenterPostionCollision(current_node.x_, current_node.y_):
+        #     return True
+        # # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+        # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+        #     return True
         
-        # # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
-        # xs, ys, yaws = getTraversedPoses(last_node, current_node)
-        # for x, y, yaw in zip(xs, ys, yaws):
-        #     if checkCenterPostionCollision(x, y):
-        #         return True
-        #     if checkVehicleGeometryCollision(x, y, yaw):
-        #         return True
+        # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+        xs, ys, yaws = getTraversedPoses(last_node, current_node)
+        for x, y, yaw in zip(xs, ys, yaws):
+            if checkCenterPostionCollision(x, y):
+                return True
+            if checkVehicleGeometryCollision(x, y, yaw):
+                return True
         return False
 
     def addStaticMap(self, map_server:MapServer):
