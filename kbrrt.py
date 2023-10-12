@@ -54,7 +54,7 @@ class Visualization:
 
     def plotMap(self, map_server:MapServer):
         self.map_server_ = map_server
-        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower', vmin=0,vmax=255)
         self.show_on_map_ = True
 
     def pointsToShowOnMapOperation(self, x, y):
@@ -340,7 +340,9 @@ def makeGoalNode() -> Node:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("empty_map.png", [0, 0], 0.01)
+    # map_server.loadMapImage("empty_map.png", [0, 0], 0.01)
+    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    # map_server.loadMapImage("map_1.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -357,10 +359,10 @@ def main1():
     viz.plotMap(map_server)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(node_lists=node_lists_from_start)
-    # if p.goal_reached_:
-    #     viz.markAnswerNodes(p.final_trajectory_)
-    #     # viz.plotVehicle(p.final_trajectory_)
-    #     w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
+    if p.goal_reached_:
+        viz.markAnswerNodes(p.final_trajectory_)
+        viz.plotVehicle(p.final_trajectory_)
+        # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
 
 
