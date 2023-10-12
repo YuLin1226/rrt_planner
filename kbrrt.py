@@ -24,6 +24,7 @@ class Visualization:
         self.wheel_base_ = 1
         self.show_on_map_ = False
         self.map_server_ = None
+        self.dt_ = 5
 
     def plotMap(self, map_server:MapServer):
         self.map_server_ = map_server
@@ -37,39 +38,35 @@ class Visualization:
 
     def plotPath(self, node_lists):
 
-        xs = []
-        ys = []
+        for to_node in node_lists:
+            if to_node.parent_idx_ == None:
+                continue
+            from_node = node_lists[to_node.parent_idx_]
+            self.plotMotionBetweenNodes(from_node, to_node)
 
-        for node in node_lists:
-            x, y = node.x_, node.y_
-            pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)    
-            xs.append(pt_x)
-            ys.append(pt_y)
+    def plotMotionBetweenNodes(self, from_node: Node, to_node: Node):
         
-        self.ax.plot(xs, ys, 'g-')
-
-        # for to_node in node_lists:
-        #     if to_node.parent_idx_ == None:
-        #         continue
-        #     from_node = node_lists[to_node.parent_idx_]
-
-    def plotCrabMotionPath(self, from_node: Node, to_node: Node):
+        def getDisplacement(v, w, dt):
+            if w == 0:
+                dyaw = 0
+                dx = v * dt
+                dy = 0
+            else:
+                radius = v / w
+                dyaw = w * dt
+                dx = radius * math.sin(dyaw)
+                dy = radius * (1 - math.cos(dyaw))
+            return dx, dy, dyaw
         
-        x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
-        pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
-        xs = [pt_x]
-        ys = [pt_y]
+        xs, ys = [], []
+        ts = np.linspace(0, self.dt_, 10) 
+        for t in ts:
+            dx, dy, _ = getDisplacement(to_node.v_, to_node.w_, t)
+            x = from_node.x_ + (dx * math.cos(from_node.yaw_) - dy * math.sin(from_node.yaw_))
+            y = from_node.y_ + (dx * math.sin(from_node.yaw_) + dy * math.cos(from_node.yaw_))
+            xs.append(x)
+            ys.append(y)
 
-            # vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
-            # vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-            # w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
-            # x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
-            # y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
-            # yaw = yaw + w * dt
-            # pt_x, pt_y = self.pointsToShowOnMapOperation(x, y)
-            # xs.append(pt_x)
-            # ys.append(pt_y)
-        
         self.ax.plot(xs, ys, 'g-')
 
     def vizOn(self):
