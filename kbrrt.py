@@ -5,9 +5,19 @@ import matplotlib.pyplot as plt
 import math
 import copy
 import numpy as np
-from csv_writer import Writer
+import csv
 from map_server import MapServer
 from bresenham import bresenham
+
+class Writer:
+    @staticmethod
+    def saveTrajectoryAsCSV(trajectory):
+        # 開啟輸出的 CSV 檔案
+        with open('output.csv', 'w', newline='') as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(['X', 'Y', 'YAW', 'V', 'W'])
+            for node in trajectory:
+                writer.writerow([node.x_, node.y_, node.yaw_, node.v_, node.w_])
 
 class Node:
     def __init__(self, x, y, yaw, v, w, parent_idx) -> None:
@@ -345,7 +355,6 @@ def makeMap() -> MapServer:
 def main1():
     p = Planner()
     viz = Visualization()
-    w = Writer()
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
@@ -359,7 +368,7 @@ def main1():
     if p.goal_reached_:
         viz.markAnswerNodes(p.final_trajectory_)
         viz.plotVehicle(p.final_trajectory_)
-        # w.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
+        Writer.saveTrajectoryAsCSV(trajectory=p.final_trajectory_)
     viz.vizOn()
 
 
