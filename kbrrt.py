@@ -15,18 +15,19 @@ class Writer:
         # 開啟輸出的 CSV 檔案
         with open('output.csv', 'w', newline='') as csvfile:
             writer = csv.writer(csvfile)
-            writer.writerow(['X', 'Y', 'YAW', 'V', 'W'])
+            writer.writerow(['X', 'Y', 'YAW', 'V', 'W', 'TIME_STAMP'])
             for node in trajectory:
-                writer.writerow([node.x_, node.y_, node.yaw_, node.v_, node.w_])
+                writer.writerow([node.x_, node.y_, node.yaw_, node.v_, node.w_, node.time_stamp_])
 
 class Node:
-    def __init__(self, x, y, yaw, v, w, parent_idx) -> None:
+    def __init__(self, x, y, yaw, v, w, parent_idx, time_stamp) -> None:
         self.x_ = x
         self.y_ = y
         self.yaw_ = yaw
         self.v_ = v
         self.w_ = w
         self.parent_idx_ = parent_idx
+        self.time_stamp_ = time_stamp
 
 class Visualization:
     def __init__(self) -> None:
@@ -219,7 +220,8 @@ class Planner:
                 x_tmp = nearest_node.x_ + (dx * math.cos(nearest_node.yaw_) - dy * math.sin(nearest_node.yaw_))
                 y_tmp = nearest_node.y_ + (dx * math.sin(nearest_node.yaw_) + dy * math.cos(nearest_node.yaw_))
                 yaw_tmp = math.atan2(math.sin(nearest_node.yaw_ + dyaw), math.cos(nearest_node.yaw_ + dyaw))
-                tmp_node = Node(x=x_tmp, y=y_tmp, yaw=yaw_tmp, v=v, w=w, parent_idx=nearest_node_idx)
+                time_stamp_tmp = nearest_node.time_stamp_ + self.dt_
+                tmp_node = Node(x=x_tmp, y=y_tmp, yaw=yaw_tmp, v=v, w=w, parent_idx=nearest_node_idx, time_stamp=time_stamp_tmp)
                 tmp_cost = getPathCost(nearest_node, tmp_node)
                 
                 # Need to add obstacle check here.
@@ -337,13 +339,13 @@ class Planner:
 def makeStartNode() -> Node:
     x, y, yaw = 1, 1, 0
     v, w = 0, 0
-    return Node(x=x, y=y, yaw=yaw, v=v, w=w, parent_idx=None)
+    return Node(x=x, y=y, yaw=yaw, v=v, w=w, parent_idx=None, time_stamp=0)
 
 def makeGoalNode() -> Node:
     
     x, y, yaw = 15.18, 8.18, 0
     v, w = 0, 0
-    return Node(x=x, y=y, yaw=yaw, v=v, w=w, parent_idx=None)
+    return Node(x=x, y=y, yaw=yaw, v=v, w=w, parent_idx=None, time_stamp=0)
 
 def makeMap() -> MapServer:
     map_server = MapServer()
