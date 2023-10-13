@@ -225,8 +225,9 @@ class Planner:
                 tmp_cost = getPathCost(nearest_node, tmp_node)
                 
                 # Need to add obstacle check here.
-                if self.checkNodeCollision(tmp_node):
-                    continue
+                if self.map_ is not None:
+                    if self.checkNodeCollision(tmp_node):
+                        continue
 
                 if cost is None:
                     cost = tmp_cost
