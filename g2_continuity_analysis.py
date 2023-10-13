@@ -78,8 +78,7 @@ class ContinuityAnalysis:
         def compute2ndStateDerivative(vx, dtheta, theta):
             ddx = - vx * dtheta * math.sin(theta)
             ddy = + vx * dtheta * math.cos(theta)
-            ddtheta = dw
-            return ddx, ddy, ddtheta
+            return ddx, ddy
 
         def computeCurvature(dx, dy, ddx, ddy):
             try:
@@ -98,7 +97,7 @@ class ContinuityAnalysis:
             if i == 0:
                 continue
             dx, dy, dtheta = compute1stStateDerivative(vx, yaw)
-            ddx, ddy, ddtheta = compute2ndStateDerivative(vx, dtheta, yaw)
+            ddx, ddy = compute2ndStateDerivative(vx, dtheta, yaw)
             k = computeCurvature(dx, dy, ddx, ddy)
             curvature.append(k)
         return curvature
@@ -108,7 +107,7 @@ if __name__ == '__main__':
     seterr(all='raise')
 
     CA = ContinuityAnalysis()
-    node_lists = CA.retriveTrajectoryFromCSV('output.csv')
+    node_lists = CA.retriveTrajectoryFromCSV('kbrrt_g2_analysis.csv')
     curvature = CA.analyseByKinematicEquations(node_lists)
     
     plt.plot(range(len(curvature)), curvature, 'k-')
