@@ -27,7 +27,6 @@ class Node:
         self.v_ = v
         self.w_ = w
         self.parent_idx_ = parent_idx
-        self.map_ = None
 
 class Visualization:
     def __init__(self) -> None:
@@ -135,6 +134,7 @@ class Planner:
         self.iteration_nums_ = 30000
         self.tolerance_ = 1
         self.dt_ = 1
+        self.map_ = None
 
     def makePlan(self, start_node, goal_node):
         self.start_node_ = start_node
