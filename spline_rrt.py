@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+# -*- coding: UTF-8 -*-
+import random
+import math
+import numpy as np
+
+
+class Planner:
+    def __init__(self) -> None:
+        pass
+
+    def makePlan(self):
+        pass
+
+    def sample(self):
+        pass
+
+    def findNearestNodeIndex(self):
+        pass
+    
+    def nodeExpand(self):
+        pass
+
+    
+    def checkNodeCollision(self):
+        pass
+
+    def checkGoalReached(self):
+        pass
+        
+    def getFinalSolutionFromStartNodeLists(self):
+        pass
+
+# -----------------------------Functions-----------------------------
+
+def makeStartNode():
+    pass
+
+def makeGoalNode():
+    pass
+
+def makeMap():
+    pass
+
+def main1():
+    pass
+
+
+if __name__ == '__main__' :
+
+    main1()
