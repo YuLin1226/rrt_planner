@@ -31,8 +31,22 @@ class Planner:
                 y=self.goal_node_.y_
             )
 
-    def findNearestNodeIndex(self):
-        pass
+    def nodeSelect(self, sample:Node):
+
+        def sortByDistance(sample:Node):
+            dist_list = [(node.x_ - sample.x_)**2 + (node.y_ - sample.y_)**2 for node in self.nodes_]
+            sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
+            return sorted_dist_indices
+        
+        def selectByReachability(sorted_dist_indices):
+            # 依照最近的開始檢查Reachability
+            # 如果level<2，可以直接長
+            # 如果level>=2，要利用可執行角度（Gamma）來檢查。通過直接Return該節點，不行就下一個。
+            pass
+
+        sorted_dist_indices = sortByDistance(sample=sample)
+        selected_node = selectByReachability(sorted_dist_indices=sorted_dist_indices)
+        return selected_node
     
     def nodeExpand(self):
         pass
