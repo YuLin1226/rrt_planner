@@ -23,6 +23,7 @@ class Planner:
         self.nodes_ = list()
 
         self.expand_dist_ = 10
+        self.reachable_angle_ = np.deg2rad(45)
 
     def makePlan(self):
         pass
@@ -51,28 +52,46 @@ class Planner:
             # 依照最近的開始檢查Reachability
             # 如果level<2，可以直接長
             # 如果level>=2，要利用可執行角度（Gamma）來檢查。通過直接Return該節點，不行就下一個。
-            pass
 
+            def checkReachability(node_1:Node, node_2:Node, node_3:Node, reachable_angle:float):
+                theta_1 = math.atan2(node_2.y_ - node_1.y_, node_2.x_ - node_1.x_)
+                theta_2 = math.atan2(node_3.y_ - node_2.y_, node_3.x_ - node_2.x_)
+                if abs(theta_2 - theta_1) < reachable_angle:
+                    return True
+
+            for idx in sorted_dist_indices:
+                if self.nodes_[idx].level_ < 2:
+                    return self.nodes_[idx], idx
+                else:
+                    node_3 = self.nodes_[idx]
+                    node_2 = self.nodes_[node_3.parent_idx_]
+                    node_1 = self.nodes_[node_2.parent_idx_]
+                    if checkReachability(node_1=node_1, node_2=node_2, node_3=node_3, reachable_angle=self.reachable_angle_):
+                        return self.nodes_[idx], idx
+            # If return None, it represents there's no possible node for expansion.
+            return None, None
         sorted_dist_indices = sortByDistance(sample=sample)
         selected_node, selected_node_idx = selectByReachability(sorted_dist_indices=sorted_dist_indices)
         return selected_node, selected_node_idx
     
     def nodeExpand(self, sample:Node, selected_node:Node, selected_node_idx:int):
 
-        def getNewNode(seleted_node:Node, selected_node_idx:int, theta:float, expand_dist:float):
+        def getNewNode(sample:Node, seleted_node:Node, selected_node_idx:int, expand_dist:float):
+            theta = math.atan2(sample.y_ - selected_node.y_, sample.x_ - selected_node.x_)
             x = expand_dist * math.cos(theta) + seleted_node.x_
             y = expand_dist * math.sin(theta) + seleted_node.y_
             level = seleted_node.level_ + 1
             parent_idx = selected_node_idx
             return Node(x=x, y=y, parent_idx=parent_idx, level=level)
-
-        theta = math.atan2(sample.y_ - selected_node.y_, sample.x_ - selected_node.x_)
-        new_node = getNewNode(seleted_node=selected_node, selected_node_idx=selected_node_idx, theta=theta, expand_dist=self.expand_dist_)
+        
+        new_node = getNewNode(sample=sample, seleted_node=selected_node, selected_node_idx=selected_node_idx, expand_dist=self.expand_dist_)
+        
         if not self.checkNodeCollision(node=new_node):
             self.nodes_.append(new_node)
         
     def checkNodeCollision(self, node:Node):
-        pass
+        # True: Collided, False: Free.
+        return False
 
     def checkGoalReached(self):
         pass
