@@ -31,6 +31,7 @@ class Planner:
 
         self.start_node_ = start_node
         self.goal_node_ = goal_node
+        self.nodes_.append(self.start_node_)
 
         for i in range(self.iteration_nums_):
 
@@ -50,18 +51,22 @@ class Planner:
                 self.goal_reached_ = True
                 self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
                 break
+        
+        return self.nodes_
 
     def sample(self, sample_thres=50):
 
         if random.randint(0, 100) > sample_thres:
             return Node(
                 x=random.uniform(self.sampling_range_x[0], self.sampling_range_x[1]),
-                y=random.uniform(self.sampling_range_y[0], self.sampling_range_y[1])
+                y=random.uniform(self.sampling_range_y[0], self.sampling_range_y[1]),
+                parent_idx=0, level=0
             )
         else:
             return Node(
                 x=self.goal_node_.x_,
-                y=self.goal_node_.y_
+                y=self.goal_node_.y_,
+                parent_idx=0, level=0
             )
 
     def nodeSelect(self, sample:Node):
@@ -139,8 +144,11 @@ def makeMap():
     pass
 
 def main1():
-    pass
-
+    
+    start_node = makeStartNode(x=0, y=0)
+    goal_node = makeGoalNode(x=100, y=100)
+    rrt_planner = Planner()
+    nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
 
 if __name__ == '__main__' :
 
