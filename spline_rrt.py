@@ -21,6 +21,8 @@ class Planner:
         self.goal_node_ = None
         self.nodes_ = list()
 
+        self.expand_dist_ = 10
+
     def makePlan(self):
         pass
 
@@ -51,14 +53,24 @@ class Planner:
             pass
 
         sorted_dist_indices = sortByDistance(sample=sample)
-        selected_node = selectByReachability(sorted_dist_indices=sorted_dist_indices)
-        return selected_node
+        selected_node, selected_node_idx = selectByReachability(sorted_dist_indices=sorted_dist_indices)
+        return selected_node, selected_node_idx
     
-    def nodeExpand(self):
-        pass
+    def nodeExpand(self, sample:Node, selected_node:Node, selected_node_idx:int):
 
-    
-    def checkNodeCollision(self):
+        def getNewNode(seleted_node:Node, selected_node_idx:int, theta:float, expand_dist:float):
+            x = expand_dist * math.cos(theta) + seleted_node.x_
+            y = expand_dist * math.sin(theta) + seleted_node.y_
+            level = seleted_node.level_ + 1
+            parent_idx = selected_node_idx
+            return Node(x=x, y=y, parent_idx=parent_idx, level=level)
+
+        theta = math.atan2(sample.y_ - selected_node.y_, sample.x_ - selected_node.x_)
+        new_node = getNewNode(seleted_node=selected_node, selected_node_idx=selected_node_idx, theta=theta, expand_dist=self.expand_dist_)
+        if not self.checkNodeCollision(node=new_node):
+            self.nodes_.append(new_node)
+        
+    def checkNodeCollision(self, node:Node):
         pass
 
     def checkGoalReached(self):
