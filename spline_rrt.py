@@ -22,11 +22,34 @@ class Planner:
         self.goal_node_ = None
         self.nodes_ = list()
 
+        self.iteration_nums_ = 1000
+        self.sample_thres_ = 50
         self.expand_dist_ = 10
         self.reachable_angle_ = np.deg2rad(45)
 
-    def makePlan(self):
-        pass
+    def makePlan(self, start_node, goal_node):
+
+        self.start_node_ = start_node
+        self.goal_node_ = goal_node
+
+        for i in range(self.iteration_nums_):
+
+            sample = self.sample(sample_thres=self.sample_thres_)
+            selected_node, selected_node_idx = self.nodeSelect(sample=sample)
+            if selected_node is None:
+                # If return None, it represents there's no possible node for expansion.
+                continue
+
+            possible_expansion = self.nodeExpand(sample=sample, selected_node=selected_node, selected_node_idx=selected_node_idx)
+            if not possible_expansion:
+                # if expansion fails, no need to check goal reached.
+                continue
+
+            if self.checkGoalReached():
+                print("Goal Reached.")
+                self.goal_reached_ = True
+                self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
+                break
 
     def sample(self, sample_thres=50):
 
@@ -85,9 +108,11 @@ class Planner:
             return Node(x=x, y=y, parent_idx=parent_idx, level=level)
         
         new_node = getNewNode(sample=sample, seleted_node=selected_node, selected_node_idx=selected_node_idx, expand_dist=self.expand_dist_)
-        
         if not self.checkNodeCollision(node=new_node):
             self.nodes_.append(new_node)
+            return True
+        else:
+            return False
         
     def checkNodeCollision(self, node:Node):
         # True: Collided, False: Free.
