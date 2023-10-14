@@ -6,9 +6,10 @@ import numpy as np
 
 class Node:
 
-    def __init__(self, x, y, level) -> None:
+    def __init__(self, x, y, parent_idx, level) -> None:
         self.x_ = x
         self.y_ = y
+        self.parent_idx_ = parent_idx
         self.level_ = level
 
 class Planner:
