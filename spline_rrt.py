@@ -13,7 +13,13 @@ class Node:
 
 class Planner:
     def __init__(self) -> None:
-        pass
+        
+        self.sampling_range_x = [0, 30]
+        self.sampling_range_y = [0, 30]
+
+        self.start_node_ = None
+        self.goal_node_ = None
+        self.nodes_ = list()
 
     def makePlan(self):
         pass
