@@ -28,7 +28,10 @@ class Planner:
     def checkGoalReached(self):
         pass
         
-    def getFinalSolutionFromStartNodeLists(self):
+    def getSolution(self):
+        pass
+
+    def pathSmoothingBySplineMethod(self):
         pass
 
 # -----------------------------Functions-----------------------------
