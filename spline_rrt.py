@@ -129,11 +129,11 @@ class Planner:
 
 # -----------------------------Functions-----------------------------
 
-def makeStartNode():
-    pass
+def makeStartNode(x=0, y=0, level=0):
+    return Node(x=x, y=y, level=level, parent_idx=0)
 
-def makeGoalNode():
-    pass
+def makeGoalNode(x=100, y=100, level=0):
+    return Node(x=x, y=y, level=level, parent_idx=0)
 
 def makeMap():
     pass
