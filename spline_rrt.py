@@ -4,6 +4,12 @@ import random
 import math
 import numpy as np
 
+class Node:
+
+    def __init__(self, x, y, level) -> None:
+        self.x_ = x
+        self.y_ = y
+        self.level_ = level
 
 class Planner:
     def __init__(self) -> None:
