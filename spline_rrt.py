@@ -18,8 +18,18 @@ class Planner:
     def makePlan(self):
         pass
 
-    def sample(self):
-        pass
+    def sample(self, sample_thres=50):
+
+        if random.randint(0, 100) > sample_thres:
+            return Node(
+                x=random.uniform(self.sampling_range_x[0], self.sampling_range_x[1]),
+                y=random.uniform(self.sampling_range_y[0], self.sampling_range_y[1])
+            )
+        else:
+            return Node(
+                x=self.goal_node_.x_,
+                y=self.goal_node_.y_
+            )
 
     def findNearestNodeIndex(self):
         pass
