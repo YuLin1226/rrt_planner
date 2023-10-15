@@ -3,6 +3,7 @@
 import random
 import math
 import numpy as np
+import matplotlib.pyplot as plt
 
 class Node:
 
@@ -140,6 +141,41 @@ class Planner:
     def pathSmoothingBySplineMethod(self):
         pass
 
+class Visualization:
+
+    def __init__(self) -> None:
+        
+        self.fig, self.ax = plt.subplots()
+        self.map_ = None
+        self.show_on_map_ = False
+
+    def plotMap(self, map_server):
+        self.map_server_ = map_server
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.show_on_map_ = True
+
+    def pointsToShowOnMapOperation(self, x, y):
+        if self.show_on_map_:
+            x, y = self.map_server_.transformPositionToMapGrid(x, y)
+        return x, y
+
+    def plotPath(self, node_lists):
+
+        for to_node in node_lists:
+            if to_node.parent_idx_ == None:
+                continue
+            from_node = node_lists[to_node.parent_idx_]
+            
+            from_x, from_y = self.pointsToShowOnMapOperation(from_node.x_, from_node.y_)
+            to_x, to_y = self.pointsToShowOnMapOperation(to_node.x_, to_node.y_)
+            pts_x = [from_x, to_x]
+            pts_y = [from_y, to_y]
+            self.ax.plot(to_x, to_y, 'mo')
+            self.ax.plot(pts_x, pts_y, 'm-')
+
+    def vizOn(self):
+        plt.show()
+
 # -----------------------------Functions-----------------------------
 
 def makeStartNode(x=0, y=0, level=0):
@@ -156,7 +192,11 @@ def main1():
     start_node = makeStartNode(x=0, y=0)
     goal_node = makeGoalNode(x=100, y=100)
     rrt_planner = Planner()
+    viz = Visualization()
     nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
+
+    viz.plotPath(node_lists=nodes)
+    viz.vizOn()
 
 if __name__ == '__main__' :
 
