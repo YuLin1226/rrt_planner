@@ -76,30 +76,38 @@ class Planner:
             sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
             return sorted_dist_indices
         
-        def selectByReachability(sorted_dist_indices):
+        def selectByReachability(sample:Node, sorted_dist_indices):
             # 依照最近的開始檢查Reachability
-            # 如果level<2，可以直接長
-            # 如果level>=2，要利用可執行角度（Gamma）來檢查。通過直接Return該節點，不行就下一個。
+            # 如果level<1，可以直接長
+            # 如果level>=1，要利用可執行角度（Gamma）來檢查。通過直接Return該節點，不行就下一個。
 
-            def checkReachability(node_1:Node, node_2:Node, node_3:Node, reachable_angle:float):
-                theta_1 = math.atan2(node_2.y_ - node_1.y_, node_2.x_ - node_1.x_)
-                theta_2 = math.atan2(node_3.y_ - node_2.y_, node_3.x_ - node_2.x_)
-                if abs(theta_2 - theta_1) < reachable_angle:
+            def transformAngleTo2PiRange(angle):
+                if angle < 0:
+                    return angle + math.pi * 2
+                return angle
+
+            def checkReachability(sample:Node, last_node:Node, last_last_node:Node, reachable_angle:float):
+                theta_1 = math.atan2(last_node.y_ - last_last_node.y_, last_node.x_ - last_last_node.x_)
+                theta_2 = math.atan2(sample.y_ - last_node.y_, sample.x_ - last_node.x_)
+                theta_1 = transformAngleTo2PiRange(theta_1)
+                theta_2 = transformAngleTo2PiRange(theta_2)
+                if abs(theta_2 - theta_1) <= reachable_angle:
                     return True
+                else:
+                    return False
 
             for idx in sorted_dist_indices:
-                if self.nodes_[idx].level_ < 2:
+                if self.nodes_[idx].level_ < 1:
                     return self.nodes_[idx], idx
                 else:
-                    node_3 = self.nodes_[idx]
-                    node_2 = self.nodes_[node_3.parent_idx_]
-                    node_1 = self.nodes_[node_2.parent_idx_]
-                    if checkReachability(node_1=node_1, node_2=node_2, node_3=node_3, reachable_angle=self.reachable_angle_):
+                    last_node = self.nodes_[idx]
+                    last_last_node = self.nodes_[last_node.parent_idx_]
+                    if checkReachability(sample=sample, last_node=last_node, last_last_node=last_last_node, reachable_angle=self.reachable_angle_):
                         return self.nodes_[idx], idx
             # If return None, it represents there's no possible node for expansion.
             return None, None
         sorted_dist_indices = sortByDistance(sample=sample)
-        selected_node, selected_node_idx = selectByReachability(sorted_dist_indices=sorted_dist_indices)
+        selected_node, selected_node_idx = selectByReachability(sample=sample, sorted_dist_indices=sorted_dist_indices)
         return selected_node, selected_node_idx
     
     def nodeExpand(self, sample:Node, selected_node:Node, selected_node_idx:int):
