@@ -13,6 +13,20 @@ class Node:
         self.parent_idx_ = parent_idx
         self.level_ = level
 
+class BezierNode:
+
+    def __init__(self, start_node:Node, mid_node:Node, end_node:Node) -> None:
+        
+        self.start_node_ = start_node
+        self.mid_node_ = mid_node
+        self.end_node_ = end_node
+        self.first_cubic_curve_ = None
+        self.second_cubic_curve_ = None
+
+    @staticmethod
+    def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node):
+        pass
+
 class Planner:
     def __init__(self) -> None:
         
