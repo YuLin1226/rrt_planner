@@ -181,7 +181,7 @@ class Planner:
             kb = ke = d * (6 * c3 * math.cos(beta)) / (c2 + 4)
 
             u1 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
-            u2 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
+            u2 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=end_node.x_, to_y=end_node.y_)
 
             B0 = np.array([mid_node.x_ + d * u1[0], mid_node.y_ + d * u1[1]])
             B1 = B0 - gb * u1
