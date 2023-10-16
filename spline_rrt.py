@@ -149,7 +149,64 @@ class Planner:
         pass
 
     def pathSmoothingBySplineMethod(self):
-        pass
+        
+        def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
+        
+            def comb(n, k):
+                return math.factorial(n) // (math.factorial(k) * math.factorial(n-k))
+
+            def getBezierCurve(points):
+                n = len(points) - 1
+                return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*points[i] for i in range(n+1))
+
+            def evaluateBezier(points, total=30):
+                bezier = getBezierCurve(points)
+                new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
+                return new_points[:, 0], new_points[:, 1]
+
+            def getUnitVector(from_x, from_y, to_x, to_y):
+                vector = np.array([to_x - from_x, to_y - from_y])
+                unit_vector = vector / np.linalg.norm(vector)
+                return unit_vector
+
+            c1 = 7.2364
+            c2 = 2 * (math.sqrt(6) - 1) / 5
+            c3 = (c2 + 4) / (c1 + 6)
+            c4 = (c2 + 4)**2 / (54 * c3)
+
+            theta_1 = math.atan2(mid_node.y_ - start_node.y_, mid_node.x_ - start_node.x_)
+            theta_2 = math.atan2(end_node.y_ - mid_node.y_, end_node.x_ - mid_node.x_)
+            theta_1 = transformAngleTo2PiRange(angle=theta_1)
+            theta_2 = transformAngleTo2PiRange(angle=theta_2)
+            gamma = theta_2 - theta_1
+            beta = gamma / 2
+            d = (c4 * math.sin(beta)) / (max_curvature * (math.cos(beta)**2))
+            hb = he = c3 * d
+            gb = ge = c2 * c3 * d
+            kb = ke = d * (6 * c3 * math.cos(beta)) / (c2 + 4)
+
+            u1 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
+            u2 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
+
+            B0 = np.array([mid_node.x_ + d * u1[0], mid_node.y_ + d * u1[1]])
+            B1 = B0 - gb * u1
+            B2 = B1 - hb * u1
+            E0 = np.array([mid_node.x_ + d * u2[0], mid_node.y_ + d * u2[1]])
+            E1 = E0 - ge * u2
+            E2 = E1 - he * u2
+
+            ud = getUnitVector(from_x=B2[0], from_y=B2[1], to_x=E2[0], to_y=E2[1])
+            B3 = B2 + kb * ud
+            E3 = E2 - ke * ud
+
+            first_bezier_points = np.stack([B0, B1, B2, B3])
+            second_bezier_points = np.stack([E0, E1, E2, E3])
+
+            first_bezier_curve_in_lambda_form = getBezierCurve(first_bezier_points)
+            second_bezier_curve_in_lambda_form = getBezierCurve(second_bezier_points)
+            return first_bezier_curve_in_lambda_form, second_bezier_curve_in_lambda_form
+
+
 
 class Visualization:
 
