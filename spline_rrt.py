@@ -143,7 +143,7 @@ class Planner:
     def getSolution(self):
         pass
 
-    def pathSmoothingBySplineMethod(self):
+    def pathSmoothingBySplineMethod(self, nodes):
         
         def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
         
@@ -200,6 +200,24 @@ class Planner:
             first_bezier_curve_in_lambda_form = getBezierCurve(first_bezier_points)
             second_bezier_curve_in_lambda_form = getBezierCurve(second_bezier_points)
             return first_bezier_curve_in_lambda_form, second_bezier_curve_in_lambda_form
+
+        bezier_nodes = []
+        for node in nodes:
+            
+            if node.level_ < 2:
+                continue
+            
+            end_node = node
+            mid_node = nodes[end_node.parent_idx_]
+            start_node = nodes[mid_node.parent_idx_]
+
+            first_bezier_curve_in_lambda_form, second_bezier_curve_in_lambda_form = computeCubicCurves(start_node=start_node, mid_node=mid_node, end_node=end_node, max_curvature=self.max_curvature_)
+            new_bezier_node = BezierNode(
+                start_node=start_node, mid_node=mid_node, end_node=end_node, 
+                first_cubic_curve=first_bezier_curve_in_lambda_form, second_cubic_curve=second_bezier_curve_in_lambda_form)
+            bezier_nodes.append(new_bezier_node)
+        
+        return bezier_nodes
 
 
 
