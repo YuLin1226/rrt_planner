@@ -168,7 +168,7 @@ class Planner:
             theta_2 = math.atan2(end_node.y_ - mid_node.y_, end_node.x_ - mid_node.x_)
             theta_1 = transformAngleTo2PiRange(angle=theta_1)
             theta_2 = transformAngleTo2PiRange(angle=theta_2)
-            gamma = theta_2 - theta_1
+            gamma = abs(theta_2 - theta_1)
             beta = gamma / 2
             d = (c4 * math.sin(beta)) / (max_curvature * (math.cos(beta)**2))
             hb = he = c3 * d
@@ -190,7 +190,7 @@ class Planner:
             E3 = E2 - ke * ud
 
             first_bezier_points = np.stack([B0, B1, B2, B3])
-            second_bezier_points = np.stack([E0, E1, E2, E3])
+            second_bezier_points = np.stack([E3, E2, E1, E0])
 
             first_bezier_curve_in_lambda_form = getBezierCurve(first_bezier_points)
             second_bezier_curve_in_lambda_form = getBezierCurve(second_bezier_points)
@@ -296,8 +296,10 @@ def main1():
     rrt_planner = Planner()
     viz = Visualization()
     nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
+    bezier_nodes = rrt_planner.pathSmoothingBySplineMethod(nodes=nodes)
 
     viz.plotPath(node_lists=nodes)
+    viz.plotSmoothPath(bezier_nodes=bezier_nodes)
     viz.vizOn()
 
 if __name__ == '__main__' :
