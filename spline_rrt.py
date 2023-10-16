@@ -36,7 +36,9 @@ class Planner:
         self.iteration_nums_ = 1000
         self.sample_thres_ = 50
         self.expand_dist_ = 10
-        self.reachable_angle_ = np.deg2rad(45)
+        self.reachable_angle_ = np.deg2rad(30)
+        self.max_curvature_ = 0.1
+
 
     def makePlan(self, start_node, goal_node):
 
