@@ -15,17 +15,13 @@ class Node:
 
 class BezierNode:
 
-    def __init__(self, start_node:Node, mid_node:Node, end_node:Node) -> None:
+    def __init__(self, start_node:Node, mid_node:Node, end_node:Node, first_cubic_curve, second_cubic_curve) -> None:
         
         self.start_node_ = start_node
         self.mid_node_ = mid_node
         self.end_node_ = end_node
-        self.first_cubic_curve_ = None
-        self.second_cubic_curve_ = None
-
-    @staticmethod
-    def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node):
-        pass
+        self.first_cubic_curve_ = first_cubic_curve
+        self.second_cubic_curve_ = second_cubic_curve
 
 class Planner:
     def __init__(self) -> None:
