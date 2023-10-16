@@ -154,11 +154,6 @@ class Planner:
                 n = len(points) - 1
                 return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*points[i] for i in range(n+1))
 
-            def evaluateBezier(points, total=30):
-                bezier = getBezierCurve(points)
-                new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
-                return new_points[:, 0], new_points[:, 1]
-
             def getUnitVector(from_x, from_y, to_x, to_y):
                 vector = np.array([to_x - from_x, to_y - from_y])
                 unit_vector = vector / np.linalg.norm(vector)
@@ -252,6 +247,26 @@ class Visualization:
             pts_y = [from_y, to_y]
             self.ax.plot(to_x, to_y, 'mo')
             self.ax.plot(pts_x, pts_y, 'm-')
+
+    def plotSmoothPath(self, bezier_nodes):
+
+        def evaluateBezier(bezier, total=30):
+            new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
+            return new_points[:, 0], new_points[:, 1]
+
+        for node in bezier_nodes:
+            
+            
+            first_bezier_x, first_bezier_y = evaluateBezier(node.first_cubic_curve_)
+            second_bezier_x, second_bezier_y = evaluateBezier(node.second_cubic_curve_)
+
+            # pts_x = np.hstack((np.array([node.start_node_.x_]), first_bezier_x, second_bezier_x, np.array([node.end_node_.x_])))
+            # pts_y = np.hstack((np.array([node.start_node_.y_]), first_bezier_y, second_bezier_y, np.array([node.end_node_.y_])))
+
+            pts_x = np.hstack((first_bezier_x, second_bezier_x))
+            pts_y = np.hstack((first_bezier_y, second_bezier_y))
+            
+            self.ax.plot(pts_x, pts_y, 'b-')
 
     def vizOn(self):
         plt.show()
