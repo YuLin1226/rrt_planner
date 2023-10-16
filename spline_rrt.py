@@ -92,11 +92,6 @@ class Planner:
             # 如果level<1，可以直接長
             # 如果level>=1，要利用可執行角度（Gamma）來檢查。通過直接Return該節點，不行就下一個。
 
-            def transformAngleTo2PiRange(angle):
-                if angle < 0:
-                    return angle + math.pi * 2
-                return angle
-
             def checkReachability(sample:Node, last_node:Node, last_last_node:Node, reachable_angle:float):
                 theta_1 = math.atan2(last_node.y_ - last_last_node.y_, last_node.x_ - last_last_node.x_)
                 theta_2 = math.atan2(sample.y_ - last_node.y_, sample.x_ - last_node.x_)
@@ -242,6 +237,13 @@ class Visualization:
 
     def vizOn(self):
         plt.show()
+
+# -----------------------------Math Tool-----------------------------
+
+def transformAngleTo2PiRange(angle):
+    if angle < 0:
+        return angle + math.pi * 2
+    return angle
 
 # -----------------------------Functions-----------------------------
 
