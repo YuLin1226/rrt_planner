@@ -149,11 +149,10 @@ class Planner:
             return self.map_server_.checkCollision(x_grid, y_grid)
 
         # no map server exists, no need to check collision.
-        if self.map_server_ is None:
-            return False
-        # True: Collided, False: Free.
-        if checkCenterPostionCollision(node.x_, node.y_):
-            return True
+        if self.map_server_ is not None:
+            # True: Collided, False: Free.
+            if checkCenterPostionCollision(node.x_, node.y_):
+                return True
         return False
 
     def checkGoalReached(self):
@@ -327,15 +326,18 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    map_server.loadMapImage("empty_map.png", [0, 0], 0.1)
     return map_server
 
 def main1():
     
     start_node = makeStartNode(x=0, y=0)
-    goal_node = makeGoalNode(x=100, y=100)
+    goal_node = makeGoalNode(x=100, y=80)
+    map_server = makeMap()
     rrt_planner = Planner()
     viz = Visualization()
+
+    rrt_planner.addMapServer(map_server=map_server)
     nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
     bezier_nodes = rrt_planner.pathSmoothingBySplineMethod(nodes=nodes)
     
