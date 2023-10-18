@@ -5,6 +5,7 @@ import random
 import math
 import numpy as np
 import matplotlib.pyplot as plt
+import copy
 
 class Node:
 
@@ -27,8 +28,8 @@ class BezierNode:
 class Planner:
     def __init__(self) -> None:
         
-        self.sampling_range_x = [0, 30]
-        self.sampling_range_y = [0, 30]
+        self.sampling_range_x = [0, 100]
+        self.sampling_range_y = [0, 100]
 
         self.start_node_ = None
         self.goal_node_ = None
@@ -39,6 +40,9 @@ class Planner:
         self.expand_dist_ = 10
         self.reachable_angle_ = np.deg2rad(30)
         self.max_curvature_ = 0.1
+        self.tolerance_ = 5
+        self.final_trajectory_ = []
+        self.goal_reached_ = False
 
 
     def makePlan(self, start_node, goal_node):
@@ -63,7 +67,7 @@ class Planner:
             if self.checkGoalReached():
                 print("Goal Reached.")
                 self.goal_reached_ = True
-                self.final_trajectory_ = self.getFinalSolutionFromStartNodeLists(self.node_lists_from_start_[-1])
+                self.final_trajectory_ = self.getSolution(self.nodes_[-1])
                 break
         
         return self.nodes_
@@ -141,10 +145,24 @@ class Planner:
         return False
 
     def checkGoalReached(self):
-        pass
+        node = self.nodes_[-1]
+        dist = math.sqrt((node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2)
+        return dist <= self.tolerance_
+    def getSolution(self, terminated_node:Node):
         
-    def getSolution(self):
-        pass
+        solution = []
+        nodes = copy.deepcopy(self.nodes_)
+        node = copy.deepcopy(terminated_node)
+        while not node.parent_idx_ == None:
+            solution.append(node)
+            node = nodes[node.parent_idx_]
+        solution.append(self.start_node_)
+        solution.reverse()
+        for i, node in enumerate(solution):
+            if i == 0:
+                continue
+            node.parent_idx_ = i-1
+        return solution
 
     def pathSmoothingBySplineMethod(self, nodes:list[Node]):
         
@@ -217,6 +235,8 @@ class Planner:
         
         return bezier_nodes
 
+    def getFinalTrajectory(self):
+        return self.final_trajectory_
 
 
 class Visualization:
@@ -284,10 +304,10 @@ def transformAngleTo2PiRange(angle):
 # -----------------------------Functions-----------------------------
 
 def makeStartNode(x=0, y=0, level=0):
-    return Node(x=x, y=y, level=level, parent_idx=0)
+    return Node(x=x, y=y, level=level, parent_idx=None)
 
 def makeGoalNode(x=100, y=100, level=0):
-    return Node(x=x, y=y, level=level, parent_idx=0)
+    return Node(x=x, y=y, level=level, parent_idx=None)
 
 def makeMap():
     pass
@@ -300,7 +320,13 @@ def main1():
     viz = Visualization()
     nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
     bezier_nodes = rrt_planner.pathSmoothingBySplineMethod(nodes=nodes)
-
+    
+    if rrt_planner.goal_reached_:
+        solution = rrt_planner.getFinalTrajectory()
+        bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
+        # viz.plotPath(node_lists=solution)
+        # viz.plotSmoothPath(bezier_nodes=bezier_solution)    
+    
     viz.plotPath(node_lists=nodes)
     viz.plotSmoothPath(bezier_nodes=bezier_nodes)
     viz.vizOn()
