@@ -16,7 +16,7 @@ class Visualization:
 
     def plotMap(self, map_server:MapServer):
         self.map_server_ = map_server
-        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower', vmin=0, vmax=255)
         self.show_on_map_ = True
 
     def plotPath(self, node_lists):
@@ -185,16 +185,16 @@ class Visualization:
         
         line_style = 'solid'
         if switch_type == "crab/ackermann":
-            viz_type = 'c'
+            viz_type = 'g'
         
         if switch_type == "crab/differential":
-            viz_type = 'y'
+            viz_type = 'g'
         
         if switch_type == "ackermann/crab":
-            viz_type = 'm'
+            viz_type = 'b'
         
         if switch_type == "differential/crab":
-            viz_type = 'orange'
+            viz_type = 'r'
         
 
         x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
