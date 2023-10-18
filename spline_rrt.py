@@ -264,7 +264,7 @@ class Visualization:
 
     def plotMap(self, map_server):
         self.map_server_ = map_server
-        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower')
+        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower', vmin=0, vmax=255)
         self.show_on_map_ = True
 
     def pointsToShowOnMapOperation(self, x, y):
@@ -294,17 +294,32 @@ class Visualization:
 
         for node in bezier_nodes:
             
-            
+            pts_x = []
+            pts_y = []
+
             first_bezier_x, first_bezier_y = evaluateBezier(node.first_cubic_curve_)
             second_bezier_x, second_bezier_y = evaluateBezier(node.second_cubic_curve_)
 
-            # pts_x = np.hstack((np.array([node.start_node_.x_]), first_bezier_x, second_bezier_x, np.array([node.end_node_.x_])))
-            # pts_y = np.hstack((np.array([node.start_node_.y_]), first_bezier_y, second_bezier_y, np.array([node.end_node_.y_])))
+            smooth_x = np.hstack((first_bezier_x, second_bezier_x))
+            smooth_y = np.hstack((first_bezier_y, second_bezier_y))
 
-            pts_x = np.hstack((first_bezier_x, second_bezier_x))
-            pts_y = np.hstack((first_bezier_y, second_bezier_y))
-            
+            for x, y in zip(smooth_x, smooth_y):
+                if math.isnan(x) or math.isnan(y):
+                    continue
+                x, y  = self.pointsToShowOnMapOperation(x, y)
+                pts_x.append(x)
+                pts_y.append(y)
+
             self.ax.plot(pts_x, pts_y, 'b-')
+
+    def plotStartAndGoalPoints(self, start_node:Node, goal_node:Node, tolerance:float):
+        
+        start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
+        goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
+        circle_size = tolerance if not self.show_on_map_ else tolerance / self.map_server_.res_
+        self.ax.plot(start_x, start_y, "og")
+        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
+        self.ax.add_patch(goal_circle)
 
     def vizOn(self):
         plt.show()
@@ -347,6 +362,8 @@ def main1():
         # viz.plotPath(node_lists=solution)
         # viz.plotSmoothPath(bezier_nodes=bezier_solution)    
     
+    viz.plotMap(map_server=map_server)
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=rrt_planner.tolerance_)
     viz.plotPath(node_lists=nodes)
     viz.plotSmoothPath(bezier_nodes=bezier_nodes)
     viz.vizOn()
