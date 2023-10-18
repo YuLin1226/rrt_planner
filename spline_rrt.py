@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
+from __future__ import annotations
 import random
 import math
 import numpy as np
@@ -145,7 +146,7 @@ class Planner:
     def getSolution(self):
         pass
 
-    def pathSmoothingBySplineMethod(self, nodes):
+    def pathSmoothingBySplineMethod(self, nodes:list[Node]):
         
         def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
         
@@ -236,7 +237,7 @@ class Visualization:
             x, y = self.map_server_.transformPositionToMapGrid(x, y)
         return x, y
 
-    def plotPath(self, node_lists):
+    def plotPath(self, node_lists:list[Node]):
 
         for to_node in node_lists:
             if to_node.parent_idx_ == None:
@@ -250,7 +251,7 @@ class Visualization:
             self.ax.plot(to_x, to_y, 'mo')
             self.ax.plot(pts_x, pts_y, 'm-')
 
-    def plotSmoothPath(self, bezier_nodes):
+    def plotSmoothPath(self, bezier_nodes:list[BezierNode]):
 
         def evaluateBezier(bezier, total=30):
             new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
