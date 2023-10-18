@@ -10,7 +10,7 @@ class MapServer:
     def loadMapImage(self, file_name:str, offset, resolution):
         """
         offset = [x0, y0]
-        resolution = 0.01, for example.
+        resolution = 0.01, for example, represents 1 grid has 0.01m length.
         """
         map_image = cv2.imread(file_name)
         self.map_ = cv2.cvtColor(map_image, cv2.COLOR_RGB2GRAY)
