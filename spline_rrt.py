@@ -6,6 +6,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 import copy
+from map_server import MapServer
 
 class Node:
 
@@ -41,6 +42,7 @@ class Planner:
         self.reachable_angle_ = np.deg2rad(30)
         self.max_curvature_ = 0.1
         self.tolerance_ = 5
+        self.map_server_ = None
         self.final_trajectory_ = []
         self.goal_reached_ = False
 
@@ -141,13 +143,27 @@ class Planner:
             return False
         
     def checkNodeCollision(self, node:Node):
+
+        def checkCenterPostionCollision(x, y):
+            x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
+            return self.map_server_.checkCollision(x_grid, y_grid)
+
+        # no map server exists, no need to check collision.
+        if self.map_server_ is None:
+            return False
         # True: Collided, False: Free.
+        if checkCenterPostionCollision(node.x_, node.y_):
+            return True
         return False
 
     def checkGoalReached(self):
         node = self.nodes_[-1]
         dist = math.sqrt((node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2)
         return dist <= self.tolerance_
+    
+    def addMapServer(self, map_server:MapServer):
+        self.map_server_ = map_server
+
     def getSolution(self, terminated_node:Node):
         
         solution = []
@@ -309,8 +325,10 @@ def makeStartNode(x=0, y=0, level=0):
 def makeGoalNode(x=100, y=100, level=0):
     return Node(x=x, y=y, level=level, parent_idx=None)
 
-def makeMap():
-    pass
+def makeMap() -> MapServer:
+    map_server = MapServer()
+    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    return map_server
 
 def main1():
     
