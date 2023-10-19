@@ -2,12 +2,15 @@
 # -*- coding: UTF-8 -*-
 import random
 import matplotlib.pyplot as plt
+from pathlib import Path
 import math
 import copy
 import numpy as np
 import csv
 from map_server import MapServer
 from bresenham import bresenham
+
+BASE = Path(__file__).resolve().parents[0]
 
 class Writer:
     @staticmethod
@@ -350,9 +353,9 @@ def makeGoalNode() -> Node:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    # map_server.loadMapImage("empty_map.png", [0, 0], 0.01)
-    # map_server.loadMapImage("map.png", [0, 0], 0.01)
-    map_server.loadMapImage("map_1.png", [0, 0], 0.01)
+    # map_server.loadMapImage(f"{BASE}/empty_map.png", [0, 0], 0.01)
+    # map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/map_1.png", [0, 0], 0.01)
     return map_server
 
 def main1():
