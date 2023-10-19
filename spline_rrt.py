@@ -283,7 +283,7 @@ class Visualization:
             x, y = self.map_server_.transformPositionToMapGrid(x, y)
         return x, y
 
-    def plotPath(self, node_lists:list[Node]):
+    def plotPath(self, node_lists:list[Node], color='m'):
 
         for to_node in node_lists:
             if to_node.parent_idx_ == None:
@@ -294,8 +294,8 @@ class Visualization:
             to_x, to_y = self.pointsToShowOnMapOperation(to_node.x_, to_node.y_)
             pts_x = [from_x, to_x]
             pts_y = [from_y, to_y]
-            self.ax.plot(to_x, to_y, 'mo')
-            self.ax.plot(pts_x, pts_y, 'm-')
+            self.ax.plot(to_x, to_y, color=color, marker='o')
+            self.ax.plot(pts_x, pts_y, color=color, linestyle='-')
 
     def plotSmoothPath(self, bezier_nodes:list[BezierNode]):
 
@@ -328,8 +328,9 @@ class Visualization:
         start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
         goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
         circle_size = tolerance if not self.show_on_map_ else tolerance / self.map_server_.res_
-        self.ax.plot(start_x, start_y, "og")
-        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
+        start_circle = plt.Circle((start_x, start_y), circle_size, fill=True, color="green")
+        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="green")
+        self.ax.add_patch(start_circle)
         self.ax.add_patch(goal_circle)
 
     def vizOn(self):
@@ -352,7 +353,7 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("empty_map.png", [0, 0], 0.1)
+    map_server.loadMapImage("map.png", [0, 0], 0.1)
     return map_server
 
 def main1():
@@ -367,16 +368,18 @@ def main1():
     nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
     bezier_nodes = rrt_planner.pathSmoothingBySplineMethod(nodes=nodes)
     
-    if rrt_planner.goal_reached_:
-        solution = rrt_planner.getFinalTrajectory()
-        bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
-        # viz.plotPath(node_lists=solution)
-        # viz.plotSmoothPath(bezier_nodes=bezier_solution)    
     
     viz.plotMap(map_server=map_server)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=rrt_planner.tolerance_)
-    viz.plotPath(node_lists=nodes)
+    viz.plotPath(node_lists=nodes, color='y')
     viz.plotSmoothPath(bezier_nodes=bezier_nodes)
+
+    if rrt_planner.goal_reached_:
+        solution = rrt_planner.getFinalTrajectory()
+        bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
+        viz.plotPath(node_lists=solution, color='r')
+        viz.plotSmoothPath(bezier_nodes=bezier_solution)    
+    
     viz.vizOn()
 
 if __name__ == '__main__' :
