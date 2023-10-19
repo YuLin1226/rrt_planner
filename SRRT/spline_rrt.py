@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
 from __future__ import annotations
+from pathlib import Path
 import random
 import math
 import numpy as np
@@ -8,6 +9,8 @@ import matplotlib.pyplot as plt
 import copy
 from map_server import MapServer
 import csv
+
+BASE = Path(__file__).resolve().parents[0]
 
 class Node:
 
@@ -365,7 +368,7 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.1)
+    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.1)
     return map_server
 
 def main1():
