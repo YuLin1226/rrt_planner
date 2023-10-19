@@ -7,6 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import copy
 from map_server import MapServer
+import csv
 
 class Node:
 
@@ -336,6 +337,17 @@ class Visualization:
     def vizOn(self):
         plt.show()
 
+class Writer:
+    @staticmethod
+    def saveTrajectoryAsCSV(nodes:list[Node], file_name='srrt_trajectory.csv'):
+        with open(file_name, 'w', newline='') as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(
+                ['X', 'Y', 'ParentIndex', 'Level'])
+
+            for node in nodes:
+                writer.writerow([node.x_, node.y_, node.parent_idx_, node.level_])
+
 # -----------------------------Math Tool-----------------------------
 
 def transformAngleTo2PiRange(angle):
@@ -378,8 +390,10 @@ def main1():
         solution = rrt_planner.getFinalTrajectory()
         bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
         viz.plotPath(node_lists=solution, color='r')
-        viz.plotSmoothPath(bezier_nodes=bezier_solution)    
-    
+        viz.plotSmoothPath(bezier_nodes=bezier_solution)
+        Writer().saveTrajectoryAsCSV(nodes=nodes, file_name='full_srrt.csv')
+        Writer().saveTrajectoryAsCSV(nodes=solution, file_name='srrt_trajectory.csv')
+
     viz.vizOn()
 
 if __name__ == '__main__' :
