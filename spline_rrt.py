@@ -148,11 +148,22 @@ class Planner:
             x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
             return self.map_server_.checkCollision(x_grid, y_grid)
 
+        def getTraversedPoses(from_node:Node, to_node:Node, num_interval=20):
+            from_x, from_y = from_node.x_, from_node.y_
+            to_x, to_y = to_node.x_, to_node.y_
+            traversed_x = np.linspace(from_x, to_x, num_interval)
+            traversed_y = np.linspace(from_y, to_y, num_interval)
+            return traversed_x, traversed_y
+
         # no map server exists, no need to check collision.
         if self.map_server_ is not None:
-            # True: Collided, False: Free.
-            if checkCenterPostionCollision(node.x_, node.y_):
-                return True
+            from_node = self.nodes_[node.parent_idx_]
+            to_node = node
+            traversed_x, traversed_y = getTraversedPoses(from_node=from_node, to_node=to_node, num_interval=20)
+            for x, y in zip(traversed_x, traversed_y):
+                # True: Collided, False: Free.
+                if checkCenterPostionCollision(x, y):
+                    return True
         return False
 
     def checkGoalReached(self):
