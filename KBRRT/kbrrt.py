@@ -351,8 +351,8 @@ def makeGoalNode() -> Node:
 def makeMap() -> MapServer:
     map_server = MapServer()
     # map_server.loadMapImage("empty_map.png", [0, 0], 0.01)
-    map_server.loadMapImage("map.png", [0, 0], 0.01)
-    # map_server.loadMapImage("map_1.png", [0, 0], 0.01)
+    # map_server.loadMapImage("map.png", [0, 0], 0.01)
+    map_server.loadMapImage("map_1.png", [0, 0], 0.01)
     return map_server
 
 def main1():
