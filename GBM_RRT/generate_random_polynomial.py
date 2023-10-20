@@ -153,6 +153,20 @@ class PolynomialMethods:
         poly_2 = Polynomial(a2, b2, c2)
         return [poly_1, poly_2]
 
+    @staticmethod
+    def negativePolynomials(polynomials):
+        poly_1 = Polynomial(
+            a=-polynomials[0].a_,
+            b=-polynomials[0].b_,
+            c=-polynomials[0].c_
+        )
+        poly_2 = Polynomial(
+            a=-polynomials[1].a_,
+            b=-polynomials[1].b_,
+            c=-polynomials[1].c_
+        )
+        return [poly_1, poly_2]
+
 # -------------------------------- Math Tool ----------------------------------
 
 def ignoreNumericalError(val, err_limit=1e-8):
