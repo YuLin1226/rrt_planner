@@ -718,3 +718,55 @@ class RRT:
                 y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
                 yaw = yaw + w * dt
         return x, y, yaw
+    
+# -----------------------------Functions-----------------------------
+
+def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
+    
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
+    time_stamp = 0
+    return GeneralizedBicycleModelNode(
+        front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
+
+def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
+    
+    front_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    front_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    front_wheel_info = wheelInfo(travel_polynomials=front_wheel_travel_polynomials, steer_polynomials=front_wheel_steer_polynomials)
+    rear_wheel_travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+    rear_wheel_steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(0))]
+    rear_wheel_info = wheelInfo(travel_polynomials=rear_wheel_travel_polynomials, steer_polynomials=rear_wheel_steer_polynomials)
+    time_stamp = 0
+    return GeneralizedBicycleModelNode(
+        front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
+        x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
+
+def makeMap() -> MapServer:
+    map_server = MapServer()
+    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    return map_server
+
+def main1():
+    p = RRT()
+    viz = Visualization()
+    w = Writer()
+
+    start_node = makeStartNode()
+    goal_node = makeGoalNode()
+    map_server = makeMap()
+    p.addStaticMap(map_server)
+
+    nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotMap(map_server)
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.vizOn()
+
+if __name__ == '__main__' :
+
+    main1()
