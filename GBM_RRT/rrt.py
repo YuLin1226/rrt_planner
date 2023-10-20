@@ -324,7 +324,7 @@ class RRT:
         
         return new_node
     
-    def makeDifferentialMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
+    def makeDifferentialMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         def makeInitNode(init_node:GeneralizedBicycleModelNode):
             travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
@@ -400,7 +400,7 @@ class RRT:
         
         return new_node
 
-    def makeAckermannSteeringMotionNode(self, last_node_idx, from_start_node:bool) -> GeneralizedBicycleModelNode:
+    def makeAckermannSteeringMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         last_node = self.nodes_[last_node_idx]
 
