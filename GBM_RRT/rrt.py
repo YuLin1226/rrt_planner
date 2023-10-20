@@ -760,7 +760,7 @@ def main1():
     start_node = makeStartNode()
     goal_node = makeGoalNode()
     map_server = makeMap()
-    p.addStaticMap(map_server)
+    p.addMapServer(map_server)
 
     nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotMap(map_server)
