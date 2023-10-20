@@ -558,7 +558,56 @@ class RRT:
         
         return False, last_node
     
-    
+    def makeSwitchNodeFromAckermannToCrab(self, last_node_idx):
+        
+        last_node = self.nodes_[last_node_idx]
+        # the name "_2" represents the latter poly in wheel_info.
+        steer_poly_2 = last_node.front_wheel_.steer_polynomials_[-1]
+        # check if possible to switch to crab: whether can "steer_f" and "steer_r" be 0 within a period T.
+        target_steer = np.deg2rad(0)
+        is_switch_to_crab_successful = PolynomialMethods.canConvergeToValue(
+            polynomial=steer_poly_2, 
+            value=target_steer, 
+            f_max=self.wheel_max_steer_angel_for_ackermann_, 
+            f_min=self.wheel_min_steer_angel_for_ackermann_, 
+            df_max=self.wheel_max_steer_angel_inc_rate_, 
+            df_min=self.wheel_min_steer_angel_inc_rate_, 
+            T=self.T_)
+        if is_switch_to_crab_successful:
+            new_steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
+                value=target_steer, 
+                last_an=steer_poly_2.a_, 
+                last_bn=steer_poly_2.b_, 
+                last_cn=steer_poly_2.c_, 
+                T=self.T_)
+            new_travel_polynomials = PolynomialMethods.makePolynomials(
+                a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+                b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+                c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+                f_max=self.wheel_max_travel_speed_,
+                f_min=self.wheel_min_travel_speed_,
+                df_max=self.wheel_max_travel_speed_inc_rate_,
+                df_min=self.wheel_min_travel_speed_inc_rate_,
+                T=self.T_)
+            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
+            negative_steer_polynomials = PolynomialMethods.negativePolynomials(new_steer_polynomials)
+            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=negative_steer_polynomials)
+            # get next_node's pose
+            x, y, yaw = self.computeNextNodePose(
+                last_x=last_node.x_, 
+                last_y=last_node.y_, 
+                last_yaw=last_node.yaw_, 
+                front_wheel=front_wheel, 
+                rear_wheel=rear_wheel, 
+                T=self.T_)
+            # make new_node
+            new_node = GeneralizedBicycleModelNode(
+                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=last_node_idx)
+
+            return is_switch_to_crab_successful, new_node
+
+        return False, last_node
     def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
         # Should we change this method to static one?
         "A node has 2 polynomial sets."
