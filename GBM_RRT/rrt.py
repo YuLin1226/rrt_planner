@@ -340,7 +340,7 @@ class RRT:
         assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
         
         # make wheel polynomials
-        front_travel_polynomials = self.makePolynomials(
+        front_travel_polynomials = PolynomialMethods.makePolynomials(
             a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
             b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
             c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
@@ -350,7 +350,7 @@ class RRT:
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_
         )
-        rear_travel_polynomials = self.makePolynomials(
+        rear_travel_polynomials = PolynomialMethods.makePolynomials(
             a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
             b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
             c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
@@ -398,7 +398,7 @@ class RRT:
 
         # make wheel polynomials
         
-        travel_polynomials = self.makePolynomials(
+        travel_polynomials = PolynomialMethods.makePolynomials(
             a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
             b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
             c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
@@ -408,7 +408,7 @@ class RRT:
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_
         )
-        steer_polynomials = self.makePolynomials(
+        steer_polynomials = PolynomialMethods.makePolynomials(
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
             b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
             c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
