@@ -541,3 +541,27 @@ class RRT:
         return False, last_node
     
     
+    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
+        # Should we change this method to static one?
+        "A node has 2 polynomial sets."
+        x, y, yaw = last_x, last_y, last_yaw
+        half_T = T / 2
+        ts = np.linspace(0, half_T, num_interval) 
+        dt = np.average(np.diff(ts))
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = front_wheel.travel_polynomials_[i]
+                front_wheel_steer_poly = front_wheel.steer_polynomials_[i]
+                rear_wheel_travel_poly = rear_wheel.travel_polynomials_[i]
+                rear_wheel_steer_poly = rear_wheel.steer_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                yaw = yaw + w * dt
+        return x, y, yaw
