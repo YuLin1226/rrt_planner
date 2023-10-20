@@ -265,6 +265,12 @@ class RRT:
             candidates = [crab_node, differential_node]
             new_node = random.choice(candidates)
 
+        elif last_node_type == "ackermann/crab":
+            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)
+            candidates = [crab_node, ackermann_node]
+            new_node = random.choice(candidates)
+
         else:
             # this should be the first node from two sets, so just randomly select one mode.
             prob = random.randint(1, 3)
