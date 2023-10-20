@@ -225,10 +225,15 @@ class RRT:
 
         if last_node_type == "crab":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the crab mode.
-            can_switch, switch_node = self.makeSwitchNodeFromCrab(last_node_idx=nearest_node_idx)
+            can_switch_to_ackermann, crab_to_ackermann_node = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
+            can_switch_to_differential, crab_to_differential_node = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
             crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
-            if can_switch:
-                new_node = crab_node if random.random() > 0.5 else switch_node
+            candidates = [crab_node]
+            if can_switch_to_ackermann:
+                candidates.append(crab_to_ackermann_node)
+            if can_switch_to_differential:
+                candidates.append(crab_to_differential_node)
+            new_node = random.choice(candidates)
         
         else:
             # this should be the first node from two sets, so just randomly select one mode.
