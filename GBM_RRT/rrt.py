@@ -138,7 +138,7 @@ class RRT:
         idx = dist_list.index(min(dist_list))
         return idx
     
-    def nodeExpand(self, nearest_node_idx, from_start_node:bool):
+    def nodeExpand(self, nearest_node_idx):
 
         def getNodeType(idx) -> str:
             node = self.nodes_[idx]
