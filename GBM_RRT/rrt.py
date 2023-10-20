@@ -257,11 +257,11 @@ class RRT:
             # this should be the first node from two sets, so just randomly select one mode.
             prob = random.randint(1, 3)
             if prob == 1:
-                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
             if prob == 2:
-                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)            
+                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)            
             if prob == 3:
-                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx, from_start_node=from_start_node)
+                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx)
 
         if checkNodeCollision(new_node):
             return
