@@ -235,6 +235,14 @@ class RRT:
                 candidates.append(crab_to_differential_node)
             new_node = random.choice(candidates)
         
+        elif last_node_type == "ackermann":
+            # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
+            can_switch_to_crab, ackermann_to_crab_node = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
+            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)
+            candidates = [ackermann_node]
+            if can_switch_to_crab:
+                candidates.append(ackermann_to_crab_node)
+            new_node = random.choice(candidates)
         else:
             # this should be the first node from two sets, so just randomly select one mode.
             prob = random.randint(1, 3)
