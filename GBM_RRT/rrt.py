@@ -295,15 +295,19 @@ class RRT:
     def makeCrabMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         last_node = self.nodes_[last_node_idx]
-
+        # We have to input T/2 as specified time to get the init value of the polynomials.
+        check_time = self.T_ / 2
+        # negative equivalence
+        negative_equivalence_for_travel = False
+        negative_equivalence_for_steer = False
         # Check crab condition: vf=vr, sf=sr (as well as dv, ds)
-        v_check, vf, vr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        v_check, vf, vr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
         assert v_check, "Crab - travel speed error: %f != %f"%(vf, vr)
-        dv_check, dvf, dvr = PolynomialMethods.checkDerivativeFunctionInitValueEquivalentCondition(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        dv_check, dvf, dvr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
         assert dv_check, "Crab - travel speed derivative error: %f != %f"%(dvf, dvr)
-        s_check, sf, sr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        s_check, sf, sr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
         assert s_check, "Crab - steer error: %f != %f"%(sf, sr)
-        ds_check, dsf, dsr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1])
+        ds_check, dsf, dsr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
         assert ds_check, "Crab - steer derivative error: %f != %f"%(dsf, dsr)
 
         # make wheel polynomials
@@ -370,15 +374,18 @@ class RRT:
         if last_node_idx == 0:
             last_node = makeInitNode(last_node)
         last_node = self.nodes_[last_node_idx]
-        
+        # We have to input T/2 as specified time to get the init value of the polynomials.
+        check_time = self.T_ / 2
+        # negative equivalence
+        negative_equivalence_for_steer = False
         # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
-        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
         assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
-        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
         assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
-        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
         assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
-        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_))
+        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
         assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
         
         # make wheel polynomials
@@ -427,15 +434,19 @@ class RRT:
     def makeAckermannSteeringMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         last_node = self.nodes_[last_node_idx]
-
+        # We have to input T/2 as specified time to get the init value of the polynomials.
+        check_time = self.T_ / 2
+        # negative equivalence
+        negative_equivalence_for_travel = False
+        negative_equivalence_for_steer = True
         # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
-        v_check, vf, vr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        v_check, vf, vr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
         assert v_check, "Ackermann - travel speed error: %f != %f"%(vf, vr)
-        dv_check, dvf, dvr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1])
+        dv_check, dvf, dvr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
         assert dv_check, "Ackermann - travel speed derivative error: %f != %f"%(dvf, dvr)
-        s_check, sf, sr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        s_check, sf, sr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
         assert s_check, "Ackermann - steer error: %f != %f"%(sf, -sr)
-        ds_check, dsf, dsr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], True)
+        ds_check, dsf, dsr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
         assert ds_check, "Ackermann - steer derivative error: %f != %f"%(dsf, -dsr)
 
         # make wheel polynomials
