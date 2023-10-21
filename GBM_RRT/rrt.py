@@ -221,6 +221,26 @@ class RRT:
                     return True
             return False
 
+        def selectBestNode(sample, candidates:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
+
+            def computeCost(sample, node:GeneralizedBicycleModelNode):
+                cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
+                return cost
+
+            cost = None
+            best_node = None
+            for node in candidates:
+                tmp_cost = computeCost(sample=sample, node=node)
+                if cost is None:
+                    cost = tmp_cost
+                    best_node = node
+                    continue
+                if tmp_cost < cost:
+                    cost = tmp_cost
+                    best_node = node
+
+            return best_node
+        
         last_node_type = getNodeType(nearest_node_idx)
 
         if last_node_type == "crab":
@@ -951,26 +971,6 @@ class RRT:
         dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
         return dist <= self.tolerance_**2
     
-    def selectBestNode(self, sample, nodes:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
-
-        def computeCost(sample, node:GeneralizedBicycleModelNode):
-            cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
-            return cost
-
-        cost = None
-        best_node = None
-        for node in nodes:
-            tmp_cost = computeCost(sample=sample, node=node)
-            if cost is None:
-                cost = tmp_cost
-                best_node = node
-                continue
-            if tmp_cost < cost:
-                cost = tmp_cost
-                best_node = node
-
-        return best_node
-
 # -----------------------------Functions-----------------------------
 
 def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
