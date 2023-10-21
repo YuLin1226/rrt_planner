@@ -30,7 +30,6 @@ class RRT_CONFIGURATION:
         self.fixed_length_ = 1
         self.wheel_base_ = 1
         self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
-        self.rp_ = RandomPolynomial()
         self.max_travel_speed_ = 0.5
         self.max_steer_angle_per_loop_ = math.pi / 180 * 20
         self.travel_speed_inc_rate_ = 0.2
