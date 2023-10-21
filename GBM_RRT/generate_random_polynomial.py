@@ -132,6 +132,45 @@ class PolynomialMethods:
             return err == 0, df0_1, df0_2
 
     @staticmethod
+    def makePolynomialCandidates(a0, b0, c0, f_max, f_min, df_max, df_min, T, num_candidate):
+
+        def getPolynomialCandidateParameters(last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, half_T):
+            new_cn = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+            new_bn = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+            new_an_ub, new_an_lb = PolynomialMethods.getAnBoundary(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
+            return new_an_ub, new_an_lb, new_bn, new_cn
+
+        half_T = T / 2
+        a1_ub, a1_lb, b1, c1 = getPolynomialCandidateParameters(
+            last_an=a0,
+            last_bn=b0,
+            last_cn=c0,
+            f_max=f_max,
+            f_min=f_min,
+            df_max=df_max,
+            df_min=df_min,
+            half_T=half_T
+        )
+        a1_candidates = np.linspace(a1_lb, a1_ub, num_candidate)
+        poly_candidates = []
+        for a1 in a1_candidates:
+            poly_1 = Polynomial(a1, b1, c1)
+            a2, b2, c2 = PolynomialMethods.getNewPolynomial(
+                last_an=a1,
+                last_bn=b1,
+                last_cn=c1,
+                f_max=f_max,
+                f_min=f_min,
+                df_max=df_max,
+                df_min=df_min,
+                half_T=half_T
+            )
+            poly_2 = Polynomial(a2, b2, c2)
+            poly_set = [poly_1, poly_2]
+            poly_candidates.append(poly_set)
+        return poly_candidates
+
+    @staticmethod
     def makePolynomials(a0, b0, c0, f_max, f_min, df_max, df_min, T):
 
         half_T = T / 2
