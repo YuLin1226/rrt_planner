@@ -254,6 +254,12 @@ class RRT:
             if can_switch_to_differential:
                 candidates.append(crab_to_differential_node)
             new_node = random.choice(candidates)
+            # candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+            # if can_switch_to_ackermann:
+            #     candidates.append(crab_to_ackermann_node)
+            # if can_switch_to_differential:
+            #     candidates.append(crab_to_differential_node)
+            # new_node = selectBestNode(sample=sample, candidates=candidates)
         
         elif last_node_type == "ackermann":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
