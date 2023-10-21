@@ -336,24 +336,24 @@ class RRT:
         )
 
         crab_node_candidates = []
-        for travel_polynomials, steer_polynomials in zip(travel_polynomials_candidates, steer_polynomials_candidates):
-
-            front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
-            rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+        for travel_polynomials in travel_polynomials_candidates:
+            for steer_polynomials in steer_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
             
-            x, y, yaw = self.computeNextNodePose(
-                last_x=last_node.x_, 
-                last_y=last_node.y_, 
-                last_yaw=last_node.yaw_, 
-                front_wheel=front_wheel, 
-                rear_wheel=rear_wheel, 
-                T=self.T_)
-        
-            crab_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="crab", parent_idx=last_node_idx)
-            
-            crab_node_candidates.append(crab_node)
+                crab_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="crab", parent_idx=last_node_idx)
+                
+                crab_node_candidates.append(crab_node)
         
         return crab_node_candidates
 
