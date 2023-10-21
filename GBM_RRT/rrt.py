@@ -496,6 +496,72 @@ class RRT:
         
         return new_node
 
+    def makeAckermannSteeringNodeCandidates(self, last_node_idx) -> list[GeneralizedBicycleModelNode]:
+        
+        last_node = self.nodes_[last_node_idx]
+        # We have to input T/2 as specified time to get the init value of the polynomials.
+        check_time = self.T_ / 2
+        # negative equivalence
+        negative_equivalence_for_travel = False
+        negative_equivalence_for_steer = True
+        # Check ackermann condition: vf=vr, sf=-sr (as well as dv, ds)
+        v_check, vf, vr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
+        assert v_check, "Ackermann - travel speed error: %f != %f"%(vf, vr)
+        dv_check, dvf, dvr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.travel_polynomials_[-1], last_node.rear_wheel_.travel_polynomials_[-1], check_time, negative_equivalence_for_travel)
+        assert dv_check, "Ackermann - travel speed derivative error: %f != %f"%(dvf, dvr)
+        s_check, sf, sr = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
+        assert s_check, "Ackermann - steer error: %f != %f"%(sf, -sr)
+        ds_check, dsf, dsr = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], last_node.rear_wheel_.steer_polynomials_[-1], check_time, negative_equivalence_for_steer)
+        assert ds_check, "Ackermann - steer derivative error: %f != %f"%(dsf, -dsr)
+
+        # make wheel polynomials
+        
+        travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
+            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_,
+            num_candidate=self.num_candidate_
+        )
+        steer_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
+            a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.steer_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.steer_polynomials_[-1].c_,
+            f_max=self.wheel_max_steer_angel_for_ackermann_,
+            f_min=self.wheel_min_steer_angel_for_ackermann_,
+            df_max=self.wheel_max_steer_angel_inc_rate_,
+            df_min=self.wheel_min_steer_angel_inc_rate_,
+            T=self.T_,
+            num_candidate=self.num_candidate_
+        )
+
+        ackermann_node_candidates = []
+        for travel_polynomials in travel_polynomials_candidates:
+            for steer_polynomials in steer_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                negative_steer_polynomials = PolynomialMethods.negativePolynomials(steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
+
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
+                
+                ackermann_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="ackermann", parent_idx=last_node_idx)
+                
+                ackermann_node_candidates.append(ackermann_node)
+        
+        return ackermann_node_candidates
+    
     def makeAckermannSteeringMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         last_node = self.nodes_[last_node_idx]
