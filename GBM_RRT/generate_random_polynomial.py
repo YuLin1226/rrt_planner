@@ -30,19 +30,19 @@ class PolynomialMethods:
         return an
     
     @staticmethod
-    def computeBn(self, last_an, last_bn, half_T=2.5):
+    def computeBn(last_an, last_bn, half_T=2.5):
         return last_bn + 2*half_T*last_an
     
     @staticmethod
-    def computeCn(self, last_an, last_bn, last_cn, half_T=2.5):
+    def computeCn(last_an, last_bn, last_cn, half_T=2.5):
         return last_cn + last_an*half_T**2 + last_bn*half_T
     
     @staticmethod
     def getNewPolynomial(last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, half_T):
 
-        new_cn = self.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
-        new_bn = self.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
-        new_an = self.computeAn(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
+        new_cn = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+        new_bn = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+        new_an = PolynomialMethods.computeAn(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
         return new_an, new_bn, new_cn
     
     @staticmethod
@@ -58,12 +58,12 @@ class PolynomialMethods:
             return an
 
         half_T = T / 2
-        cn_1 = self.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
-        bn_1 = self.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+        cn_1 = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+        bn_1 = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
         an_1 = computeAnForValue(value, cn_1, bn_1, half_T)
 
-        cn_2 = self.computeCn(last_an=an_1, last_bn=bn_1, last_cn=cn_1, half_T=half_T)
-        bn_2 = self.computeBn(last_an=an_1, last_bn=bn_1, half_T=half_T)
+        cn_2 = PolynomialMethods.computeCn(last_an=an_1, last_bn=bn_1, last_cn=cn_1, half_T=half_T)
+        bn_2 = PolynomialMethods.computeBn(last_an=an_1, last_bn=bn_1, half_T=half_T)
         an_2 = computeAnForValue(value, cn_2, bn_2, half_T)
         
         return [Polynomial(an_1, bn_1, cn_1), Polynomial(an_2, bn_2, cn_2)]
@@ -72,8 +72,8 @@ class PolynomialMethods:
     def canConvergeToValue(polynomial, value, f_max, f_min, df_max, df_min, T):
 
         half_T = T / 2
-        df0 = self.computeBn(polynomial.a_, polynomial.b_, half_T)
-        f0 = self.computeCn(polynomial.a_, polynomial.b_, polynomial.c_, half_T)
+        df0 = PolynomialMethods.computeBn(polynomial.a_, polynomial.b_, half_T)
+        f0 = PolynomialMethods.computeCn(polynomial.a_, polynomial.b_, polynomial.c_, half_T)
         if value > f_max or value < f_min:
             return False
         assert df0 == 0, "df/dt(0) should be zero, but now it is %f."%df0
