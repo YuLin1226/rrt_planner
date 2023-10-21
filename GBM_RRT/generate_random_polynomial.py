@@ -16,19 +16,25 @@ class PolynomialMethods:
 
     @staticmethod
     def computeAn(f0, df0, f_max=0.5, f_min=-0.5, df_max=0.1, df_min=-0.1, half_T=2.5):
-        if df0 == 0:
-            ub = (f_max - f0) / half_T
-            if ub > df_max:
-                ub = df_max
-            lb = (f_min - f0) / half_T
-            if lb < df_min:
-                lb = df_min
-            dfT = random.uniform(lb, ub)
-        else:
-            dfT = 0
-        an = (dfT - df0) / (2 * half_T)
+        an_ub, an_lb = PolynomialMethods.getAnBoundary(f0=f0, df0=df0, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
+        an = random.uniform(an_lb, an_ub)
         return an
     
+    @staticmethod
+    def getAnBoundary(f0, df0, f_max=0.5, f_min=-0.5, df_max=0.1, df_min=-0.1, half_T=2.5):
+        if df0 == 0:
+            dfT_ub = (f_max - f0) / half_T
+            if dfT_ub > df_max:
+                dfT_ub = df_max
+            dfT_lb = (f_min - f0) / half_T
+            if dfT_lb < df_min:
+                dfT_lb = df_min
+        else:
+            dfT_ub = dfT_lb = 0
+        an_ub = (dfT_ub - df0) / (2 * half_T)
+        an_lb = (dfT_lb - df0) / (2 * half_T)
+        return an_ub, an_lb
+
     @staticmethod
     def computeBn(last_an, last_bn, half_T=2.5):
         return last_bn + 2*half_T*last_an
