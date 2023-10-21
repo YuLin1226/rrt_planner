@@ -369,11 +369,11 @@ class RRT:
             an = 0
             return Polynomial(an, bn, cn)
 
+        last_node = self.nodes_[last_node_idx]
         # We need this, 
         # cuz the init wheel_infos of start_node & goal_node are not suitable for differential mode.
         if last_node_idx == 0:
             last_node = makeInitNode(last_node)
-        last_node = self.nodes_[last_node_idx]
         # We have to input T/2 as specified time to get the init value of the polynomials.
         check_time = self.T_ / 2
         # negative equivalence
