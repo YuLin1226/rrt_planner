@@ -287,7 +287,7 @@ class RRT:
             if prob == 3:
                 new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx)
 
-        if checkNodeCollision(new_node):
+        if self.map_server_ is not None and checkNodeCollision(new_node):
             return
 
         self.nodes_.append(new_node)
