@@ -417,6 +417,90 @@ class RRT:
         
         return new_node
     
+    def makeDifferentialNodeCandidates(self, last_node_idx) -> list[GeneralizedBicycleModelNode]:
+        
+        def makeInitNode(init_node:GeneralizedBicycleModelNode):
+            travel_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, 0)]
+            steer_polynomials = [Polynomial(0, 0, 0), Polynomial(0, 0, np.deg2rad(90))]
+            front_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            rear_wheel_info = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+            return GeneralizedBicycleModelNode(
+                front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=init_node.time_stamp_,
+                x=init_node.x_, y=init_node.y_, yaw=init_node.yaw_, motion_mode="None", parent_idx=None)
+
+        def generateDifferentialSteerPolynomial(poly:Polynomial, half_T):
+            cn = PolynomialMethods.computeCn(poly.a_, poly.b_, poly.c_, half_T)
+            bn = PolynomialMethods.computeBn(poly.a_, poly.b_, half_T)
+            an = 0
+            return Polynomial(an, bn, cn)
+
+        last_node = self.nodes_[last_node_idx]
+        # We need this, 
+        # cuz the init wheel_infos of start_node & goal_node are not suitable for differential mode.
+        if last_node_idx == 0:
+            last_node = makeInitNode(last_node)
+        # We have to input T/2 as specified time to get the init value of the polynomials.
+        check_time = self.T_ / 2
+        # negative equivalence
+        negative_equivalence_for_steer = False
+        # check diff condition (sf = sr = 90 deg, dsf = dsr = 0)
+        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.front_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        s_check, s, _ = PolynomialMethods.checkTwoPolynomialsValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
+        assert s_check, "Differential - steer error: %f != %f"%(s, self.wheel_max_steer_angel_)
+        ds_check, ds, _ = PolynomialMethods.checkTwoPolynomialsDerivativeValueEquivalenceAtTime(last_node.rear_wheel_.steer_polynomials_[-1], Polynomial(0, 0, self.wheel_max_steer_angel_), check_time, negative_equivalence_for_steer)
+        assert ds_check, "Differential - steer derivative error: %f != %f"%(ds, 0)
+        
+        # make wheel polynomials
+        front_travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
+            a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_,
+            num_candidate=self.num_candidate_
+        )
+        rear_travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
+            a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
+            b0=last_node.rear_wheel_.travel_polynomials_[-1].b_,
+            c0=last_node.rear_wheel_.travel_polynomials_[-1].c_,
+            f_max=self.wheel_max_travel_speed_,
+            f_min=self.wheel_min_travel_speed_,
+            df_max=self.wheel_max_travel_speed_inc_rate_,
+            df_min=self.wheel_min_travel_speed_inc_rate_,
+            T=self.T_,
+            num_candidate=self.num_candidate_
+        )
+
+        differential_steer_polynomial = generateDifferentialSteerPolynomial(last_node.front_wheel_.steer_polynomials_[-1], self.T_ / 2)
+        differential_steer_polynomials = [differential_steer_polynomial, differential_steer_polynomial]
+
+        differential_node_candidates = []
+        for front_travel_polynomials in front_travel_polynomials_candidates:
+            for rear_travel_polynomials in rear_travel_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=front_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=rear_travel_polynomials, steer_polynomials=differential_steer_polynomials)
+
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
+            
+                differential_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="differential", parent_idx=last_node_idx)
+                
+                differential_node_candidates.append(differential_node)
+        return differential_node_candidates
+
     def makeDifferentialMotionNode(self, last_node_idx) -> GeneralizedBicycleModelNode:
         
         def makeInitNode(init_node:GeneralizedBicycleModelNode):
