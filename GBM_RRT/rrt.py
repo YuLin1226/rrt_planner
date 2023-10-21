@@ -730,6 +730,13 @@ class RRT:
                 yaw = yaw + w * dt
         return x, y, yaw
     
+    def checkGoalReached(self):
+
+        node = self.nodes_[-1]
+        dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
+        return dist <= self.tolerance_**2
+    
+
 # -----------------------------Functions-----------------------------
 
 def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
