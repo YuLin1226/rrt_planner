@@ -114,7 +114,7 @@ class RRT:
             # Step 2 : find nearest node
             nearest_node_idx = self.findNearestNodeIndex(sample=sample)
             # Step 3 : node expansion
-            self.nodeExpand(nearest_node_idx=nearest_node_idx)
+            self.nodeExpand(sample=sample, nearest_node_idx=nearest_node_idx)
         
 
             if self.checkGoalReached():
@@ -138,7 +138,7 @@ class RRT:
         idx = dist_list.index(min(dist_list))
         return idx
     
-    def nodeExpand(self, nearest_node_idx):
+    def nodeExpand(self, sample, nearest_node_idx):
 
         def getNodeType(idx) -> str:
             node = self.nodes_[idx]
