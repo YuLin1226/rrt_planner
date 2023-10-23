@@ -148,8 +148,8 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
         orientations = []
         control_points_front_parts = control_points[0:len(control_points)-1]
         control_points_rear_parts = control_points[1:len(control_points)]
-        dbx1, dby1 = evaluateBezier(control_points=control_points_front_parts, total=total)
-        dbx2, dby2 = evaluateBezier(control_points=control_points_rear_parts, total=total)
+        dbx1, dby1 = evaluateBezier(bezier_points=control_points_front_parts, total=total)
+        dbx2, dby2 = evaluateBezier(bezier_points=control_points_rear_parts, total=total)
         diff_bx = (dbx1 - dbx2)
         diff_by = (dby1 - dby2)
         for dy, dx in zip(diff_by, diff_bx):
