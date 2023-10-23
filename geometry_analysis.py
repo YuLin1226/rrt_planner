@@ -18,12 +18,12 @@ class Node:
         self.level_ = level
 
 class BezierNode:
-    def __init__(self, start_node:Node, mid_node:Node, end_node:Node, first_cubic_curve, second_cubic_curve) -> None:
+    def __init__(self, start_node:Node, mid_node:Node, end_node:Node, first_bezier_control_points, second_bezier_control_points) -> None:
         self.start_node_ = start_node
         self.mid_node_ = mid_node
         self.end_node_ = end_node
-        self.first_cubic_curve_ = first_cubic_curve
-        self.second_cubic_curve_ = second_cubic_curve
+        self.first_bezier_control_points_ = first_bezier_control_points
+        self.second_bezier_control_points_ = second_bezier_control_points
 
 # -----------------------------Tool-----------------------------
 
