@@ -132,28 +132,54 @@ def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1) -> list[Bez
 
 def computeSmoothPath(bezier_nodes:list[BezierNode]):
 
-    def evaluateBezier(bezier, total=30):
+    def comb(n, k):
+        return math.factorial(n) // (math.factorial(k) * math.factorial(n-k))
+
+    def getBezierCurve(points):
+        n = len(points) - 1
+        return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*points[i] for i in range(n+1))
+
+    def evaluateBezier(bezier_points, total=30):
+        bezier = getBezierCurve(points=bezier_points)
         new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
         return new_points[:, 0], new_points[:, 1]
 
+    def computeBezierCurveOrientation(control_points):
+        orientations = []
+        control_points_front_parts = control_points[0:len(control_points)-1]
+        control_points_rear_parts = control_points[1:len(control_points)]
+        dbx1, dby1 = evaluateBezier(control_points_front_parts)
+        dbx2, dby2 = evaluateBezier(control_points_rear_parts)
+        diff_bx = (dbx1 - dbx2)
+        diff_by = (dby1 - dby2)
+        for dy, dx in zip(diff_by, diff_bx):
+            yaw = math.atan2(dy, dx)
+            yaw = transformAngleTo2PiRange(yaw)
+            orientations.append(yaw)
+        return np.array(orientations)
+
+    pts_x = []
+    pts_y = []
+    pts_yaw = []
     for node in bezier_nodes:
         
-        pts_x = []
-        pts_y = []
-
-        first_bezier_x, first_bezier_y = evaluateBezier(node.first_cubic_curve_)
-        second_bezier_x, second_bezier_y = evaluateBezier(node.second_cubic_curve_)
+        first_bezier_x, first_bezier_y = evaluateBezier(node.first_bezier_control_points_)
+        second_bezier_x, second_bezier_y = evaluateBezier(node.second_bezier_control_points_)
+        first_bezier_yaw = computeBezierCurveOrientation(node.first_bezier_control_points_)
+        second_bezier_yaw = computeBezierCurveOrientation(node.second_bezier_control_points_)
 
         smooth_x = np.hstack((first_bezier_x, second_bezier_x))
         smooth_y = np.hstack((first_bezier_y, second_bezier_y))
+        smooth_yaw = np.hstack([first_bezier_yaw, second_bezier_yaw])
 
-        for x, y in zip(smooth_x, smooth_y):
-            if math.isnan(x) or math.isnan(y):
+        for x, y, yaw in zip(smooth_x, smooth_y, smooth_yaw):
+            if math.isnan(x) or math.isnan(y) or math.isnan(yaw):
                 continue
             pts_x.append(x)
             pts_y.append(y)
+            pts_yaw.append(yaw)
 
-    return pts_x, pts_y
+    return pts_x, pts_y, pts_yaw
 
 # -----------------------------Main-----------------------------
 
