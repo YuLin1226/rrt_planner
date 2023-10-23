@@ -158,6 +158,12 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
             orientations.append(yaw)
         return np.array(orientations)
 
+    def interpolateLocalPath(x1, y1, yaw1, x2, y2, yaw2, total):
+        xs = np.linspace(x1, y1, total)
+        ys = np.linspace(y1, y2, total)
+        yaws = np.linspace(yaw1, yaw2, total)
+        return xs, ys, yaws
+        
     pts_x = []
     pts_y = []
     pts_yaw = []
