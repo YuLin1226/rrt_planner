@@ -69,17 +69,10 @@ def readTrajectoryCSV(csv_filename) -> list[Node]:
         nodes.append(makeNode(x=x, y=y, yaw=yaw, parent_idx=parent_idx, level=level))
     return nodes
 
-def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1):
+def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1) -> list[BezierNode]:
         
-    def computeCubicCurves(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
+    def computeCubicPoints(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
     
-        def comb(n, k):
-            return math.factorial(n) // (math.factorial(k) * math.factorial(n-k))
-
-        def getBezierCurve(points):
-            n = len(points) - 1
-            return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*points[i] for i in range(n+1))
-
         def getUnitVector(from_x, from_y, to_x, to_y):
             vector = np.array([to_x - from_x, to_y - from_y])
             unit_vector = vector / np.linalg.norm(vector)
@@ -117,6 +110,7 @@ def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1):
 
         first_bezier_points = np.stack([B0, B1, B2, B3])
         second_bezier_points = np.stack([E3, E2, E1, E0])
+        return first_bezier_points, second_bezier_points
 
         first_bezier_curve_in_lambda_form = getBezierCurve(first_bezier_points)
         second_bezier_curve_in_lambda_form = getBezierCurve(second_bezier_points)
@@ -124,20 +118,16 @@ def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1):
 
     bezier_nodes = []
     for node in nodes:
-        
         if node.level_ < 2:
             continue
-        
         end_node = node
         mid_node = nodes[end_node.parent_idx_]
         start_node = nodes[mid_node.parent_idx_]
-
-        first_bezier_curve_in_lambda_form, second_bezier_curve_in_lambda_form = computeCubicCurves(start_node=start_node, mid_node=mid_node, end_node=end_node, max_curvature=max_curvature)
+        first_bezier_control_points, second_bezier_control_points = computeCubicPoints(start_node=start_node, mid_node=mid_node, end_node=end_node, max_curvature=max_curvature)
         new_bezier_node = BezierNode(
             start_node=start_node, mid_node=mid_node, end_node=end_node, 
-            first_cubic_curve=first_bezier_curve_in_lambda_form, second_cubic_curve=second_bezier_curve_in_lambda_form)
+            first_bezier_control_points=first_bezier_control_points, second_bezier_control_points=second_bezier_control_points)
         bezier_nodes.append(new_bezier_node)
-    
     return bezier_nodes
 
 def computeSmoothPath(bezier_nodes:list[BezierNode]):
