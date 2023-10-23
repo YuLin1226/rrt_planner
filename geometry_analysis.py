@@ -158,7 +158,7 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
             orientations.append(yaw)
         return np.array(orientations)
 
-    def interpolateLocalPath(x1, y1, yaw1, x2, y2, yaw2, total):
+    def interpolateLocalPath(x1, y1, yaw1, x2, y2, yaw2, total=30):
         xs = np.linspace(x1, y1, total)
         ys = np.linspace(y1, y2, total)
         yaws = np.linspace(yaw1, yaw2, total)
@@ -169,6 +169,14 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
     pts_yaw = []
     for node in bezier_nodes:
         
+        # 起點到貝茲第一點都做插值。
+        # 最後一組要多做貝茲最後一點到終點的插值。
+        # 這樣應該能搞出路徑點的x,y, yaw.
+        xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier = interpolateLocalPath(
+            x1=node.start_node_.x_, y1=node.start_node_.y_, yaw1=node.start_node_.yaw_,
+            x2=node.first_bezier_control_points_[0][0], y2=node.first_bezier_control_points_[0][1], yaw2=node.start_node_.yaw_
+        )
+
         first_bezier_x, first_bezier_y = evaluateBezier(node.first_bezier_control_points_)
         second_bezier_x, second_bezier_y = evaluateBezier(node.second_bezier_control_points_)
         first_bezier_yaw = computeBezierCurveOrientation(node.first_bezier_control_points_)
