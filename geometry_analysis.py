@@ -10,9 +10,10 @@ import csv
 
 
 class Node:
-    def __init__(self, x, y, parent_idx, level) -> None:
+    def __init__(self, x, y, yaw, parent_idx, level) -> None:
         self.x_ = x
         self.y_ = y
+        self.yaw_ = yaw
         self.parent_idx_ = parent_idx
         self.level_ = level
 
@@ -31,25 +32,41 @@ def transformAngleTo2PiRange(angle):
         return angle + math.pi * 2
     return angle
 
-def readTrajectoryCSV(csv_filename):
-    nodes = list()
+def readTrajectoryCSV(csv_filename) -> list[Node]:
+    
+    # We compute Yaw on our own now, 
+    # but it should be retrieved from csv in the future, that is, 
+    # planner should take this responsibility.
+    def computeYaw(x1, y1, x2, y2):
+        return transformAngleTo2PiRange(math.atan2(y2 - y1, x2 - x1))
+
+    def makeNode(x, y, yaw, parent_idx, level):
+        return Node(x=x, y=y, yaw=yaw, parent_idx=parent_idx, level=level)
+    
+    obj_list = list()
     with open(file=csv_filename, newline='') as csvfile:
         rows = csv.reader(csvfile)
         for i, row in enumerate(rows):
             if i == 0:
                 continue
+            x = float(row[0])
+            y = float(row[1])
+            level = int(row[3])
             if i == 1:
-                x = float(row[0])
-                y = float(row[1])
                 parent_idx = None
-                level = int(row[3])
             else:
-                x = float(row[0])
-                y = float(row[1])
                 parent_idx = int(row[2])
-                level = int(row[3])
-            node = Node(x=x, y=y, parent_idx=parent_idx, level=level)
-            nodes.append(node)
+            obj_from_csv = [x, y, parent_idx, level]
+            obj_list.append(obj_from_csv)
+    
+    nodes = list()
+    for i, obj in enumerate(obj_list):
+        x, y, parent_idx, level = obj
+        if i != len(obj_list) - 1:
+            yaw = computeYaw(x1=x, y1=y, x2=obj_list[i+1][0], y2=obj_list[i+1][1])
+        else:
+            yaw = yaw
+        nodes.append(makeNode(x=x, y=y, yaw=yaw, parent_idx=parent_idx, level=level))
     return nodes
 
 def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1):
