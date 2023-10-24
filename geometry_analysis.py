@@ -7,6 +7,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 import csv
+from viz import CircleShapedViz, RectangleShapedViz
 
 
 class Node:
@@ -236,7 +237,15 @@ def main1():
     rrt_trajectory_filename = 'srrt_trajectory.csv'
     nodes = readTrajectoryCSV(csv_filename=rrt_trajectory_filename)
     bezier_nodes = pathSmoothingBySplineMethod(nodes=nodes, max_curvature=max_curvature)
-    points_x, points_y = computeSmoothPath(bezier_nodes=bezier_nodes)
+    points_x, points_y, points_yaw = computeSmoothPath(bezier_nodes=bezier_nodes)
+    
+    circle_viz = CircleShapedViz(circle_radius=1, color='green')
+    circle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    circle_viz.vizOn()
+
+    rectangle_viz = RectangleShapedViz(length=1.5, width=0.6, color='blue')
+    rectangle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    rectangle_viz.vizOn()
 
 if __name__ == '__main__':
 
