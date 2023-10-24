@@ -159,7 +159,7 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
         return np.array(orientations)
 
     def interpolateLocalPath(x1, y1, yaw1, x2, y2, yaw2, total=30):
-        xs = np.linspace(x1, y1, total)
+        xs = np.linspace(x1, x2, total)
         ys = np.linspace(y1, y2, total)
         yaws = np.linspace(yaw1, yaw2, total)
         return xs, ys, yaws
@@ -167,15 +167,29 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
     pts_x = []
     pts_y = []
     pts_yaw = []
-    for node in bezier_nodes:
+    interpolate_start_x, interpolate_start_y, interpolate_start_yaw = None, None, None
+    interpolate_end_x, interpolate_end_y, interpolate_end_yaw = None, None, None
+
+    for i, node in enumerate(bezier_nodes):
         
-        # 起點到貝茲第一點都做插值。
-        # 最後一組要多做貝茲最後一點到終點的插值。
-        # 這樣應該能搞出路徑點的x,y, yaw.
+        if i == 0:
+            interpolate_start_x = node.start_node_.x_
+            interpolate_start_y = node.start_node_.y_
+            interpolate_start_yaw = node.start_node_.yaw_
+
+        interpolate_end_x = node.first_bezier_control_points_[0][0]
+        interpolate_end_y = node.first_bezier_control_points_[0][1]
+        interpolate_end_yaw = node.start_node_.yaw_
+
         xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier = interpolateLocalPath(
-            x1=node.start_node_.x_, y1=node.start_node_.y_, yaw1=node.start_node_.yaw_,
-            x2=node.first_bezier_control_points_[0][0], y2=node.first_bezier_control_points_[0][1], yaw2=node.start_node_.yaw_
+            x1=interpolate_start_x, y1=interpolate_start_y, yaw1=interpolate_start_yaw,
+            x2=interpolate_end_x, y2=interpolate_end_y, yaw2=interpolate_end_yaw
         )
+
+        for x, y, yaw in zip(xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier):
+            pts_x.append(x)
+            pts_y.append(y)
+            pts_yaw.append(yaw)
 
         first_bezier_x, first_bezier_y = evaluateBezier(node.first_bezier_control_points_)
         second_bezier_x, second_bezier_y = evaluateBezier(node.second_bezier_control_points_)
@@ -192,6 +206,26 @@ def computeSmoothPath(bezier_nodes:list[BezierNode]):
             pts_x.append(x)
             pts_y.append(y)
             pts_yaw.append(yaw)
+
+        if i == len(bezier_nodes) - 1:
+            interpolate_start_x = node.second_bezier_control_points_[3][0]
+            interpolate_start_y = node.second_bezier_control_points_[3][1]
+            interpolate_start_yaw = node.end_node_.yaw_
+            interpolate_end_x = node.end_node_.x_
+            interpolate_end_y = node.end_node_.y_
+            interpolate_end_yaw = node.end_node_.yaw_
+            xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier = interpolateLocalPath(
+                x1=interpolate_start_x, y1=interpolate_start_y, yaw1=interpolate_start_yaw,
+                x2=interpolate_end_x, y2=interpolate_end_y, yaw2=interpolate_end_yaw
+            )
+            for x, y, yaw in zip(xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier):
+                pts_x.append(x)
+                pts_y.append(y)
+                pts_yaw.append(yaw)
+
+        interpolate_start_x = node.second_bezier_control_points_[3][0]
+        interpolate_start_y = node.second_bezier_control_points_[3][1]
+        interpolate_start_yaw = node.end_node_.yaw_
 
     return pts_x, pts_y, pts_yaw
 
