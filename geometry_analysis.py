@@ -131,104 +131,119 @@ def makeBezierNodesFromNodes(nodes:list[Node], max_curvature=0.1) -> list[Bezier
         bezier_nodes.append(new_bezier_node)
     return bezier_nodes
 
-def computeSmoothPath(bezier_nodes:list[BezierNode]):
+def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
 
-    def comb(n, k):
-        return math.factorial(n) // (math.factorial(k) * math.factorial(n-k))
+    def makeBezierSegment(first_control_points, second_control_points, total=30):
 
-    def getBezierCurve(points):
-        n = len(points) - 1
-        return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*points[i] for i in range(n+1))
+        def evaluateBezier(control_points, total):
 
-    def evaluateBezier(bezier_points, total=30):
-        bezier = getBezierCurve(points=bezier_points)
-        new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
-        return new_points[:, 0], new_points[:, 1]
+            def comb(n, k):
+                return math.factorial(n) // (math.factorial(k) * math.factorial(n-k))
+            
+            def getBezierCurve(control_points):
+                n = len(control_points) - 1
+                return lambda t: sum(comb(n, i)*t**i * (1-t)**(n-i)*control_points[i] for i in range(n+1))
+            
+            bezier = getBezierCurve(control_points=control_points)
+            new_points = np.array([bezier(t) for t in np.linspace(0, 1, total)])
+            return new_points[:, 0], new_points[:, 1]
 
-    def computeBezierCurveOrientation(control_points, total=30):
-        orientations = []
-        control_points_front_parts = control_points[0:len(control_points)-1]
-        control_points_rear_parts = control_points[1:len(control_points)]
-        dbx1, dby1 = evaluateBezier(bezier_points=control_points_front_parts, total=total)
-        dbx2, dby2 = evaluateBezier(bezier_points=control_points_rear_parts, total=total)
-        diff_bx = (dbx1 - dbx2)
-        diff_by = (dby1 - dby2)
-        for dy, dx in zip(diff_by, diff_bx):
-            yaw = math.atan2(dy, dx)
-            yaw = transformAngleTo2PiRange(yaw)
-            orientations.append(yaw)
-        return np.array(orientations)
-
-    def interpolateLocalPath(x1, y1, yaw1, x2, y2, yaw2, total=30):
-        xs = np.linspace(x1, x2, total)
-        ys = np.linspace(y1, y2, total)
-        yaws = np.linspace(yaw1, yaw2, total)
-        return xs, ys, yaws
+        def computeBezierCurveOrientation(control_points, total):
+            orientations = []
+            control_points_front_parts = control_points[0:len(control_points)-1]
+            control_points_rear_parts = control_points[1:len(control_points)]
+            dbx1, dby1 = evaluateBezier(control_points=control_points_front_parts, total=total)
+            dbx2, dby2 = evaluateBezier(control_points=control_points_rear_parts, total=total)
+            diff_bx = (dbx2 - dbx1)
+            diff_by = (dby2 - dby1)
+            for dy, dx in zip(diff_by, diff_bx):
+                yaw = math.atan2(dy, dx)
+                yaw = transformAngleTo2PiRange(yaw)
+                orientations.append(yaw)
+            return np.array(orientations)
         
-    pts_x = []
-    pts_y = []
-    pts_yaw = []
-    interpolate_start_x, interpolate_start_y, interpolate_start_yaw = None, None, None
-    interpolate_end_x, interpolate_end_y, interpolate_end_yaw = None, None, None
+        first_bezier_x, first_bezier_y = evaluateBezier(first_control_points, total=total)
+        second_bezier_x, second_bezier_y = evaluateBezier(second_control_points, total=total)
+        first_bezier_yaw = computeBezierCurveOrientation(first_control_points, total=total)
+        second_bezier_yaw = computeBezierCurveOrientation(second_control_points, total=total)
+        smooth_x = np.hstack((first_bezier_x, second_bezier_x)).tolist()
+        smooth_y = np.hstack((first_bezier_y, second_bezier_y)).tolist()
+        smooth_yaw = np.hstack([first_bezier_yaw, second_bezier_yaw]).tolist()
+        return smooth_x, smooth_y, smooth_yaw
 
-    for i, node in enumerate(bezier_nodes):
-        
+    def makeStraightLineSegment(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total=30):
+    
+        def interpolateLocalPath(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total):
+            xs = np.linspace(start_x, end_x, total)
+            ys = np.linspace(start_y, end_y, total)
+            yaws = np.linspace(start_yaw, end_yaw, total)
+            return xs.tolist(), ys.tolist(), yaws.tolist()
+
+        return interpolateLocalPath(start_x=start_x, start_y=start_y, start_yaw=start_yaw, end_x=end_x, end_y=end_y, end_yaw=end_yaw, total=total)     
+
+    def onlyStraightLineNeeded(bezeir_node:BezierNode):
+
+        for control_point in bezeir_node.first_bezier_control_points_:
+            if math.isnan(control_point[0]) or math.isnan(control_point[1]):
+                return True
+        for control_point in bezeir_node.second_bezier_control_points_:
+            if math.isnan(control_point[0]) or math.isnan(control_point[1]):
+                return True
+        return False
+
+    xs = []
+    ys = []
+    yaws = []
+
+    for i, bezier_node in enumerate(bezier_nodes):
+
         if i == 0:
-            interpolate_start_x = node.start_node_.x_
-            interpolate_start_y = node.start_node_.y_
-            interpolate_start_yaw = node.start_node_.yaw_
+            start_x = bezier_node.start_node_.x_
+            start_y = bezier_node.start_node_.y_
+            start_yaw = bezier_node.start_node_.yaw_
+            end_x = (bezier_node.mid_node_.x_ + bezier_node.end_node_.x_) / 2
+            end_y = (bezier_node.mid_node_.y_ + bezier_node.end_node_.y_) / 2
+            end_yaw = bezier_node.mid_node_.yaw_
+        elif i == len(bezier_nodes) - 1:
+            start_x = (bezier_node.start_node_.x_ + bezier_node.mid_node_.x_) / 2
+            start_y = (bezier_node.start_node_.y_ + bezier_node.mid_node_.y_) / 2
+            start_yaw = bezier_node.start_node_.yaw_
+            end_x = bezier_node.end_node_.x_
+            end_y = bezier_node.end_node_.y_
+            end_yaw = bezier_node.mid_node_.yaw_
+        else:
+            start_x = (bezier_node.start_node_.x_ + bezier_node.mid_node_.x_) / 2
+            start_y = (bezier_node.start_node_.y_ + bezier_node.mid_node_.y_) / 2
+            start_yaw = bezier_node.start_node_.yaw_
+            end_x = (bezier_node.mid_node_.x_ + bezier_node.end_node_.x_) / 2
+            end_y = (bezier_node.mid_node_.y_ + bezier_node.end_node_.y_) / 2
+            end_yaw = bezier_node.mid_node_.yaw_
+        
+        only_straight_line = onlyStraightLineNeeded(bezeir_node=bezier_node)
+        if only_straight_line:
+            local_xs, local_ys, local_yaws = makeStraightLineSegment(
+                start_x=start_x, start_y=start_y, start_yaw=start_yaw, 
+                end_x=end_x, end_y=end_y, end_yaw=end_yaw)
+            xs = xs + local_xs
+            ys = ys + local_ys
+            yaws = yaws + local_yaws
+        else:
+            local_smooth_xs, local_smooth_ys, local_smooth_yaws = makeBezierSegment(
+                first_control_points=bezier_node.first_bezier_control_points_,
+                second_control_points=bezier_node.second_bezier_control_points_)
+            front_local_xs, front_local_ys, front_local_yaws = makeStraightLineSegment(
+                start_x=start_x, start_y=start_y, start_yaw=start_yaw, 
+                end_x=local_smooth_xs[0], end_y=local_smooth_ys[0], end_yaw=local_smooth_yaws[0])
+            rear_local_xs, rear_local_ys, rear_local_yaws = makeStraightLineSegment(
+                start_x=local_smooth_xs[-1], start_y=local_smooth_ys[-1], start_yaw=local_smooth_yaws[-1], 
+                end_x=end_x, end_y=end_y, end_yaw=end_yaw)
+            xs = xs + front_local_xs + local_smooth_xs + rear_local_xs
+            ys = ys + front_local_ys + local_smooth_ys + rear_local_ys
+            yaws = yaws + front_local_yaws + local_smooth_yaws + rear_local_yaws
+            
+    return xs, ys, yaws
 
-        interpolate_end_x = node.first_bezier_control_points_[0][0]
-        interpolate_end_y = node.first_bezier_control_points_[0][1]
-        interpolate_end_yaw = node.start_node_.yaw_
 
-        xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier = interpolateLocalPath(
-            x1=interpolate_start_x, y1=interpolate_start_y, yaw1=interpolate_start_yaw,
-            x2=interpolate_end_x, y2=interpolate_end_y, yaw2=interpolate_end_yaw
-        )
-
-        for x, y, yaw in zip(xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier):
-            pts_x.append(x)
-            pts_y.append(y)
-            pts_yaw.append(yaw)
-
-        first_bezier_x, first_bezier_y = evaluateBezier(node.first_bezier_control_points_)
-        second_bezier_x, second_bezier_y = evaluateBezier(node.second_bezier_control_points_)
-        first_bezier_yaw = computeBezierCurveOrientation(node.first_bezier_control_points_)
-        second_bezier_yaw = computeBezierCurveOrientation(node.second_bezier_control_points_)
-
-        smooth_x = np.hstack((first_bezier_x, second_bezier_x))
-        smooth_y = np.hstack((first_bezier_y, second_bezier_y))
-        smooth_yaw = np.hstack([first_bezier_yaw, second_bezier_yaw])
-
-        for x, y, yaw in zip(smooth_x, smooth_y, smooth_yaw):
-            if math.isnan(x) or math.isnan(y) or math.isnan(yaw):
-                continue
-            pts_x.append(x)
-            pts_y.append(y)
-            pts_yaw.append(yaw)
-
-        if i == len(bezier_nodes) - 1:
-            interpolate_start_x = node.second_bezier_control_points_[3][0]
-            interpolate_start_y = node.second_bezier_control_points_[3][1]
-            interpolate_start_yaw = node.end_node_.yaw_
-            interpolate_end_x = node.end_node_.x_
-            interpolate_end_y = node.end_node_.y_
-            interpolate_end_yaw = node.end_node_.yaw_
-            xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier = interpolateLocalPath(
-                x1=interpolate_start_x, y1=interpolate_start_y, yaw1=interpolate_start_yaw,
-                x2=interpolate_end_x, y2=interpolate_end_y, yaw2=interpolate_end_yaw
-            )
-            for x, y, yaw in zip(xs_from_start_to_bezier, ys_from_start_to_bezier, yaws_from_start_to_bezier):
-                pts_x.append(x)
-                pts_y.append(y)
-                pts_yaw.append(yaw)
-
-        interpolate_start_x = node.second_bezier_control_points_[3][0]
-        interpolate_start_y = node.second_bezier_control_points_[3][1]
-        interpolate_start_yaw = node.end_node_.yaw_
-
-    return pts_x, pts_y, pts_yaw
 
 # -----------------------------Main-----------------------------
 
@@ -237,7 +252,7 @@ def main1():
     rrt_trajectory_filename = 'srrt_trajectory.csv'
     nodes = readTrajectoryCSV(csv_filename=rrt_trajectory_filename)
     bezier_nodes = makeBezierNodesFromNodes(nodes=nodes, max_curvature=max_curvature)
-    points_x, points_y, points_yaw = computeSmoothPath(bezier_nodes=bezier_nodes)
+    points_x, points_y, points_yaw = makeSmoothPathFromBezierNodes(bezier_nodes=bezier_nodes)
     
     circle_viz = CircleShapedViz(circle_radius=1, color='green')
     circle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
