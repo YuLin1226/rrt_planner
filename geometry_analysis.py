@@ -70,7 +70,7 @@ def readTrajectoryCSV(csv_filename) -> list[Node]:
         nodes.append(makeNode(x=x, y=y, yaw=yaw, parent_idx=parent_idx, level=level))
     return nodes
 
-def pathSmoothingBySplineMethod(nodes:list[Node], max_curvature=0.1) -> list[BezierNode]:
+def makeBezierNodesFromNodes(nodes:list[Node], max_curvature=0.1) -> list[BezierNode]:
         
     def computeCubicPoints(start_node:Node, mid_node:Node, end_node:Node, max_curvature=0.1):
     
@@ -236,7 +236,7 @@ def main1():
     max_curvature = 0.1
     rrt_trajectory_filename = 'srrt_trajectory.csv'
     nodes = readTrajectoryCSV(csv_filename=rrt_trajectory_filename)
-    bezier_nodes = pathSmoothingBySplineMethod(nodes=nodes, max_curvature=max_curvature)
+    bezier_nodes = makeBezierNodesFromNodes(nodes=nodes, max_curvature=max_curvature)
     points_x, points_y, points_yaw = computeSmoothPath(bezier_nodes=bezier_nodes)
     
     circle_viz = CircleShapedViz(circle_radius=1, color='green')
