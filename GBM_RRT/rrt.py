@@ -298,14 +298,14 @@ class RRT:
 
         else:
             # this should be the first node from two sets, so just randomly select one mode.
-            prob = random.randint(1, 3)
-            if prob == 1:
+            random_mode = random.choice(["crab", "ackermann", "differential"])
+            if random_mode == "crab":
                 candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
                 new_node = selectBestNode(sample=sample, candidates=candidates)
-            if prob == 2:
+            if random_mode == "ackermann":
                 candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
                 new_node = selectBestNode(sample=sample, candidates=candidates)
-            if prob == 3:
+            if random_mode == "differential":
                 candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
                 new_node = selectBestNode(sample=sample, candidates=candidates)
 
