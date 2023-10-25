@@ -78,7 +78,7 @@ class RRT:
         self.travel_speed_inc_rate_ = 0.2
         self.steer_angle_inc_rate_ = np.deg2rad(30)
         self.dt_ = 0.2
-        self.tolerance_ = 1
+        self.tolerance_ = 2.5
         self.goal_reached_ = False
         self.iteration_nums_ = 100
         self.num_candidate_ = 5
@@ -1027,12 +1027,12 @@ def main1():
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    # viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     # viz.plotMap(map_server)
 
     nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
-    # viz.plotPath(nodes)
-    # viz.vizOn()
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(nodes)
+    viz.vizOn()
 
 if __name__ == '__main__' :
 
