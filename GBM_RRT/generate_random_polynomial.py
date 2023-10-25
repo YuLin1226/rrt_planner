@@ -139,41 +139,44 @@ class PolynomialMethods:
     @staticmethod
     def makePolynomialCandidates(a0, b0, c0, f_max, f_min, df_max, df_min, T, num_candidate):
 
-        def getPolynomialCandidateParameters(last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, half_T):
-            new_cn = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
-            new_bn = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
-            new_an_ub, new_an_lb = PolynomialMethods.getAnBoundary(f0=new_cn, df0=new_bn, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
-            return new_an_ub, new_an_lb, new_bn, new_cn
+        def makeFirstPolynomialCandidates(last_an, last_bn, last_cn, f_max, f_min, df_max, df_min, half_T) -> list[Polynomial]:
+            new_c = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+            new_b = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+            new_a_ub, new_a_lb = PolynomialMethods.getAnBoundary(f0=new_c, df0=new_b, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
+            a_candidates = np.linspace(new_a_ub, new_a_lb, num_candidate)
+            first_polynomial_candidates = []
+            for new_a in a_candidates:
+                first_polynomial_candidates.append(Polynomial(a=new_a, b=new_b, c=new_c))
+            return first_polynomial_candidates
+
+        def makeSecondPolynomialFromFirstPolynomialCandidates(first_polynomial_candidates:list[Polynomial], half_T) -> list[Polynomial]:
+
+            def makeSecondPolynomial(first_polynomial:Polynomial, half_T):
+                c = PolynomialMethods.computeCn(last_an=first_polynomial.a_, last_bn=first_polynomial.b_, last_cn=first_polynomial.c_, half_T=half_T)
+                b = PolynomialMethods.computeBn(last_an=first_polynomial.a_, last_bn=first_polynomial.b_, half_T=half_T)
+                f0 = c
+                df0 = b
+                dfT = 0
+                a = (dfT - df0) / (2 * half_T)
+                return Polynomial(a=a, b=b, c=c)
+
+            corresponding_second_polynomials = []
+            for poly_1 in first_polynomial_candidates:
+                poly_2 = makeSecondPolynomial(first_polynomial=poly_1, half_T=half_T)
+                corresponding_second_polynomials.append(poly_2)
+            return corresponding_second_polynomials
+        
+        def combineTwoPolynomialCandidates(first_polynomial_candidates:list[Polynomial], corresponding_second_polynomials:list[Polynomial]) -> list[list[Polynomial]]:
+            combined_polynomial_sets = []
+            for poly_1, poly_2 in zip(first_polynomial_candidates, corresponding_second_polynomials):
+                combined_polynomial_sets.append([poly_1, poly_2])
+            return combined_polynomial_sets
 
         half_T = T / 2
-        a1_ub, a1_lb, b1, c1 = getPolynomialCandidateParameters(
-            last_an=a0,
-            last_bn=b0,
-            last_cn=c0,
-            f_max=f_max,
-            f_min=f_min,
-            df_max=df_max,
-            df_min=df_min,
-            half_T=half_T
-        )
-        a1_candidates = np.linspace(a1_lb, a1_ub, num_candidate)
-        poly_candidates = []
-        for a1 in a1_candidates:
-            poly_1 = Polynomial(a1, b1, c1)
-            a2, b2, c2 = PolynomialMethods.getNewPolynomial(
-                last_an=a1,
-                last_bn=b1,
-                last_cn=c1,
-                f_max=f_max,
-                f_min=f_min,
-                df_max=df_max,
-                df_min=df_min,
-                half_T=half_T
-            )
-            poly_2 = Polynomial(a2, b2, c2)
-            poly_set = [poly_1, poly_2]
-            poly_candidates.append(poly_set)
-        return poly_candidates
+        first_polynomial_candidates = makeFirstPolynomialCandidates(last_an=a0, last_bn=b0, last_cn=c0, f_max=f_max, f_min=f_min, df_max=df_max, df_min=df_min, half_T=half_T)
+        corresponding_second_polynomials = makeSecondPolynomialFromFirstPolynomialCandidates(first_polynomial_candidates=first_polynomial_candidates, half_T=half_T)
+        combined_polynomial_sets = combineTwoPolynomialCandidates(first_polynomial_candidates=first_polynomial_candidates, corresponding_second_polynomials=corresponding_second_polynomials)
+        return combined_polynomial_sets
 
     @staticmethod
     def makePolynomials(a0, b0, c0, f_max, f_min, df_max, df_min, T):
