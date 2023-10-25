@@ -6,13 +6,15 @@ import math
 import copy
 import numpy as np
 from bresenham import bresenham
-
+from pathlib import Path
 
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
 from generate_random_polynomial import Polynomial, PolynomialMethods
 from csv_writer import Writer
 from viz import Visualization
 from map_server import MapServer
+
+BASE = Path(__file__).resolve().parents[0]
 
 class RRT_CONFIGURATION:
 
