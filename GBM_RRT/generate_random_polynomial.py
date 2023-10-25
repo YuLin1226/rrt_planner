@@ -54,25 +54,30 @@ class PolynomialMethods:
     @staticmethod
     def makePolynomialConvergeToValue(value, last_an, last_bn, last_cn, T):
         
-        def computeAnForValue(value, f0, df0, half_T=2.5):
-            if df0 == 0:
-                inc = (value - f0) / 2 
-                dfT = inc * 2 / half_T + df0
-            else:
-                dfT = 0
-            an = (dfT - df0) / (2 * half_T)
-            return an
+        def makeFirstPolynomial(value, last_an, last_bn, last_cn, half_T):
+            c = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+            b = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
+            f0 = c
+            df0 = b
+            assert df0 == 0, "df/dt(0) should be zero, but now it is %f."%df0
+            inc = (value - f0) / 2 
+            dfT = inc * 2 / half_T + df0
+            a = (dfT - df0) / (2 * half_T)
+            return Polynomial(a=a, b=b, c=c)
+        
+        def makeSecondPolynomial(first_polynomial:Polynomial, half_T):
+            c = PolynomialMethods.computeCn(last_an=first_polynomial.a_, last_bn=first_polynomial.b_, last_cn=first_polynomial.c_, half_T=half_T)
+            b = PolynomialMethods.computeBn(last_an=first_polynomial.a_, last_bn=first_polynomial.b_, half_T=half_T)
+            f0 = c
+            df0 = b
+            dfT = 0
+            a = (dfT - df0) / (2 * half_T)
+            return Polynomial(a=a, b=b, c=c)
 
         half_T = T / 2
-        cn_1 = PolynomialMethods.computeCn(last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
-        bn_1 = PolynomialMethods.computeBn(last_an=last_an, last_bn=last_bn, half_T=half_T)
-        an_1 = computeAnForValue(value, cn_1, bn_1, half_T)
-
-        cn_2 = PolynomialMethods.computeCn(last_an=an_1, last_bn=bn_1, last_cn=cn_1, half_T=half_T)
-        bn_2 = PolynomialMethods.computeBn(last_an=an_1, last_bn=bn_1, half_T=half_T)
-        an_2 = computeAnForValue(value, cn_2, bn_2, half_T)
-        
-        return [Polynomial(an_1, bn_1, cn_1), Polynomial(an_2, bn_2, cn_2)]
+        poly_1 = makeFirstPolynomial(value=value, last_an=last_an, last_bn=last_bn, last_cn=last_cn, half_T=half_T)
+        poly_2 = makeSecondPolynomial(first_polynomial=poly_1, half_T=half_T)
+        return [poly_1, poly_2]
     
     @staticmethod
     def canConvergeToValue(polynomial, value, f_max, f_min, df_max, df_min, T):
