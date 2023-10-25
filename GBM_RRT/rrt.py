@@ -300,11 +300,14 @@ class RRT:
             # this should be the first node from two sets, so just randomly select one mode.
             prob = random.randint(1, 3)
             if prob == 1:
-                new_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
+                candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                new_node = selectBestNode(sample=sample, candidates=candidates)
             if prob == 2:
-                new_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)            
+                candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
+                new_node = selectBestNode(sample=sample, candidates=candidates)
             if prob == 3:
-                new_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx)
+                candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+                new_node = selectBestNode(sample=sample, candidates=candidates)
 
         if self.map_server_ is not None and checkNodeCollision(new_node):
             return
