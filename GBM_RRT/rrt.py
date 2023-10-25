@@ -60,14 +60,15 @@ class RRT:
         
         self.to_check_collision_ = False
         self.map_server_ = None
+        self.viz_ = None
 
         self.nodes_ = list()
         self.start_node_ = None
         self.goal_node_ = None
 
         # Sample Parameters
-        self.sample_range_x_ = [0, 100]
-        self.sample_range_y_ = [0, 100]
+        self.sample_range_x_ = [0, 30]
+        self.sample_range_y_ = [0, 30]
         self.prob_to_select_goal_as_sample_ = 50
 
         self.wheel_base_ = 1
@@ -97,6 +98,9 @@ class RRT:
     def updateConfiguration(self, config):
         pass
 
+    def addViz(self, viz:Visualization):
+        self.viz_ = viz
+
     def addMapServer(self, map_server:MapServer):
         self.map_server_ = map_server
         # if we have a map_server, we need to do collision check.
@@ -117,7 +121,9 @@ class RRT:
             nearest_node_idx = self.findNearestNodeIndex(sample=sample)
             # Step 3 : node expansion
             self.nodeExpand(sample=sample, nearest_node_idx=nearest_node_idx)
-        
+            # Step 4 : animation
+            if self.viz_ is not None:
+                self.viz_.showAnimation(sample=sample, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
 
             if self.checkGoalReached():
                 print("Goal Reached.")
@@ -1015,16 +1021,18 @@ def main1():
     viz = Visualization()
     w = Writer()
 
+    # map_server = makeMap()
+    # p.addMapServer(map_server)
+    p.addViz(viz=viz)
+
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    map_server = makeMap()
-    # p.addMapServer(map_server)
+    # viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    # viz.plotMap(map_server)
 
     nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
-    # viz.plotMap(map_server)
-    viz.plotPath(nodes)
-    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-    viz.vizOn()
+    # viz.plotPath(nodes)
+    # viz.vizOn()
 
 if __name__ == '__main__' :
 

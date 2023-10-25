@@ -242,11 +242,21 @@ class Visualization:
         goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
         circle_size = 2.5 if not self.show_on_map_ else 100
         self.ax.plot(start_x, start_y, "og")
-        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="red")
+        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="orange")
         self.ax.add_patch(goal_circle)
 
     def pointsToShowOnMapOperation(self, x, y):
         if self.show_on_map_:
             x, y = self.map_server_.transformPositionToMapGrid(x, y)
         return x, y
-        
+    
+    def showAnimation(self, sample, node_lists, start_node, goal_node):
+
+        self.ax.cla()
+        self.ax.plot(sample[0], sample[1], 'm.')
+        self.plotPath(node_lists=node_lists)
+        self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+        self.ax.grid(True)
+        self.ax.set_xlim(start_node.x_ - 10, goal_node.x_ + 10)
+        self.ax.set_ylim(start_node.y_ - 10, goal_node.y_ + 10)
+        plt.pause(0.5)
