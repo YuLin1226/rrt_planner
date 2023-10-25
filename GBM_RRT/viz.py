@@ -250,13 +250,43 @@ class Visualization:
             x, y = self.map_server_.transformPositionToMapGrid(x, y)
         return x, y
     
-    def showAnimation(self, sample, node_lists, start_node, goal_node):
+    def showAnimation(self, sample, candidates, node_lists, start_node, goal_node):
+
+        def plotCandidates(candidates, node_lists):
+            
+            for to_node in candidates:
+                if to_node.parent_idx_ == None:
+                    continue
+                from_node = node_lists[to_node.parent_idx_]
+
+                if to_node.motion_mode_ == "crab":
+                    self.plotCrabMotionPath(from_node=from_node, to_node=to_node)
+                elif to_node.motion_mode_ == "crab/differential":
+                    self.plotSwitchMotionPath(from_node=from_node, to_node=to_node, switch_type=to_node.motion_mode_)
+                elif to_node.motion_mode_ == "crab/ackermann":
+                    self.plotSwitchMotionPath(from_node=from_node, to_node=to_node, switch_type=to_node.motion_mode_)
+                elif to_node.motion_mode_ == "differential/crab":
+                    self.plotSwitchMotionPath(from_node=from_node, to_node=to_node, switch_type=to_node.motion_mode_)
+                elif to_node.motion_mode_ == "ackermann/crab":
+                    self.plotSwitchMotionPath(from_node=from_node, to_node=to_node, switch_type=to_node.motion_mode_)
+                elif to_node.motion_mode_ == "differential":
+                    self.plotDiffMotionPath(from_node=from_node, to_node=to_node)
+                elif to_node.motion_mode_ == "ackermann":
+                    self.plotAckermannMotionPath(from_node=from_node, to_node=to_node)
+                elif to_node.motion_mode_ == "connection":
+                    self.plotConnectionPath(from_node=from_node, to_node=to_node)
+                elif to_node.motion_mode_ == "turn":
+                    self.plotZeroRadiusTurnPath(from_node=from_node, to_node=to_node)
+                else:
+                    print("Plotting Error.")
 
         self.ax.cla()
         self.ax.plot(sample[0], sample[1], 'm.')
+        plotCandidates(candidates=candidates, node_lists=node_lists)
         self.plotPath(node_lists=node_lists)
         self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
         self.ax.grid(True)
         self.ax.set_xlim(start_node.x_ - 10, goal_node.x_ + 10)
         self.ax.set_ylim(start_node.y_ - 10, goal_node.y_ + 10)
-        plt.pause(0.5)
+        plt.pause(1)
+

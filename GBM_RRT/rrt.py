@@ -121,10 +121,7 @@ class RRT:
             nearest_node_idx = self.findNearestNodeIndex(sample=sample)
             # Step 3 : node expansion
             self.nodeExpand(sample=sample, nearest_node_idx=nearest_node_idx)
-            # Step 4 : animation
-            if self.viz_ is not None:
-                self.viz_.showAnimation(sample=sample, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
-
+            
             if self.checkGoalReached():
                 print("Goal Reached.")
                 self.goal_reached_ = True
@@ -321,8 +318,11 @@ class RRT:
 
         if self.map_server_ is not None and checkNodeCollision(new_node):
             return
-
+        
         self.nodes_.append(new_node)
+        
+        if self.viz_ is not None:
+            self.viz_.showAnimation(sample=sample, candidates=candidates, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
         
     def makeCrabNodeCandidates(self, last_node_idx) -> list[GeneralizedBicycleModelNode]:
 
