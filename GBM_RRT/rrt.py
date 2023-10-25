@@ -249,37 +249,28 @@ class RRT:
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the crab mode.
             can_switch_to_ackermann, crab_to_ackermann_node = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
             can_switch_to_differential, crab_to_differential_node = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
-            crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
-            candidates = [crab_node]
-            if can_switch_to_ackermann:
-                candidates.append(crab_to_ackermann_node)
-            if can_switch_to_differential:
-                candidates.append(crab_to_differential_node)
-            new_node = random.choice(candidates)
-            # candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+            candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
             # if can_switch_to_ackermann:
             #     candidates.append(crab_to_ackermann_node)
             # if can_switch_to_differential:
             #     candidates.append(crab_to_differential_node)
-            # new_node = selectBestNode(sample=sample, candidates=candidates)
+            new_node = selectBestNode(sample=sample, candidates=candidates)
         
         elif last_node_type == "ackermann":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
             can_switch_to_crab, ackermann_to_crab_node = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
-            ackermann_node = self.makeAckermannSteeringMotionNode(last_node_idx=nearest_node_idx)
-            candidates = [ackermann_node]
-            if can_switch_to_crab:
-                candidates.append(ackermann_to_crab_node)
-            new_node = random.choice(candidates)
+            candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
+            # if can_switch_to_crab:
+            #     candidates.append(ackermann_to_crab_node)
+            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "differential":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the differential mode.
             can_switch_to_crab, differential_to_crab_node = self.makeSwitchNodeFromDifferentialToCrab(last_node_idx=nearest_node_idx)
-            differential_node = self.makeDifferentialMotionNode(last_node_idx=nearest_node_idx)
-            candidates = [differential_node]
-            if can_switch_to_crab:
-                candidates.append(differential_to_crab_node)
-            new_node = random.choice(candidates)
+            candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+            # if can_switch_to_crab:
+            #     candidates.append(differential_to_crab_node)
+            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "crab/ackermann":
             crab_node = self.makeCrabMotionNode(last_node_idx=nearest_node_idx)
