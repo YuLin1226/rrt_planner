@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-
+from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import random
