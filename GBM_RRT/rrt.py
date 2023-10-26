@@ -83,6 +83,9 @@ class RRT:
         self.iteration_nums_ = 100
         self.num_candidate_ = 5
 
+        self.dist_weight_ = 1
+        self.angle_weight_ = 0
+
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
         self.wheel_max_travel_speed_inc_rate_ = 0.15
@@ -228,14 +231,22 @@ class RRT:
 
         def selectBestNode(sample, candidates:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
 
-            def computeCost(sample, node:GeneralizedBicycleModelNode):
-                cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
+            def transformAngleTo2PiRange(angle):
+                if angle < 0:
+                    return angle + math.pi * 2
+                return angle
+
+            def computeCost(sample, node:GeneralizedBicycleModelNode, dist_weight, angle_weight):
+                dist_cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
+                path_yaw = math.atan2(node.y_ - sample[1], node.x_ - sample[0])
+                angle_cost = abs(transformAngleTo2PiRange(path_yaw) - transformAngleTo2PiRange(node.yaw_))
+                cost = dist_cost*dist_weight + angle_cost*angle_weight
                 return cost
 
             cost = None
             best_node = None
             for node in candidates:
-                tmp_cost = computeCost(sample=sample, node=node)
+                tmp_cost = computeCost(sample=sample, node=node, dist_weight=self.dist_weight_, angle_weight=self.angle_weight_)
                 if cost is None:
                     cost = tmp_cost
                     best_node = node
