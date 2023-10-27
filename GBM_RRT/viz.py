@@ -13,11 +13,18 @@ class Visualization:
         self.wheel_base_ = 1
         self.show_on_map_ = False
         self.map_server_ = None
+        self.pause_period_ = 1
 
-    def plotMap(self, map_server:MapServer):
+    def addMapServer(self, map_server:MapServer):
         self.map_server_ = map_server
-        self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower', vmin=0, vmax=255)
         self.show_on_map_ = True
+    
+    def plotMap(self):
+        if self.show_on_map_:
+            self.ax.imshow(self.map_server_.map_, cmap='gray', origin='lower', vmin=0, vmax=255)            
+            y_bound, x_bound = np.shape(self.map_server_.map_)
+            self.ax.set_xlim(0, x_bound)
+            self.ax.set_ylim(0, y_bound)
 
     def plotPath(self, node_lists):
 
@@ -281,12 +288,15 @@ class Visualization:
                     print("Plotting Error.")
 
         self.ax.cla()
-        self.ax.plot(sample[0], sample[1], 'm.')
+        if self.show_on_map_:
+            self.plotMap()
+        else:
+            self.ax.set_xlim(start_node.x_ - 10, goal_node.x_ + 10)
+            self.ax.set_ylim(start_node.y_ - 10, goal_node.y_ + 10)
+        sample_x , sample_y = self.pointsToShowOnMapOperation(x=sample[0], y=sample[1])
+        self.ax.plot(sample_x, sample_y, 'mo')
         plotCandidates(candidates=candidates, node_lists=node_lists)
         self.plotPath(node_lists=node_lists)
         self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-        self.ax.grid(True)
-        self.ax.set_xlim(start_node.x_ - 10, goal_node.x_ + 10)
-        self.ax.set_ylim(start_node.y_ - 10, goal_node.y_ + 10)
-        plt.pause(1)
+        plt.pause(self.pause_period_)
 
