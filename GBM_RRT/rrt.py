@@ -1030,7 +1030,7 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.01)
     return map_server
 
 def main1():
