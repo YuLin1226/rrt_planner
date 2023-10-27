@@ -152,84 +152,88 @@ class RRT:
             node = self.nodes_[idx]
             return node.motion_mode_
 
-        def checkNodeCollision(current_node):
+        def selectBestNode(sample, candidates:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
 
-            def checkCenterPostionCollision(x, y):
-                x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
-                return self.map_server_.checkCollision(x_grid, y_grid)
+            # What is the best node?
+            # 1. Will not collide with obstacles.
+            # 2. Minimal cost.
 
-            def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
-                x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
-                x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            def checkNodeCollision(current_node):
+
+                def checkCenterPostionCollision(x, y):
+                    x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
+                    return self.map_server_.checkCollision(x_grid, y_grid)
+
+                def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
+                    x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+                    y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+                    x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+                    y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+                    x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+                    y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+                    x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+                    y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+                    
+                    x1_grid, y1_grid = self.map_server_.transformPositionToMapGrid(x1, y1)
+                    x2_grid, y2_grid = self.map_server_.transformPositionToMapGrid(x2, y2)
+                    x3_grid, y3_grid = self.map_server_.transformPositionToMapGrid(x3, y3)
+                    x4_grid, y4_grid = self.map_server_.transformPositionToMapGrid(x4, y4)
+                    
+                    contour = []
+                    contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
+                    contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
+                    contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
+                    contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
+                    for x_grid, y_grid in contour:
+                        if self.map_server_.checkCollision(x_grid, y_grid):
+                            return True
+                    return False
+                    
+                def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
+                    x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+                    half_T = self.T_ / 2
+                    ts = np.linspace(0, half_T, 20) 
+                    dt = np.average(np.diff(ts))
+                    xs = [x]
+                    ys = [y]
+                    yaws = [yaw]
+                    for i in range(2):
+                        for t in ts:
+                            front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                            front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                            rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                            rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                            front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                            front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                            rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                            rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                            vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                            vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                            w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                            x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                            y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                            yaw = yaw + w * dt
+                            xs.append(x)
+                            ys.append(y)
+                            yaws.append(yaw)
+                    return xs, ys, yaws
+
+                last_node = self.nodes_[current_node.parent_idx_]
+                # step1 看current_node中心點是否黑色區域
+                if checkCenterPostionCollision(current_node.x_, current_node.y_):
+                    return True
+                # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+                if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+                    return True
                 
-                x1_grid, y1_grid = self.map_server_.transformPositionToMapGrid(x1, y1)
-                x2_grid, y2_grid = self.map_server_.transformPositionToMapGrid(x2, y2)
-                x3_grid, y3_grid = self.map_server_.transformPositionToMapGrid(x3, y3)
-                x4_grid, y4_grid = self.map_server_.transformPositionToMapGrid(x4, y4)
-                
-                contour = []
-                contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
-                contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
-                contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
-                contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
-                for x_grid, y_grid in contour:
-                    if self.map_server_.checkCollision(x_grid, y_grid):
+                # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+                xs, ys, yaws = getTraversedPoses(last_node, current_node)
+                for x, y, yaw in zip(xs, ys, yaws):
+                    if checkCenterPostionCollision(x, y):
+                        return True
+                    if checkVehicleGeometryCollision(x, y, yaw):
                         return True
                 return False
-                
-            def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
-                x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
-                half_T = self.T_ / 2
-                ts = np.linspace(0, half_T, 20) 
-                dt = np.average(np.diff(ts))
-                xs = [x]
-                ys = [y]
-                yaws = [yaw]
-                for i in range(2):
-                    for t in ts:
-                        front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
-                        front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
-                        rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
-                        rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
-                        front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
-                        front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
-                        rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
-                        rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
-                        vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
-                        vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                        w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
-                        x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
-                        y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
-                        yaw = yaw + w * dt
-                        xs.append(x)
-                        ys.append(y)
-                        yaws.append(yaw)
-                return xs, ys, yaws
-
-            last_node = self.nodes_[current_node.parent_idx_]
-            # step1 看current_node中心點是否黑色區域
-            if checkCenterPostionCollision(current_node.x_, current_node.y_):
-                return True
-            # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-            if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
-                return True
-            
-            # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
-            xs, ys, yaws = getTraversedPoses(last_node, current_node)
-            for x, y, yaw in zip(xs, ys, yaws):
-                if checkCenterPostionCollision(x, y):
-                    return True
-                if checkVehicleGeometryCollision(x, y, yaw):
-                    return True
-            return False
-
-        def selectBestNode(sample, candidates:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
 
             def transformAngleTo2PiRange(angle):
                 if angle < 0:
@@ -246,6 +250,10 @@ class RRT:
             cost = None
             best_node = None
             for node in candidates:
+
+                if self.map_server_ is not None and checkNodeCollision(node):
+                    continue
+                    
                 tmp_cost = computeCost(sample=sample, node=node, dist_weight=self.dist_weight_, angle_weight=self.angle_weight_)
                 if cost is None:
                     cost = tmp_cost
@@ -326,11 +334,9 @@ class RRT:
             if random_mode == "differential":
                 candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
                 new_node = selectBestNode(sample=sample, candidates=candidates)
-
-        if self.map_server_ is not None and checkNodeCollision(new_node):
-            return
         
-        self.nodes_.append(new_node)
+        if new_node is not None:
+            self.nodes_.append(new_node)
         
         if self.viz_ is not None:
             self.viz_.showAnimation(sample=sample, candidates=candidates, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
