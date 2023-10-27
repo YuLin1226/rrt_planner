@@ -68,7 +68,8 @@ class RRT:
         self.tolerance_ = 2.5
         self.goal_reached_ = False
         self.iteration_nums_ = 3000
-        self.num_candidate_ = 5
+        self.travel_speed_num_candidate_ = 5
+        self.steer_angle_num_candidate_ = 5
 
         self.dist_weight_ = 1
         self.angle_weight_ = 0
@@ -356,7 +357,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.travel_speed_num_candidate_
         )
 
         steer_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
@@ -368,7 +369,7 @@ class RRT:
             df_max=self.wheel_max_steer_angel_inc_rate_,
             df_min=self.wheel_min_steer_angel_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.steer_angle_num_candidate_
         )
 
         crab_node_candidates = []
@@ -499,7 +500,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.travel_speed_num_candidate_
         )
         rear_travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
             a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
@@ -510,7 +511,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.travel_speed_num_candidate_
         )
 
         differential_steer_polynomial = generateDifferentialSteerPolynomial(last_node.front_wheel_.steer_polynomials_[-1], self.T_ / 2)
@@ -645,7 +646,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.travel_speed_num_candidate_
         )
         steer_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
             a0=last_node.front_wheel_.steer_polynomials_[-1].a_,
@@ -656,7 +657,7 @@ class RRT:
             df_max=self.wheel_max_steer_angel_inc_rate_,
             df_min=self.wheel_min_steer_angel_inc_rate_,
             T=self.T_,
-            num_candidate=self.num_candidate_
+            num_candidate=self.steer_angle_num_candidate_
         )
 
         ackermann_node_candidates = []
