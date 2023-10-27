@@ -31,13 +31,6 @@ class RRT_CONFIGURATION:
         self.goal_node_ = None
         self.fixed_length_ = 1
         self.wheel_base_ = 1
-        self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
-        self.max_travel_speed_ = 0.5
-        self.max_steer_angle_per_loop_ = math.pi / 180 * 20
-        self.travel_speed_inc_rate_ = 0.2
-        self.steer_angle_inc_rate_ = np.deg2rad(30)
-        self.dt_ = 0.2
-        self.search_area_ = [[-10,30], [-10,30]]
         self.tolerance_ = 1
         self.goal_reached_ = False
         self.iteration_nums_ = 10000
@@ -60,27 +53,25 @@ class RRT:
         
         self.to_check_collision_ = False
         self.map_server_ = None
+        self.viz_ = None
 
         self.nodes_ = list()
         self.start_node_ = None
         self.goal_node_ = None
 
         # Sample Parameters
-        self.sample_range_x_ = [0, 100]
-        self.sample_range_y_ = [0, 100]
-        self.prob_to_select_goal_as_sample_ = 50
+        self.sample_range_x_ = [0, 15]
+        self.sample_range_y_ = [-8, 8]
+        self.prob_to_select_goal_as_sample_ = 10
 
         self.wheel_base_ = 1
-        self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
-        self.max_travel_speed_ = 0.5
-        self.max_steer_angle_per_loop_ = math.pi / 180 * 20
-        self.travel_speed_inc_rate_ = 0.2
-        self.steer_angle_inc_rate_ = np.deg2rad(30)
-        self.dt_ = 0.2
-        self.tolerance_ = 1
+        self.tolerance_ = 2.5
         self.goal_reached_ = False
-        self.iteration_nums_ = 100
+        self.iteration_nums_ = 3000
         self.num_candidate_ = 5
+
+        self.dist_weight_ = 1
+        self.angle_weight_ = 0
 
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
@@ -90,12 +81,15 @@ class RRT:
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
         self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
         self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
-        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(45)
-        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
+        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(75)
+        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-75)
         self.T_ = 5
 
     def updateConfiguration(self, config):
         pass
+
+    def addViz(self, viz:Visualization):
+        self.viz_ = viz
 
     def addMapServer(self, map_server:MapServer):
         self.map_server_ = map_server
@@ -117,8 +111,7 @@ class RRT:
             nearest_node_idx = self.findNearestNodeIndex(sample=sample)
             # Step 3 : node expansion
             self.nodeExpand(sample=sample, nearest_node_idx=nearest_node_idx)
-        
-
+            
             if self.checkGoalReached():
                 print("Goal Reached.")
                 self.goal_reached_ = True
@@ -146,93 +139,109 @@ class RRT:
             node = self.nodes_[idx]
             return node.motion_mode_
 
-        def checkNodeCollision(current_node):
-
-            def checkCenterPostionCollision(x, y):
-                x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
-                return self.map_server_.checkCollision(x_grid, y_grid)
-
-            def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
-                x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
-                x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
-                
-                x1_grid, y1_grid = self.map_server_.transformPositionToMapGrid(x1, y1)
-                x2_grid, y2_grid = self.map_server_.transformPositionToMapGrid(x2, y2)
-                x3_grid, y3_grid = self.map_server_.transformPositionToMapGrid(x3, y3)
-                x4_grid, y4_grid = self.map_server_.transformPositionToMapGrid(x4, y4)
-                
-                contour = []
-                contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
-                contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
-                contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
-                contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
-                for x_grid, y_grid in contour:
-                    if self.map_server_.checkCollision(x_grid, y_grid):
-                        return True
-                return False
-                
-            def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
-                x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
-                half_T = self.T_ / 2
-                ts = np.linspace(0, half_T, 20) 
-                dt = np.average(np.diff(ts))
-                xs = [x]
-                ys = [y]
-                yaws = [yaw]
-                for i in range(2):
-                    for t in ts:
-                        front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
-                        front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
-                        rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
-                        rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
-                        front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
-                        front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
-                        rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
-                        rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
-                        vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
-                        vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
-                        w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
-                        x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
-                        y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
-                        yaw = yaw + w * dt
-                        xs.append(x)
-                        ys.append(y)
-                        yaws.append(yaw)
-                return xs, ys, yaws
-
-            last_node = self.nodes_[current_node.parent_idx_]
-            # step1 看current_node中心點是否黑色區域
-            if checkCenterPostionCollision(current_node.x_, current_node.y_):
-                return True
-            # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-            if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
-                return True
-            
-            # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
-            xs, ys, yaws = getTraversedPoses(last_node, current_node)
-            for x, y, yaw in zip(xs, ys, yaws):
-                if checkCenterPostionCollision(x, y):
-                    return True
-                if checkVehicleGeometryCollision(x, y, yaw):
-                    return True
-            return False
-
         def selectBestNode(sample, candidates:list[GeneralizedBicycleModelNode]) -> GeneralizedBicycleModelNode:
 
-            def computeCost(sample, node:GeneralizedBicycleModelNode):
-                cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
+            # What is the best node?
+            # 1. Will not collide with obstacles.
+            # 2. Minimal cost.
+
+            def checkNodeCollision(current_node):
+
+                def checkCenterPostionCollision(x, y):
+                    x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
+                    return self.map_server_.checkCollision(x_grid, y_grid)
+
+                def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
+                    x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+                    y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+                    x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+                    y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+                    x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+                    y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+                    x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+                    y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+                    
+                    x1_grid, y1_grid = self.map_server_.transformPositionToMapGrid(x1, y1)
+                    x2_grid, y2_grid = self.map_server_.transformPositionToMapGrid(x2, y2)
+                    x3_grid, y3_grid = self.map_server_.transformPositionToMapGrid(x3, y3)
+                    x4_grid, y4_grid = self.map_server_.transformPositionToMapGrid(x4, y4)
+                    
+                    contour = []
+                    contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
+                    contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
+                    contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
+                    contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
+                    for x_grid, y_grid in contour:
+                        if self.map_server_.checkCollision(x_grid, y_grid):
+                            return True
+                    return False
+                    
+                def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=5):
+                    x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+                    half_T = self.T_ / 2
+                    ts = np.linspace(0, half_T, 20) 
+                    dt = np.average(np.diff(ts))
+                    xs = [x]
+                    ys = [y]
+                    yaws = [yaw]
+                    for i in range(2):
+                        for t in ts:
+                            front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                            front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                            rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                            rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                            front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                            front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                            rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                            rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                            vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                            vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                            w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                            x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                            y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                            yaw = yaw + w * dt
+                            xs.append(x)
+                            ys.append(y)
+                            yaws.append(yaw)
+                    return xs, ys, yaws
+
+                last_node = self.nodes_[current_node.parent_idx_]
+                # # step1 看current_node中心點是否黑色區域
+                # if checkCenterPostionCollision(current_node.x_, current_node.y_):
+                #     return True
+                # # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+                # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+                #     return True
+                
+                # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
+                xs, ys, yaws = getTraversedPoses(last_node, current_node)
+                for x, y, yaw in zip(xs, ys, yaws):
+                    if checkCenterPostionCollision(x, y):
+                        return True
+                    # if checkVehicleGeometryCollision(x, y, yaw):
+                    #     return True
+                return False
+
+            def transformAngleTo2PiRange(angle):
+                if angle < 0:
+                    return angle + math.pi * 2
+                return angle
+
+            def computeCost(sample, node:GeneralizedBicycleModelNode, dist_weight, angle_weight):
+                dist_cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
+                path_yaw = math.atan2(node.y_ - sample[1], node.x_ - sample[0])
+                angle_cost = abs(transformAngleTo2PiRange(path_yaw) - transformAngleTo2PiRange(node.yaw_))
+                cost = dist_cost*dist_weight + angle_cost*angle_weight
                 return cost
 
             cost = None
             best_node = None
             for node in candidates:
-                tmp_cost = computeCost(sample=sample, node=node)
+
+                if self.map_server_ is not None and checkNodeCollision(node):
+                    continue
+                    
+                tmp_cost = computeCost(sample=sample, node=node, dist_weight=self.dist_weight_, angle_weight=self.angle_weight_)
                 if cost is None:
                     cost = tmp_cost
                     best_node = node
@@ -312,11 +321,12 @@ class RRT:
             if random_mode == "differential":
                 candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
                 new_node = selectBestNode(sample=sample, candidates=candidates)
-
-        if self.map_server_ is not None and checkNodeCollision(new_node):
-            return
-
-        self.nodes_.append(new_node)
+        
+        if new_node is not None:
+            self.nodes_.append(new_node)
+        
+        if self.viz_ is not None:
+            self.viz_.showAnimation(sample=sample, candidates=candidates, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
         
     def makeCrabNodeCandidates(self, last_node_idx) -> list[GeneralizedBicycleModelNode]:
 
@@ -1007,25 +1017,50 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage("map.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.01)
     return map_server
 
 def main1():
+    # Without Map Case.
     p = RRT()
     viz = Visualization()
     w = Writer()
 
+    p.addViz(viz=viz)
+
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    map_server = makeMap()
-    # p.addMapServer(map_server)
 
     nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
-    # viz.plotMap(map_server)
-    viz.plotPath(nodes)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(nodes)
     viz.vizOn()
+
+def main2():
+    # With Map Case.
+    p = RRT()
+    viz = Visualization()
+    w = Writer()
+
+    map_server = makeMap()
+    p.addViz(viz=viz)
+    p.addMapServer(map_server=map_server)
+    viz.addMapServer(map_server=map_server)
+    viz.pause_period_ = 0.1
+
+    p.T_ = 0.5
+    viz.T_ = 0.5
+
+    start_node = makeStartNode()
+    goal_node = makeGoalNode()
+
+    nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotMap()
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(nodes)
+    viz.vizOn()
+
 
 if __name__ == '__main__' :
 
-    main1()   
+    main2()   
