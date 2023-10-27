@@ -1036,6 +1036,31 @@ def main1():
     viz.plotPath(nodes)
     viz.vizOn()
 
+def main2():
+    # With Map Case.
+    p = RRT()
+    viz = Visualization()
+    w = Writer()
+
+    map_server = makeMap()
+    p.addViz(viz=viz)
+    p.addMapServer(map_server=map_server)
+    viz.addMapServer(map_server=map_server)
+    viz.pause_period_ = 0.1
+
+    p.T_ = 0.5
+    viz.T_ = 0.5
+
+    start_node = makeStartNode()
+    goal_node = makeGoalNode()
+
+    nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotMap()
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(nodes)
+    viz.vizOn()
+
+
 if __name__ == '__main__' :
 
-    main1()   
+    main2()   
