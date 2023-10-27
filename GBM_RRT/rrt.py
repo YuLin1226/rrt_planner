@@ -264,7 +264,6 @@ class RRT:
                 candidates.append(crab_to_ackermann_node)
             if can_switch_to_differential:
                 candidates.append(crab_to_differential_node)
-            new_node = selectBestNode(sample=sample, candidates=candidates)
         
         elif last_node_type == "ackermann":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
@@ -272,7 +271,6 @@ class RRT:
             candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
             if can_switch_to_crab:
                 candidates.append(ackermann_to_crab_node)
-            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "differential":
             # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the differential mode.
@@ -280,48 +278,42 @@ class RRT:
             candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
             if can_switch_to_crab:
                 candidates.append(differential_to_crab_node)
-            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "crab/ackermann":
             # There are 2 options for node expansion, which are crab & ackermann mode.
             crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
             ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
             candidates = crab_candidates + ackermann_candidates
-            new_node = selectBestNode(sample=sample, candidates=candidates)
             
         elif last_node_type == "crab/differential":
             # There are 2 options for node expansion, which are crab & differential mode.
             crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
             differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
             candidates = crab_candidates + differential_candidates
-            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "ackermann/crab":
             # There are 2 options for node expansion, which are crab & ackermann mode.
             crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
             ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
             candidates = crab_candidates + ackermann_candidates
-            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         elif last_node_type == "differential/crab":
             # There are 2 options for node expansion, which are crab & differential mode.
             crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
             differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
             candidates = crab_candidates + differential_candidates
-            new_node = selectBestNode(sample=sample, candidates=candidates)
 
         else:
             # this should be the first node from two sets, so just randomly select one mode.
             random_mode = random.choice(["crab", "ackermann", "differential"])
             if random_mode == "crab":
                 candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-                new_node = selectBestNode(sample=sample, candidates=candidates)
             if random_mode == "ackermann":
                 candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
-                new_node = selectBestNode(sample=sample, candidates=candidates)
             if random_mode == "differential":
                 candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
-                new_node = selectBestNode(sample=sample, candidates=candidates)
+        
+        new_node = selectBestNode(sample=sample, candidates=candidates)
         
         if new_node is not None:
             self.nodes_.append(new_node)
