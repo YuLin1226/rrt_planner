@@ -176,7 +176,7 @@ class RRT:
                             return True
                     return False
                     
-                def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=20):
+                def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=5):
                     x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
                     half_T = self.T_ / 2
                     ts = np.linspace(0, half_T, 20) 
@@ -206,20 +206,20 @@ class RRT:
                     return xs, ys, yaws
 
                 last_node = self.nodes_[current_node.parent_idx_]
-                # step1 看current_node中心點是否黑色區域
-                if checkCenterPostionCollision(current_node.x_, current_node.y_):
-                    return True
-                # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-                if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
-                    return True
+                # # step1 看current_node中心點是否黑色區域
+                # if checkCenterPostionCollision(current_node.x_, current_node.y_):
+                #     return True
+                # # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
+                # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+                #     return True
                 
                 # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
                 xs, ys, yaws = getTraversedPoses(last_node, current_node)
                 for x, y, yaw in zip(xs, ys, yaws):
                     if checkCenterPostionCollision(x, y):
                         return True
-                    if checkVehicleGeometryCollision(x, y, yaw):
-                        return True
+                    # if checkVehicleGeometryCollision(x, y, yaw):
+                    #     return True
                 return False
 
             def transformAngleTo2PiRange(angle):
