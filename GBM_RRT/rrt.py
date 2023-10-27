@@ -31,13 +31,6 @@ class RRT_CONFIGURATION:
         self.goal_node_ = None
         self.fixed_length_ = 1
         self.wheel_base_ = 1
-        self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
-        self.max_travel_speed_ = 0.5
-        self.max_steer_angle_per_loop_ = math.pi / 180 * 20
-        self.travel_speed_inc_rate_ = 0.2
-        self.steer_angle_inc_rate_ = np.deg2rad(30)
-        self.dt_ = 0.2
-        self.search_area_ = [[-10,30], [-10,30]]
         self.tolerance_ = 1
         self.goal_reached_ = False
         self.iteration_nums_ = 10000
@@ -67,20 +60,14 @@ class RRT:
         self.goal_node_ = None
 
         # Sample Parameters
-        self.sample_range_x_ = [0, 30]
-        self.sample_range_y_ = [0, 30]
-        self.prob_to_select_goal_as_sample_ = 50
+        self.sample_range_x_ = [0, 15]
+        self.sample_range_y_ = [-8, 8]
+        self.prob_to_select_goal_as_sample_ = 10
 
         self.wheel_base_ = 1
-        self.gbm_ = GeneralBicycleModel(self.wheel_base_ / 2, 0, -self.wheel_base_ / 2, 0)
-        self.max_travel_speed_ = 0.5
-        self.max_steer_angle_per_loop_ = math.pi / 180 * 20
-        self.travel_speed_inc_rate_ = 0.2
-        self.steer_angle_inc_rate_ = np.deg2rad(30)
-        self.dt_ = 0.2
         self.tolerance_ = 2.5
         self.goal_reached_ = False
-        self.iteration_nums_ = 100
+        self.iteration_nums_ = 3000
         self.num_candidate_ = 5
 
         self.dist_weight_ = 1
@@ -94,8 +81,8 @@ class RRT:
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
         self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
         self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
-        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(45)
-        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-45)
+        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(75)
+        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-75)
         self.T_ = 5
 
     def updateConfiguration(self, config):
