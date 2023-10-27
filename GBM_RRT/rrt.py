@@ -1034,17 +1034,15 @@ def makeMap() -> MapServer:
     return map_server
 
 def main1():
+    # Without Map Case.
     p = RRT()
     viz = Visualization()
     w = Writer()
 
-    # map_server = makeMap()
-    # p.addMapServer(map_server)
     p.addViz(viz=viz)
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
-    # viz.plotMap(map_server)
 
     nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
