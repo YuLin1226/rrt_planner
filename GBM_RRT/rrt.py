@@ -61,18 +61,19 @@ class RRT:
 
         # Sample Parameters
         self.sample_range_x_ = [0, 15]
-        self.sample_range_y_ = [-8, 8]
-        self.prob_to_select_goal_as_sample_ = 10
+        self.sample_range_y_ = [0, 8]
+        self.prob_to_select_goal_as_sample_ = 50
 
         self.wheel_base_ = 1
-        self.tolerance_ = 2.5
+        self.tolerance_ = 1
         self.goal_reached_ = False
-        self.iteration_nums_ = 3000
+        self.iteration_nums_ = 5000
         self.travel_speed_num_candidate_ = 5
-        self.steer_angle_num_candidate_ = 5
+        self.steer_angle_num_candidate_ = 10
 
         self.dist_weight_ = 1
         self.angle_weight_ = 0
+        self.select_length_for_nearest_indices_ = 3
 
         self.wheel_max_travel_speed_ = 0.47
         self.wheel_min_travel_speed_ = 0.0
