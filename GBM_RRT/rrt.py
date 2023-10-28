@@ -840,7 +840,6 @@ def main2():
     # With Map Case.
     p = RRT()
     viz = Visualization()
-    w = Writer()
 
     map_server = makeMap()
     p.addViz(viz=viz)
@@ -860,6 +859,8 @@ def main2():
     viz.plotPath(nodes)
     viz.vizOn()
 
+    if p.goal_reached_:
+        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="output.csv")
 
 if __name__ == '__main__' :
 

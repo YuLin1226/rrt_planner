@@ -1,12 +1,10 @@
 import csv
 
 class Writer:
-    def __init__(self) -> None:
-        pass
-
-    def saveTrajectoryAsCSV(self, trajectory):
+    @staticmethod
+    def saveTrajectoryAsCSV(trajectory, file_name:str):
         # 開啟輸出的 CSV 檔案
-        with open('output.csv', 'w', newline='') as csvfile:
+        with open(file_name, 'w', newline='') as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(
                 ['X', 'Y', 'YAW', 'TimeStamp', 'Motion_Mode',
