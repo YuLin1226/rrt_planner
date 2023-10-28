@@ -109,9 +109,9 @@ class RRT:
             # Step 1 : sample
             sample = self.sample(range_x=self.sample_range_x_, range_y=self.sample_range_y_, prob_to_select_goal_as_sample=self.prob_to_select_goal_as_sample_)
             # Step 2 : find nearest node
-            nearest_node_idx = self.findNearestNodeIndex(sample=sample)
+            nearest_node_indices = self.findNearestNodeIndices(sample=sample, select_length=self.select_length_for_nearest_indices_)
             # Step 3 : node expansion
-            self.nodeExpand(sample=sample, nearest_node_idx=nearest_node_idx)
+            self.nodeExpand(sample=sample, nearest_node_indices=nearest_node_indices)
             
             if self.checkGoalReached():
                 print("Goal Reached.")
@@ -127,14 +127,15 @@ class RRT:
         else:
             sample = [self.goal_node_.x_, self.goal_node_.y_]
         return sample
-    
-    def findNearestNodeIndex(self, sample:list[float]):
+        
+    def findNearestNodeIndices(self, sample:list[float], select_length:int):
 
+        num_indices = select_length if select_length < len(self.nodes_) else len(self.nodes_)
         dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
-        idx = dist_list.index(min(dist_list))
-        return idx
+        sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
+        return sorted_dist_indices[:num_indices]
     
-    def nodeExpand(self, sample, nearest_node_idx):
+    def nodeExpand(self, sample, nearest_node_indices):
 
         def getNodeType(idx) -> str:
             node = self.nodes_[idx]
@@ -251,73 +252,79 @@ class RRT:
 
             return best_node
         
-        last_node_type = getNodeType(nearest_node_idx)
+        all_candidates = []
+        for nearest_node_idx in nearest_node_indices:
+            last_node_type = getNodeType(nearest_node_idx)
 
-        if last_node_type == "crab":
-            # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the crab mode.
-            can_switch_to_ackermann, crab_to_ackermann_node = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
-            can_switch_to_differential, crab_to_differential_node = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
-            candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            if can_switch_to_ackermann:
-                candidates.append(crab_to_ackermann_node)
-            if can_switch_to_differential:
-                candidates.append(crab_to_differential_node)
-        
-        elif last_node_type == "ackermann":
-            # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
-            can_switch_to_crab, ackermann_to_crab_node = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
-            candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
-            if can_switch_to_crab:
-                candidates.append(ackermann_to_crab_node)
-
-        elif last_node_type == "differential":
-            # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the differential mode.
-            can_switch_to_crab, differential_to_crab_node = self.makeSwitchNodeFromDifferentialToCrab(last_node_idx=nearest_node_idx)
-            candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
-            if can_switch_to_crab:
-                candidates.append(differential_to_crab_node)
-
-        elif last_node_type == "crab/ackermann":
-            # There are 2 options for node expansion, which are crab & ackermann mode.
-            crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
-            candidates = crab_candidates + ackermann_candidates
-            
-        elif last_node_type == "crab/differential":
-            # There are 2 options for node expansion, which are crab & differential mode.
-            crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
-            candidates = crab_candidates + differential_candidates
-
-        elif last_node_type == "ackermann/crab":
-            # There are 2 options for node expansion, which are crab & ackermann mode.
-            crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
-            candidates = crab_candidates + ackermann_candidates
-
-        elif last_node_type == "differential/crab":
-            # There are 2 options for node expansion, which are crab & differential mode.
-            crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
-            candidates = crab_candidates + differential_candidates
-
-        else:
-            # this should be the first node from two sets, so just randomly select one mode.
-            random_mode = random.choice(["crab", "ackermann", "differential"])
-            if random_mode == "crab":
+            if last_node_type == "crab":
+                # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the crab mode.
+                can_switch_to_ackermann, crab_to_ackermann_node = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
+                can_switch_to_differential, crab_to_differential_node = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
                 candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
-            if random_mode == "ackermann":
+                if can_switch_to_ackermann:
+                    candidates.append(crab_to_ackermann_node)
+                if can_switch_to_differential:
+                    candidates.append(crab_to_differential_node)
+            
+            elif last_node_type == "ackermann":
+                # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
+                can_switch_to_crab, ackermann_to_crab_node = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
                 candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
-            if random_mode == "differential":
+                if can_switch_to_crab:
+                    candidates.append(ackermann_to_crab_node)
+
+            elif last_node_type == "differential":
+                # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the differential mode.
+                can_switch_to_crab, differential_to_crab_node = self.makeSwitchNodeFromDifferentialToCrab(last_node_idx=nearest_node_idx)
                 candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+                if can_switch_to_crab:
+                    candidates.append(differential_to_crab_node)
+
+            elif last_node_type == "crab/ackermann":
+                # There are 2 options for node expansion, which are crab & ackermann mode.
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
+                candidates = crab_candidates + ackermann_candidates
+                
+            elif last_node_type == "crab/differential":
+                # There are 2 options for node expansion, which are crab & differential mode.
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+                candidates = crab_candidates + differential_candidates
+
+            elif last_node_type == "ackermann/crab":
+                # There are 2 options for node expansion, which are crab & ackermann mode.
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
+                candidates = crab_candidates + ackermann_candidates
+
+            elif last_node_type == "differential/crab":
+                # There are 2 options for node expansion, which are crab & differential mode.
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+                candidates = crab_candidates + differential_candidates
+
+            else:
+                # this should be the first node from two sets, so just randomly select one mode.
+                # random_mode = random.choice(["crab", "ackermann", "differential"])
+                # candidates = []
+                # if random_mode == "crab":
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
+                # if random_mode == "ackermann":
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
+                # if random_mode == "differential":
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=nearest_node_idx)
+                candidates = crab_candidates + ackermann_candidates + differential_candidates
         
+            all_candidates = all_candidates + candidates
+
         new_node = selectBestNode(sample=sample, candidates=candidates)
         
         if new_node is not None:
             self.nodes_.append(new_node)
         
-        if self.viz_ is not None:
-            self.viz_.showAnimation(sample=sample, candidates=candidates, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
+            if self.viz_ is not None:
+                self.viz_.showAnimation(sample=sample, candidates=all_candidates, node_lists=self.nodes_, start_node=self.start_node_, goal_node=self.goal_node_)
         
     def makeCrabNodeCandidates(self, last_node_idx) -> list[GeneralizedBicycleModelNode]:
 
