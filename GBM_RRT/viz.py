@@ -298,5 +298,7 @@ class Visualization:
         plotCandidates(candidates=candidates, node_lists=node_lists)
         self.plotPath(node_lists=node_lists)
         self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+        best_node_x, best_node_y = self.pointsToShowOnMapOperation(x=node_lists[-1].x_, y=node_lists[-1].y_)
+        self.ax.plot(best_node_x, best_node_y, 'ro')
         plt.pause(self.pause_period_)
 
