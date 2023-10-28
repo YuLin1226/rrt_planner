@@ -229,9 +229,11 @@ class RRT:
                 return angle
 
             def computeCost(sample, node:GeneralizedBicycleModelNode, dist_weight, angle_weight):
-                dist_cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2
-                path_yaw = math.atan2(node.y_ - sample[1], node.x_ - sample[0])
-                angle_cost = abs(transformAngleTo2PiRange(path_yaw) - transformAngleTo2PiRange(node.yaw_))
+                dist_cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 #+ ((node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2) * 0.5
+                current_to_sample_yaw = math.atan2(sample[1] - node.y_, sample[0] - node.x_)
+                last_node = self.nodes_[node.parent_idx_]
+                last_node_to_current_yaw = math.atan2(node.y_ - last_node.y_, node.x_ - last_node.x_)
+                angle_cost = abs(transformAngleTo2PiRange(current_to_sample_yaw) - transformAngleTo2PiRange(last_node_to_current_yaw))
                 cost = dist_cost*dist_weight + angle_cost*angle_weight
                 return cost
 
@@ -243,11 +245,7 @@ class RRT:
                     continue
                     
                 tmp_cost = computeCost(sample=sample, node=node, dist_weight=self.dist_weight_, angle_weight=self.angle_weight_)
-                if cost is None:
-                    cost = tmp_cost
-                    best_node = node
-                    continue
-                if tmp_cost < cost:
+                if cost is None or tmp_cost <= cost:
                     cost = tmp_cost
                     best_node = node
 
