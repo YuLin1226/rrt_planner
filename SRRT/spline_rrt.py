@@ -350,6 +350,7 @@ class Writer:
 
             for node in nodes:
                 writer.writerow([node.x_, node.y_, node.parent_idx_, node.level_])
+        print("File: "+file_name+" is saved.")
 
 # -----------------------------Math Tool-----------------------------
 
