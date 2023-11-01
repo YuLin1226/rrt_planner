@@ -1,20 +1,18 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-import random
 import math
-import copy
 import numpy as np
-from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
-from generate_random_polynomial import RandomPolynomial, Polynomial
 import matplotlib.pyplot as plt
 import csv
 from numpy import seterr
 
+class Polynomial:
+    def __init__(self, a, b, c) -> None:
+        self.a_ = a
+        self.b_ = b
+        self.c_ = c
 
 class ContinuityAnalysis:
-
-    def __init__(self) -> None:
-        self.gbm_ = GeneralBicycleModel(0.5, 0, -0.5, 0)
 
     def retriveTrajectoryFromCSV(self, file_name):
         node_lists = []
