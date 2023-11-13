@@ -282,20 +282,20 @@ class RRT:
 
             if last_node_type == "crab":
                 # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the crab mode.
-                can_switch_to_ackermann, crab_to_ackermann_node = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
-                can_switch_to_differential, crab_to_differential_node = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
+                can_switch_to_ackermann, crab_to_ackermann_candidates = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=nearest_node_idx)
+                can_switch_to_differential, crab_to_differential_candidates = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=nearest_node_idx)
                 candidates = self.makeCrabNodeCandidates(last_node_idx=nearest_node_idx)
                 if can_switch_to_ackermann:
-                    candidates.append(crab_to_ackermann_node)
+                    candidates = candidates + crab_to_ackermann_candidates
                 if can_switch_to_differential:
-                    candidates.append(crab_to_differential_node)
+                    candidates = candidates + crab_to_differential_candidates
             
             elif last_node_type == "ackermann":
                 # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the ackermann mode.
-                can_switch_to_crab, ackermann_to_crab_node = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
+                can_switch_to_crab, ackermann_to_crab_candidates = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=nearest_node_idx)
                 candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=nearest_node_idx)
                 if can_switch_to_crab:
-                    candidates.append(ackermann_to_crab_node)
+                    candidates = candidates + ackermann_to_crab_candidates
 
             elif last_node_type == "differential":
                 # There are 2 options, the first is to check whether the robot can switch to other modes, and the second is to keep the differential mode.
@@ -582,13 +582,14 @@ class RRT:
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
         if is_switch_to_ackermann_successful:
-            new_steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
+            steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
                 value=target_steer, 
                 last_an=steer_poly_2.a_, 
                 last_bn=steer_poly_2.b_, 
                 last_cn=steer_poly_2.c_, 
                 T=self.T_)
-            new_travel_polynomials = PolynomialMethods.makePolynomials(
+            
+            travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
                 a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
                 b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
                 c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
@@ -596,23 +597,31 @@ class RRT:
                 f_min=self.wheel_min_travel_speed_,
                 df_max=self.wheel_max_travel_speed_inc_rate_,
                 df_min=self.wheel_min_travel_speed_inc_rate_,
-                T=self.T_)
-            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
-            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
-            # get next_node's pose
-            x, y, yaw = self.computeNextNodePose(
-                last_x=last_node.x_, 
-                last_y=last_node.y_, 
-                last_yaw=last_node.yaw_, 
-                front_wheel=front_wheel, 
-                rear_wheel=rear_wheel, 
-                T=self.T_)
-            # make new_node
-            new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="crab/ackermann", parent_idx=last_node_idx)
+                T=self.T_,
+                num_candidate=self.travel_speed_num_candidate_
+            )
+
+            switch_candidates = []
+            for travel_polynomials in travel_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                negative_steer_polynomials = PolynomialMethods.negativePolynomials(steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
+
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
+                
+                new_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="crab/ackermann", parent_idx=last_node_idx)
+                
+                switch_candidates.append(new_node)
             
-            return is_switch_to_ackermann_successful, new_node
+            return is_switch_to_ackermann_successful, switch_candidates
         
         return False, last_node
     
@@ -633,13 +642,13 @@ class RRT:
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
         if is_switch_to_differential_successful:
-            new_steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
+            steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
                 value=target_steer, 
                 last_an=steer_poly_2.a_, 
                 last_bn=steer_poly_2.b_, 
                 last_cn=steer_poly_2.c_, 
                 T=self.T_)
-            new_travel_polynomials = PolynomialMethods.makePolynomials(
+            travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
                 a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
                 b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
                 c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
@@ -647,23 +656,30 @@ class RRT:
                 f_min=self.wheel_min_travel_speed_,
                 df_max=self.wheel_max_travel_speed_inc_rate_,
                 df_min=self.wheel_min_travel_speed_inc_rate_,
-                T=self.T_)
-            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
-            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
-            # get next_node's pose
-            x, y, yaw = self.computeNextNodePose(
-                last_x=last_node.x_, 
-                last_y=last_node.y_, 
-                last_yaw=last_node.yaw_, 
-                front_wheel=front_wheel, 
-                rear_wheel=rear_wheel, 
-                T=self.T_)
-            # make new_node
-            new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="crab/differential", parent_idx=last_node_idx)
+                T=self.T_,
+                num_candidate=self.travel_speed_num_candidate_
+            )
+            switch_candidates = []
+            for travel_polynomials in travel_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                negative_steer_polynomials = PolynomialMethods.negativePolynomials(steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
 
-            return is_switch_to_differential_successful, new_node
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
+
+                new_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="crab/differential", parent_idx=last_node_idx)
+        
+                switch_candidates.append(new_node)
+
+            return is_switch_to_differential_successful, switch_candidates
         
         return False, last_node
     
@@ -683,13 +699,14 @@ class RRT:
             df_min=self.wheel_min_steer_angel_inc_rate_, 
             T=self.T_)
         if is_switch_to_crab_successful:
-            new_steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
+            steer_polynomials = PolynomialMethods.makePolynomialConvergeToValue(
                 value=target_steer, 
                 last_an=steer_poly_2.a_, 
                 last_bn=steer_poly_2.b_, 
                 last_cn=steer_poly_2.c_, 
                 T=self.T_)
-            new_travel_polynomials = PolynomialMethods.makePolynomials(
+            
+            travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
                 a0=last_node.front_wheel_.travel_polynomials_[-1].a_,
                 b0=last_node.front_wheel_.travel_polynomials_[-1].b_,
                 c0=last_node.front_wheel_.travel_polynomials_[-1].c_,
@@ -697,24 +714,30 @@ class RRT:
                 f_min=self.wheel_min_travel_speed_,
                 df_max=self.wheel_max_travel_speed_inc_rate_,
                 df_min=self.wheel_min_travel_speed_inc_rate_,
-                T=self.T_)
-            front_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=new_steer_polynomials)
-            negative_steer_polynomials = PolynomialMethods.negativePolynomials(new_steer_polynomials)
-            rear_wheel = wheelInfo(travel_polynomials=new_travel_polynomials, steer_polynomials=negative_steer_polynomials)
-            # get next_node's pose
-            x, y, yaw = self.computeNextNodePose(
-                last_x=last_node.x_, 
-                last_y=last_node.y_, 
-                last_yaw=last_node.yaw_, 
-                front_wheel=front_wheel, 
-                rear_wheel=rear_wheel, 
-                T=self.T_)
-            # make new_node
-            new_node = GeneralizedBicycleModelNode(
-                front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
-                x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=last_node_idx)
+                T=self.T_,
+                num_candidate=self.travel_speed_num_candidate_
+            )
+            switch_candidates = []
+            for travel_polynomials in travel_polynomials_candidates:
+                front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
+                negative_steer_polynomials = PolynomialMethods.negativePolynomials(steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
 
-            return is_switch_to_crab_successful, new_node
+                x, y, yaw = self.computeNextNodePose(
+                    last_x=last_node.x_, 
+                    last_y=last_node.y_, 
+                    last_yaw=last_node.yaw_, 
+                    front_wheel=front_wheel, 
+                    rear_wheel=rear_wheel, 
+                    T=self.T_)
+
+                new_node = GeneralizedBicycleModelNode(
+                    front_wheel=front_wheel, rear_wheel=rear_wheel, time_stamp=last_node.time_stamp_ + self.T_,
+                    x=x, y=y, yaw=yaw, motion_mode="ackermann/crab", parent_idx=last_node_idx)
+    
+                switch_candidates.append(new_node)
+
+            return is_switch_to_crab_successful, switch_candidates
 
         return False, last_node
 
