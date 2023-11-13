@@ -142,6 +142,18 @@ class RRT:
         
     def findNearestNodeIndices(self, sample:list[float], select_length:int):
 
+        # 1. 先依照距離排序
+        def getDistanceSortedIndices(sample):
+            dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
+            sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
+            return sorted_dist_indices
+        # 2. 計算每一個節點的可抵達空間邊界
+        def computeReachableSpaceBoundary(node):
+            pass
+        # 3. 取出sample落在可抵達空間的前N個節點
+        def checkSampleInReachableSpace(sample):
+            pass
+
         num_indices = select_length if select_length < len(self.nodes_) else len(self.nodes_)
         dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
         sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
