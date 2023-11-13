@@ -123,10 +123,21 @@ class RRT:
     
     def sample(self, range_x:list[float], range_y:list[float], prob_to_select_goal_as_sample=50):
 
-        if random.randint(0, 100) > prob_to_select_goal_as_sample:
-            sample = [random.uniform(range_x[0], range_x[1]), random.uniform(range_y[0], range_y[1])]
-        else:
-            sample = [self.goal_node_.x_, self.goal_node_.y_]
+        def checkSampleInFreeSpace(sample):
+            if self.map_server_ is None:
+                return True
+            x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x=sample[0], y=sample[1])
+            is_collided = self.map_server_.checkCollision(x_grid, y_grid)
+            return True if not is_collided else False
+                
+
+        sample_in_free_space_success = False
+        while not sample_in_free_space_success:
+            if random.randint(0, 100) > prob_to_select_goal_as_sample:
+                sample = [random.uniform(range_x[0], range_x[1]), random.uniform(range_y[0], range_y[1])]
+            else:
+                sample = [self.goal_node_.x_, self.goal_node_.y_]
+            sample_in_free_space_success = checkSampleInFreeSpace(sample=sample)
         return sample
         
     def findNearestNodeIndices(self, sample:list[float], select_length:int):
