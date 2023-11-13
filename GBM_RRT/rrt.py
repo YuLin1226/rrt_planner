@@ -869,9 +869,10 @@ def main2():
     p.addMapServer(map_server=map_server)
     viz.addMapServer(map_server=map_server)
     viz.pause_period_ = 0.1
+    period_considered = 2
 
-    p.T_ = 0.5
-    viz.T_ = 0.5
+    p.T_ = period_considered
+    viz.T_ = period_considered
 
     start_node = makeStartNode()
     goal_node = makeGoalNode()
