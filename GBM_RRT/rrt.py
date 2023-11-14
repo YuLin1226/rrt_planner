@@ -216,7 +216,7 @@ class RRT:
         def checkSampleInReachableSpace(node_idx, sample):
             
             upper_boundary_node, lower_boundary_node = computeReachableSpaceBoundary(node_idx=node_idx)
-            node = self.nodes[node_idx]
+            node = self.nodes_[node_idx]
             angle_max = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=upper_boundary_node.x_, y_end=upper_boundary_node.y_)
             angle_min = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=lower_boundary_node.x_, y_end=lower_boundary_node.y_)
             angle = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=sample[0], y_end=sample[1])
@@ -227,9 +227,16 @@ class RRT:
                 return False
             
         num_indices = select_length if select_length < len(self.nodes_) else len(self.nodes_)
-        dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
-        sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
-        return sorted_dist_indices[:num_indices]
+        sorted_dist_indices = getDistanceSortedIndices(sample=sample)
+        near_nodes_indices = []
+        count = 0
+        for idx in sorted_dist_indices:
+            if checkSampleInReachableSpace(node_idx=idx, sample=sample):
+                near_nodes_indices.append(idx)
+                count = count + 1
+            if count >= num_indices:
+                break
+        return near_nodes_indices
     
     def nodeExpand(self, sample, nearest_node_indices):
 
