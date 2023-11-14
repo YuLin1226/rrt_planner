@@ -130,13 +130,13 @@ class RRT:
             is_collided = self.map_server_.checkCollision(x_grid, y_grid)
             return True if not is_collided else False
                 
-
         sample_in_free_space_success = False
         while not sample_in_free_space_success:
             if random.randint(0, 100) > prob_to_select_goal_as_sample:
                 sample = [random.uniform(range_x[0], range_x[1]), random.uniform(range_y[0], range_y[1])]
             else:
                 sample = [self.goal_node_.x_, self.goal_node_.y_]
+                break
             sample_in_free_space_success = checkSampleInFreeSpace(sample=sample)
         return sample
         
