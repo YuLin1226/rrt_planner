@@ -314,9 +314,11 @@ class Visualization:
         front_steers = []
         rear_steers = []
         for i in range(2):
+            front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[i]
+            rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[i]
+            print("No. %i - Front Steer Polynomials: %f ,%f, %f"%(i+1, front_wheel_steer_poly.a_, front_wheel_steer_poly.b_, front_wheel_steer_poly.c_))
+            print("No. %i - Rear Steer Polynomials: %f ,%f, %f"%(i+1, rear_wheel_steer_poly.a_, rear_wheel_steer_poly.b_, rear_wheel_steer_poly.c_))
             for t in ts:
-                front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[i]
-                rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[i]
                 front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 time_stamp = time_stamp + dt
@@ -339,9 +341,11 @@ class Visualization:
         front_speeds = []
         rear_speeds = []
         for i in range(2):
+            front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[i]
+            rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[i]
+            print("No. %i - Front Speed Polynomials: %f ,%f, %f"%(i+1, front_wheel_travel_poly.a_, front_wheel_travel_poly.b_, front_wheel_travel_poly.c_))
+            print("No. %i - Rear Speed Polynomials: %f ,%f, %f"%(i+1, rear_wheel_travel_poly.a_, rear_wheel_travel_poly.b_, rear_wheel_travel_poly.c_))
             for t in ts:
-                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[i]
-                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[i]
                 front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
                 rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
                 time_stamp = time_stamp + dt
