@@ -315,13 +315,9 @@ class Visualization:
         rear_steers = []
         for i in range(2):
             for t in ts:
-                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[i]
                 front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[i]
-                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[i]
                 rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[i]
-                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
                 front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
-                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
                 time_stamp = time_stamp + dt
                 time_stamps.append(time_stamp)
@@ -330,3 +326,28 @@ class Visualization:
         
         self.ax_steer.plot(time_stamps, front_steers, 'g-')
         self.ax_steer.plot(time_stamps, rear_steers, 'b-')
+
+    def plotSpeedPolynomial(self, node: GeneralizedBicycleModelNode):
+
+        _, self.ax_steer = plt.subplots()
+
+        half_T = self.T_ / 2
+        ts = np.linspace(0, half_T, self.num_interval_) 
+        dt = np.average(np.diff(ts))
+        time_stamp = 0
+        time_stamps = []
+        front_speeds = []
+        rear_speeds = []
+        for i in range(2):
+            for t in ts:
+                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[i]
+                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[i]
+                front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                time_stamp = time_stamp + dt
+                time_stamps.append(time_stamp)
+                front_speeds.append(front_speed)
+                rear_speeds.append(rear_speed)
+        
+        self.ax_steer.plot(time_stamps, front_speeds, 'g-')
+        self.ax_steer.plot(time_stamps, rear_speeds, 'b-')

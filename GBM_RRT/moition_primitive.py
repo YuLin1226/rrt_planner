@@ -591,6 +591,7 @@ def main1():
     nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='ackermann')
     viz.plotPath(nodes)
     viz.plotSteerPolynomial(node=nodes[3])
+    viz.plotSpeedPolynomial(node=nodes[3])
     viz.vizOn()
 
 
