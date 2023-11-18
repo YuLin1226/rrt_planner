@@ -309,20 +309,17 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        time_stamp = 0
         time_stamps = []
         front_steers = []
         rear_steers = []
         for i in range(2):
             front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[i]
             rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[i]
-            print("No. %i - Front Steer Polynomials: %f ,%f, %f"%(i+1, front_wheel_steer_poly.a_, front_wheel_steer_poly.b_, front_wheel_steer_poly.c_))
-            print("No. %i - Rear Steer Polynomials: %f ,%f, %f"%(i+1, rear_wheel_steer_poly.a_, rear_wheel_steer_poly.b_, rear_wheel_steer_poly.c_))
+            t_offset = i * half_T
             for t in ts:
                 front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
                 rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
-                time_stamp = time_stamp + dt
-                time_stamps.append(time_stamp)
+                time_stamps.append(t+ t_offset)
                 front_steers.append(np.rad2deg(front_steer))
                 rear_steers.append(np.rad2deg(rear_steer))
         
@@ -336,20 +333,17 @@ class Visualization:
         half_T = self.T_ / 2
         ts = np.linspace(0, half_T, self.num_interval_) 
         dt = np.average(np.diff(ts))
-        time_stamp = 0
         time_stamps = []
         front_speeds = []
         rear_speeds = []
         for i in range(2):
             front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[i]
             rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[i]
-            print("No. %i - Front Speed Polynomials: %f ,%f, %f"%(i+1, front_wheel_travel_poly.a_, front_wheel_travel_poly.b_, front_wheel_travel_poly.c_))
-            print("No. %i - Rear Speed Polynomials: %f ,%f, %f"%(i+1, rear_wheel_travel_poly.a_, rear_wheel_travel_poly.b_, rear_wheel_travel_poly.c_))
+            t_offset = i * half_T
             for t in ts:
                 front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
                 rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
-                time_stamp = time_stamp + dt
-                time_stamps.append(time_stamp)
+                time_stamps.append(t + t_offset)
                 front_speeds.append(front_speed)
                 rear_speeds.append(rear_speed)
         

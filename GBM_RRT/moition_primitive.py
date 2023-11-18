@@ -584,6 +584,8 @@ def main1():
     viz = Visualization()
 
     p.T_ = 10
+    viz.T_ = 10
+    
     p.travel_speed_num_candidate_ = 3
     p.steer_angle_num_candidate_ = 3
 
