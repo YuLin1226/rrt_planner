@@ -41,14 +41,14 @@ class RRT:
         self.angle_weight_ = 0
         self.select_length_for_nearest_indices_ = 3
 
-        self.wheel_max_travel_speed_ = 0.47
+        self.wheel_max_travel_speed_ = 0.3
         self.wheel_min_travel_speed_ = 0.0
-        self.wheel_max_travel_speed_inc_rate_ = 0.15
-        self.wheel_min_travel_speed_inc_rate_ = -0.15
+        self.wheel_max_travel_speed_inc_rate_ = 0.075
+        self.wheel_min_travel_speed_inc_rate_ = -0.075
         self.wheel_max_steer_angel_ = np.deg2rad(90)
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
-        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
-        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
+        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(5)
+        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-5)
         self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(75)
         self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-75)
         self.T_ = 5
@@ -583,17 +583,23 @@ def main1():
     p = RRT()
     viz = Visualization()
 
-    p.T_ = 10
-    viz.T_ = 10
+    T = 10
+    wheel_base = 0.4
+
+    p.T_ = T
+    viz.T_ = T
+    p.wheel_base_ = wheel_base
+    viz.wheel_base_ = wheel_base
     
     p.travel_speed_num_candidate_ = 3
-    p.steer_angle_num_candidate_ = 3
+    p.steer_angle_num_candidate_ = 11
 
     start_node = makeStartNode()
-    nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='ackermann')
+    nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='differential')
     viz.plotPath(nodes)
-    viz.plotSteerPolynomial(node=nodes[3])
-    viz.plotSpeedPolynomial(node=nodes[3])
+    viz.plotVehicle(node_lists=nodes, length=0.6, width=0.3)
+    # viz.plotSteerPolynomial(node=nodes[3])
+    # viz.plotSpeedPolynomial(node=nodes[3])
     viz.vizOn()
 
 
