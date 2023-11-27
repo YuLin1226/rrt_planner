@@ -56,6 +56,7 @@ class RRT:
         self.viz_ = None
 
         self.nodes_ = list()
+        self.planned_trajectory_ = list()
         self.start_node_ = None
         self.goal_node_ = None
 
@@ -117,6 +118,7 @@ class RRT:
             if self.checkGoalReached():
                 print("Goal Reached.")
                 self.goal_reached_ = True
+                self.computePlannedTrajectory()
                 break
 
         return self.nodes_
@@ -832,6 +834,20 @@ class RRT:
         dist = (node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2
         return dist <= self.tolerance_**2
     
+    def computePlannedTrajectory(self):
+
+        if not self.goal_reached_:
+            return
+        
+        node = self.nodes_[-1]
+        parent_idx = node.parent_idx_
+        while parent_idx is not None:
+
+            self.planned_trajectory_.append(node)
+            node = self.nodes_[parent_idx]
+            parent_idx = node.parent_idx_
+
+    
 # -----------------------------Functions-----------------------------
 
 def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
@@ -906,7 +922,7 @@ def main2():
     viz.vizOn()
 
     if p.goal_reached_:
-        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="output.csv")
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="empty_environment.csv")
 
 if __name__ == '__main__' :
 
