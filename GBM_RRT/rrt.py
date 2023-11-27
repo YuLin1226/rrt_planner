@@ -846,6 +846,8 @@ class RRT:
             self.planned_trajectory_.append(node)
             node = self.nodes_[parent_idx]
             parent_idx = node.parent_idx_
+        
+        self.planned_trajectory_.reverse()
 
     
 # -----------------------------Functions-----------------------------
