@@ -192,7 +192,10 @@ if __name__ == '__main__':
             continue
         time_list.append(t)
         curvature_list.append(k)
+    plt.plot(time_list, curvature_list, 'k-')
     plt.plot(time_list, curvature_list, 'k.')
+    plt.xlabel("Time(s)")
+    plt.ylabel("Curvature")
     plt.show()
 
     
