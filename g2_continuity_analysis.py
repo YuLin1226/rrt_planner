@@ -177,12 +177,10 @@ def computeCurvatureOfNode(node:Node, wheel_base=1):
     k = computeCurvature(dx, dy, ddx, ddy)
     return k
         
-if __name__ == '__main__':
 
-    seterr(all='raise')
-    num_interval=300
-    nodes_from_csv = retrieveNodesFromCSV(file_name="output.csv")
-    full_trajectory_nodes = interpolateNodesToGetFullTrajectory(nodes_from_csv=nodes_from_csv, num_interval=num_interval)
+def plotCurvature(full_trajectory_nodes):
+    
+    _, ax = plt.subplots()
     time_list = list()
     curvature_list = list()
     for node in full_trajectory_nodes:
@@ -192,10 +190,58 @@ if __name__ == '__main__':
             continue
         time_list.append(t)
         curvature_list.append(k)
-    plt.plot(time_list, curvature_list, 'k-')
-    plt.plot(time_list, curvature_list, 'k.')
-    plt.xlabel("Time(s)")
-    plt.ylabel("Curvature")
+    ax.plot(time_list, curvature_list, 'k-')
+    ax.plot(time_list, curvature_list, 'k.')
+    ax.set_xlabel("Time(s)")
+    ax.set_ylabel("Curvature")
+    ax.set_title("$G_2$ Analysis of The Path")
+    
+def plotCommands(full_trajectory_nodes: list[Node]):
+
+    time_list = list()
+    vf_list = list()
+    vr_list = list()
+    theta_f_list = list()
+    theta_r_list = list()
+
+    for node in full_trajectory_nodes:
+        t = node.time_stamp_
+        vf = node.vf_
+        vr = node.vr_
+        theta_f = np.rad2deg(node.theta_f_)
+        theta_r = np.rad2deg(node.theta_r_)
+
+        time_list.append(t)
+        vf_list.append(vf)
+        vr_list.append(vr)
+        theta_f_list.append(theta_f)
+        theta_r_list.append(theta_r)
+        
+    _, ax1 = plt.subplots()
+
+    ax1.set_xlabel('Time(s)')
+    ax1.set_ylabel('Wheel Velocity (m)')
+    vf_line, = ax1.plot(time_list, vf_list, color='blue', linestyle='solid', linewidth=1, label='Velocity of front wheel')
+    vr_line, = ax1.plot(time_list, vr_list, color='orange', linestyle='dashed', linewidth=1, label='Velocity of rear wheel')
+
+    ax2 = ax1.twinx()
+    ax2.set_ylabel('Wheel Steer Angle (deg)')
+    theta_f_line, = ax2.plot(time_list, theta_f_list, color='green', linestyle='solid', linewidth=1, label='Steer angle of front wheel')
+    theta_r_line, = ax2.plot(time_list, theta_r_list, color='red', linestyle='dashed', linewidth=1, label='Steer angle of rear wheel')
+
+    ax1.set_title("Commands of The Wheels")
+    lines = [vf_line, vr_line, theta_f_line, theta_r_line]
+    ax1.legend(lines, [line.get_label() for line in lines])
+
+
+if __name__ == '__main__':
+
+    seterr(all='raise')
+    num_interval=30
+    nodes_from_csv = retrieveNodesFromCSV(file_name="empty_environment.csv")
+    full_trajectory_nodes = interpolateNodesToGetFullTrajectory(nodes_from_csv=nodes_from_csv, num_interval=num_interval)
+    plotCurvature(full_trajectory_nodes=full_trajectory_nodes)
+    plotCommands(full_trajectory_nodes=full_trajectory_nodes)
     plt.show()
 
     
