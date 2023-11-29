@@ -231,7 +231,8 @@ def plotCommands(full_trajectory_nodes: list[Node]):
 
     ax1.set_title("Commands of The Wheels")
     lines = [vf_line, vr_line, theta_f_line, theta_r_line]
-    ax1.legend(lines, [line.get_label() for line in lines])
+    ax1.legend(lines, [line.get_label() for line in lines], loc='lower right', bbox_to_anchor=(0.98, 0.02))
+    # ax1.legend(lines, [line.get_label() for line in lines], loc='upper left', bbox_to_anchor=(0.02, 0.98))
 
 
 if __name__ == '__main__':
