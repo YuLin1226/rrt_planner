@@ -252,6 +252,13 @@ class Visualization:
         goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="orange")
         self.ax.add_patch(goal_circle)
 
+    def plotWaypoints(self, waypoints):
+
+        for waypoint in waypoints:
+            waypoint_x, waypoint_y = self.pointsToShowOnMapOperation(waypoint[0], waypoint[1])
+            self.ax.plot(waypoint_x, waypoint_y, "og")
+
+
     def pointsToShowOnMapOperation(self, x, y):
         if self.show_on_map_:
             x, y = self.map_server_.transformPositionToMapGrid(x, y)
