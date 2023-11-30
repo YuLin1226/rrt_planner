@@ -42,10 +42,10 @@ class Planner:
 
         self.iteration_nums_ = 1000
         self.sample_thres_ = 50
-        self.expand_dist_ = 10
-        self.reachable_angle_ = np.deg2rad(30)
-        self.max_curvature_ = 0.1
-        self.tolerance_ = 5
+        self.expand_dist_ = 1
+        self.reachable_angle_ = np.deg2rad(75)
+        self.max_curvature_ = 10
+        self.tolerance_ = 0.5
         self.map_server_ = None
         self.final_trajectory_ = []
         self.goal_reached_ = False
@@ -369,13 +369,13 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/s_shape_env.png", [0, 0], 0.1)
+    map_server.loadMapImage(f"{BASE}/empty_env.png", [0, 0], 0.01)
     return map_server
 
 def main1():
     
-    start_node = makeStartNode(x=0, y=0)
-    goal_node = makeGoalNode(x=100, y=80)
+    start_node = makeStartNode(x=1, y=1)
+    goal_node = makeGoalNode(x=15.18, y=8.18)
     map_server = makeMap()
     rrt_planner = Planner()
     viz = Visualization()
