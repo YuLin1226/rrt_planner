@@ -224,7 +224,8 @@ class Planner:
             d = (c4 * math.sin(beta)) / (max_curvature * (math.cos(beta)**2))
             hb = he = c3 * d
             gb = ge = c2 * c3 * d
-            kb = ke = d * (6 * c3 * math.cos(beta)) / (c2 + 4)
+            # kb & ke should be positive.
+            kb = ke = d * (6 * c3 * abs(math.cos(beta))) / (c2 + 4)
 
             u1 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
             u2 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=end_node.x_, to_y=end_node.y_)
@@ -425,8 +426,8 @@ def main2():
         nodes.append(goal_node)
         return nodes
 
-    start_node = makeStartNode(x=0, y=0)
-    goal_node = makeGoalNode(x=100, y=80)
+    start_node = makeStartNode(x=1, y=1)
+    goal_node = makeGoalNode(x=15.18, y=8.18)
     map_server = makeMap()
     rrt_planner = Planner()
     viz = Visualization()
