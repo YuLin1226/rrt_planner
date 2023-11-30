@@ -917,6 +917,14 @@ def main2():
     start_node = makeStartNode()
     goal_node = makeGoalNode()
 
+    nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
+    viz.plotMap()
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+    viz.plotPath(nodes)
+    viz.vizOn()
+
+    if p.goal_reached_:
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="empty_environment.csv")
 
 def main3():
 
