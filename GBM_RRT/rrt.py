@@ -880,7 +880,7 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/s_shape_env.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -917,10 +917,43 @@ def main2():
     start_node = makeStartNode()
     goal_node = makeGoalNode()
 
-    nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
+
+def main3():
+
+    def makeWaypoint():
+        waypoints = [
+            [3.46, 1.00],
+            [3.46, 7.45],
+            [7.65, 7.45],
+            [7.65, 1.00],
+            [12.40, 1.00],
+            [12.40, 7.20],
+        ]
+        return waypoints
+
+    # With Map Case.
+    p = RRT()
+    viz = Visualization()
+
+    map_server = makeMap()
+    p.addViz(viz=viz)
+    p.addMapServer(map_server=map_server)
+    viz.addMapServer(map_server=map_server)
+    viz.pause_period_ = 0.1
+    period_considered = 2
+
+    p.T_ = period_considered
+    viz.T_ = period_considered
+
+    start_node = makeStartNode()
+    goal_node = makeGoalNode()
+    waypoints = makeWaypoint()
+
+    # nodes = p.makePlan(start_node=start_node, goal_node=goal_node)
     viz.plotMap()
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
-    viz.plotPath(nodes)
+    viz.plotWaypoints(waypoints=waypoints)
+    # viz.plotPath(nodes)
     viz.vizOn()
 
     if p.goal_reached_:
