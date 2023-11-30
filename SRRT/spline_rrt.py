@@ -420,6 +420,8 @@ def main2():
             level = level + 1
             parent_idx = parent_idx + 1
             nodes.append(waypoint_node)
+        # Update goal node info.
+        goal_node = Node(x=goal_node.x_, y=goal_node.y_, level=level, parent_idx=parent_idx)
         nodes.append(goal_node)
         return nodes
 
