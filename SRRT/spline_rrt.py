@@ -369,7 +369,7 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.1)
+    map_server.loadMapImage(f"{BASE}/s_shape_env.png", [0, 0], 0.1)
     return map_server
 
 def main1():
@@ -400,6 +400,56 @@ def main1():
 
     viz.vizOn()
 
+def main2():
+
+    def makeWaypointNodes(start_node, goal_node):
+        waypoints = [
+            [3.46, 1.00],
+            [3.46, 7.45],
+            [7.65, 7.45],
+            [7.65, 1.00],
+            [12.40, 1.00],
+            [12.40, 7.20],
+        ]
+        level = 1
+        parent_idx = 0
+        nodes = list()
+        nodes.append(start_node)
+        for waypoint in waypoints:
+            waypoint_node = Node(x=waypoint[0], y=waypoint[1], level=level, parent_idx=parent_idx)
+            level = level + 1
+            parent_idx = parent_idx + 1
+            nodes.append(waypoint_node)
+        nodes.append(goal_node)
+        return nodes
+
+    start_node = makeStartNode(x=0, y=0)
+    goal_node = makeGoalNode(x=100, y=80)
+    map_server = makeMap()
+    rrt_planner = Planner()
+    viz = Visualization()
+
+    rrt_planner.addMapServer(map_server=map_server)
+    # nodes = rrt_planner.makePlan(start_node=start_node, goal_node=goal_node)
+    nodes = makeWaypointNodes(start_node=start_node, goal_node=goal_node)
+    bezier_nodes = rrt_planner.pathSmoothingBySplineMethod(nodes=nodes)
+    
+    
+    viz.plotMap(map_server=map_server)
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=rrt_planner.tolerance_)
+    viz.plotPath(node_lists=nodes, color='y')
+    viz.plotSmoothPath(bezier_nodes=bezier_nodes)
+
+    if rrt_planner.goal_reached_:
+        solution = rrt_planner.getFinalTrajectory()
+        bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
+        viz.plotPath(node_lists=solution, color='r')
+        viz.plotSmoothPath(bezier_nodes=bezier_solution)
+        Writer().saveTrajectoryAsCSV(nodes=nodes, file_name='full_srrt.csv')
+        Writer().saveTrajectoryAsCSV(nodes=solution, file_name='srrt_trajectory.csv')
+
+    viz.vizOn()
+
 if __name__ == '__main__' :
 
-    main1()
+    main2()
