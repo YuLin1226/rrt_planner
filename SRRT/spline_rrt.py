@@ -442,14 +442,7 @@ def main2():
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=rrt_planner.tolerance_)
     viz.plotPath(node_lists=nodes, color='y')
     viz.plotSmoothPath(bezier_nodes=bezier_nodes)
-
-    if rrt_planner.goal_reached_:
-        solution = rrt_planner.getFinalTrajectory()
-        bezier_solution = rrt_planner.pathSmoothingBySplineMethod(nodes=solution)
-        viz.plotPath(node_lists=solution, color='r')
-        viz.plotSmoothPath(bezier_nodes=bezier_solution)
-        Writer().saveTrajectoryAsCSV(nodes=nodes, file_name='full_srrt.csv')
-        Writer().saveTrajectoryAsCSV(nodes=solution, file_name='srrt_trajectory.csv')
+    Writer().saveTrajectoryAsCSV(nodes=nodes, file_name='customized_trajectory.csv')
 
     viz.vizOn()
 
