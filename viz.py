@@ -36,7 +36,7 @@ class CircleShapedViz(Viz):
             ax.add_patch(circle)
         return super().plotVehicle(xs, ys, yaws)
     
-class RectangleShapedViz(Viz):
+class TangentialViz(Viz):
 
     def __init__(self, length, width, color='blue') -> None:
         super().__init__()
@@ -55,7 +55,7 @@ class RectangleShapedViz(Viz):
             y3 = center_y + half_length * math.sin(yaw) + half_width * math.cos(yaw)
             x4 = center_x - half_length * math.cos(yaw) - half_width * math.sin(yaw)
             y4 = center_y - half_length * math.sin(yaw) + half_width * math.cos(yaw)
-            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=color)
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
             return polygon
 
         fig = plt.gcf()
