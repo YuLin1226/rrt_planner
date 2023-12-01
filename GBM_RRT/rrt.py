@@ -72,6 +72,7 @@ class RRT:
         self.travel_speed_num_candidate_ = 5
         self.steer_angle_num_candidate_ = 10
 
+        self.reachalbe_angle_ = np.deg2rad(45)
         self.dist_weight_ = 1
         self.angle_weight_ = 0
         self.select_length_for_nearest_indices_ = 3
@@ -254,6 +255,11 @@ class RRT:
 
             node = self.nodes_[node_idx]
             vx, vy, w = calculateVelocity(node=node, period=self.T_)
+
+            if abs(vx) < 1e-6 and abs(vy) < 1e-6:
+                # This situation represents a still robot state.
+                return True
+
             theta_vel = transformAngleTo2PiRange(angle=math.atan2(vy, vx))
             theta_pos = transformAngleTo2PiRange(angle=math.atan2(sample[1] - node.y_, sample[0] - node.x_))
             if abs(theta_vel - theta_pos) <= reachale_angle:
@@ -265,7 +271,7 @@ class RRT:
         near_nodes_indices = []
         count = 0
         for idx in sorted_dist_indices:
-            if checkSampleInReachableSpace(node_idx=idx, sample=sample):
+            if chechReachability(node_idx=idx, sample=sample, reachale_angle=self.reachalbe_angle_):
                 near_nodes_indices.append(idx)
                 count = count + 1
             if count >= num_indices:
