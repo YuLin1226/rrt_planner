@@ -228,6 +228,38 @@ class RRT:
             else:
                 return False
             
+        def chechReachability(node_idx, sample, reachale_angle):
+
+            def transformAngleTo2PiRange(angle):
+                if angle < 0:
+                    return angle + math.pi * 2
+                return angle
+
+            def calculateVelocity(node:GeneralizedBicycleModelNode, period:float):
+
+                half_T = period / 2
+                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[-1]
+                front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[-1]
+                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[-1]
+                rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[-1]
+
+                front_speed = front_wheel_travel_poly.a_ * half_T**2 + front_wheel_travel_poly.b_ * half_T + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * half_T**2 + front_wheel_steer_poly.b_ * half_T + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * half_T**2 + rear_wheel_travel_poly.b_ * half_T + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * half_T**2 + rear_wheel_steer_poly.b_ * half_T + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                return vx, vy, w
+
+            node = self.nodes_[node_idx]
+            vx, vy, w = calculateVelocity(node=node, period=self.T_)
+            theta_vel = transformAngleTo2PiRange(angle=math.atan2(vy, vx))
+            theta_pos = transformAngleTo2PiRange(angle=math.atan2(sample[1] - node.y_, sample[0] - node.x_))
+            if abs(theta_vel - theta_pos) <= reachale_angle:
+                return True
+            return False
+            
         num_indices = select_length if select_length < len(self.nodes_) else len(self.nodes_)
         sorted_dist_indices = getDistanceSortedIndices(sample=sample)
         near_nodes_indices = []
