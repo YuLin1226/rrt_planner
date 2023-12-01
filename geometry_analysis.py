@@ -93,7 +93,7 @@ def makeBezierNodesFromNodes(nodes:list[Node], max_curvature=0.1) -> list[Bezier
         d = (c4 * math.sin(beta)) / (max_curvature * (math.cos(beta)**2))
         hb = he = c3 * d
         gb = ge = c2 * c3 * d
-        kb = ke = d * (6 * c3 * math.cos(beta)) / (c2 + 4)
+        kb = ke = d * (6 * c3 * abs(math.cos(beta))) / (c2 + 4)
 
         u1 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=start_node.x_, to_y=start_node.y_)
         u2 = getUnitVector(from_x=mid_node.x_, from_y=mid_node.y_, to_x=end_node.x_, to_y=end_node.y_)
@@ -133,7 +133,7 @@ def makeBezierNodesFromNodes(nodes:list[Node], max_curvature=0.1) -> list[Bezier
 
 def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
 
-    def makeBezierSegment(first_control_points, second_control_points, total=30):
+    def makeBezierSegment(first_control_points, second_control_points, total=5):
 
         def evaluateBezier(control_points, total):
 
@@ -171,7 +171,7 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
         smooth_yaw = np.hstack([first_bezier_yaw, second_bezier_yaw]).tolist()
         return smooth_x, smooth_y, smooth_yaw
 
-    def makeStraightLineSegment(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total=30):
+    def makeStraightLineSegment(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total=25):
     
         def interpolateLocalPath(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total):
             xs = np.linspace(start_x, end_x, total)
