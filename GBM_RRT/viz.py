@@ -10,7 +10,7 @@ class Visualization:
         self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
         self.T_ = 5
         self.num_interval_ = 100
-        self.wheel_base_ = 1
+        self.wheel_base_ = 0.8
         self.show_on_map_ = False
         self.map_server_ = None
         self.pause_period_ = 1

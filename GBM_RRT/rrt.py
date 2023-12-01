@@ -65,7 +65,9 @@ class RRT:
         self.sample_range_y_ = [0, 8]
         self.prob_to_select_goal_as_sample_ = 50
 
-        self.wheel_base_ = 1
+        self.wheel_base_ = 0.8
+        self.length_ = 1.0
+        self.width_ = 0.6
         self.tolerance_ = 1
         self.goal_reached_ = False
         self.iteration_nums_ = 5000
