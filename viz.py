@@ -12,7 +12,12 @@ class Viz:
         fig = plt.gcf()
         ax = fig.gca()
         ax.plot(xs, ys, 'r-')
-    
+
+    def setTitle(self, title='title'):
+        fig = plt.gcf()
+        ax = fig.gca()
+        ax.set_title(title)
+
     def vizOn(self):
         plt.show()
 
