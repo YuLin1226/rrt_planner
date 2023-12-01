@@ -72,6 +72,7 @@ class RRT:
         self.travel_speed_num_candidate_ = 5
         self.steer_angle_num_candidate_ = 10
 
+        self.reachalbe_angle_ = np.deg2rad(45)
         self.dist_weight_ = 1
         self.angle_weight_ = 0
         self.select_length_for_nearest_indices_ = 3
@@ -144,22 +145,138 @@ class RRT:
         
     def findNearestNodeIndices(self, sample:list[float], select_length:int):
 
+        def computeAngleBetweenTwoPoints(x_start, y_start, x_end, y_end):
+            angle = math.atan2(y_end - y_start, x_end - x_start)
+            if angle < 0:
+                angle = angle + 2 * math.pi
+            return angle
+
         # 1. 先依照距離排序
         def getDistanceSortedIndices(sample):
             dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
             sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
             return sorted_dist_indices
         # 2. 計算每一個節點的可抵達空間邊界
-        def computeReachableSpaceBoundary(node):
-            pass
-        # 3. 取出sample落在可抵達空間的前N個節點
-        def checkSampleInReachableSpace(sample):
-            pass
+        def computeReachableSpaceBoundary(node_idx):
+            
+            node = self.nodes_[node_idx]
+            node_type = node.motion_mode_
+            
+            if node_type == "crab":
+                can_switch_to_ackermann, crab_to_ackermann_candidates = self.makeSwitchNodeFromCrabToAckermann(last_node_idx=node_idx)
+                can_switch_to_differential, crab_to_differential_candidates = self.makeSwitchNodeFromCrabToDifferential(last_node_idx=node_idx)
+                candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                if can_switch_to_ackermann:
+                    candidates = candidates + crab_to_ackermann_candidates
+                if can_switch_to_differential:
+                    candidates = candidates + crab_to_differential_candidates
+            elif node_type == "ackermann":
+                can_switch_to_crab, ackermann_to_crab_candidates = self.makeSwitchNodeFromAckermannToCrab(last_node_idx=node_idx)
+                candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=node_idx)
+                if can_switch_to_crab:
+                    candidates = candidates + ackermann_to_crab_candidates
+            elif node_type == "differential":
+                can_switch_to_crab, differential_to_crab_node = self.makeSwitchNodeFromDifferentialToCrab(last_node_idx=node_idx)
+                candidates = self.makeDifferentialNodeCandidates(last_node_idx=node_idx)
+                if can_switch_to_crab:
+                    candidates.append(differential_to_crab_node)
+            elif node_type == "crab/ackermann":
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=node_idx)
+                candidates = crab_candidates + ackermann_candidates
+            elif node_type == "crab/differential":
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=node_idx)
+                candidates = crab_candidates + differential_candidates
+            elif node_type == "ackermann/crab":
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=node_idx)
+                candidates = crab_candidates + ackermann_candidates
+            elif node_type == "differential/crab":
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=node_idx)
+                candidates = crab_candidates + differential_candidates
+            else:
+                crab_candidates = self.makeCrabNodeCandidates(last_node_idx=node_idx)
+                ackermann_candidates = self.makeAckermannSteeringNodeCandidates(last_node_idx=node_idx)
+                differential_candidates = self.makeDifferentialNodeCandidates(last_node_idx=node_idx)
+                candidates = crab_candidates + ackermann_candidates + differential_candidates
 
+            angle_max, angle_min = None, None
+            upper_boundary_node = None
+            lower_boundary_node = None
+            for candidate in candidates:
+                angle = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=candidate.x_, y_end=candidate.y_)
+                if angle_max is None or angle_max < angle:
+                    angle_max = angle
+                    upper_boundary_node = candidate
+                if angle_min is None or angle_min > angle:
+                    angle_min = angle
+                    lower_boundary_node = candidate
+            
+            return upper_boundary_node, lower_boundary_node
+        # 3. 取出sample落在可抵達空間的前N個節點
+        def checkSampleInReachableSpace(node_idx, sample):
+            
+            upper_boundary_node, lower_boundary_node = computeReachableSpaceBoundary(node_idx=node_idx)
+            node = self.nodes_[node_idx]
+            angle_max = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=upper_boundary_node.x_, y_end=upper_boundary_node.y_)
+            angle_min = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=lower_boundary_node.x_, y_end=lower_boundary_node.y_)
+            angle = computeAngleBetweenTwoPoints(x_start=node.x_, y_start=node.y_, x_end=sample[0], y_end=sample[1])
+
+            if angle_max >= angle and angle >= angle_min:
+                return True
+            else:
+                return False
+            
+        def chechReachability(node_idx, sample, reachale_angle):
+
+            def transformAngleTo2PiRange(angle):
+                if angle < 0:
+                    return angle + math.pi * 2
+                return angle
+
+            def calculateVelocity(node:GeneralizedBicycleModelNode, period:float):
+
+                half_T = period / 2
+                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[-1]
+                front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[-1]
+                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[-1]
+                rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[-1]
+
+                front_speed = front_wheel_travel_poly.a_ * half_T**2 + front_wheel_travel_poly.b_ * half_T + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * half_T**2 + front_wheel_steer_poly.b_ * half_T + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * half_T**2 + rear_wheel_travel_poly.b_ * half_T + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * half_T**2 + rear_wheel_steer_poly.b_ * half_T + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                return vx, vy, w
+
+            node = self.nodes_[node_idx]
+            vx, vy, w = calculateVelocity(node=node, period=self.T_)
+
+            if abs(vx) < 1e-6 and abs(vy) < 1e-6:
+                # This situation represents a still robot state.
+                return True
+
+            theta_vel = transformAngleTo2PiRange(angle=math.atan2(vy, vx))
+            theta_pos = transformAngleTo2PiRange(angle=math.atan2(sample[1] - node.y_, sample[0] - node.x_))
+            if abs(theta_vel - theta_pos) <= reachale_angle:
+                return True
+            return False
+            
         num_indices = select_length if select_length < len(self.nodes_) else len(self.nodes_)
-        dist_list = [(node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 for node in self.nodes_]
-        sorted_dist_indices = [i for i, dist in sorted(enumerate(dist_list), key=lambda x: x[1])]
-        return sorted_dist_indices[:num_indices]
+        sorted_dist_indices = getDistanceSortedIndices(sample=sample)
+        near_nodes_indices = []
+        count = 0
+        for idx in sorted_dist_indices:
+            if chechReachability(node_idx=idx, sample=sample, reachale_angle=self.reachalbe_angle_):
+                near_nodes_indices.append(idx)
+                count = count + 1
+            if count >= num_indices:
+                break
+        return near_nodes_indices
     
     def nodeExpand(self, sample, nearest_node_indices):
 
