@@ -326,7 +326,7 @@ class RRT:
                 def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=5):
                     x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
                     half_T = self.T_ / 2
-                    ts = np.linspace(0, half_T, 20) 
+                    ts = np.linspace(0, half_T, num_interval) 
                     dt = np.average(np.diff(ts))
                     xs = [x]
                     ys = [y]
@@ -357,16 +357,16 @@ class RRT:
                 # if checkCenterPostionCollision(current_node.x_, current_node.y_):
                 #     return True
                 # # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-                # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_):
+                # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_, length=self.length_, width=self.width_):
                 #     return True
                 
                 # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
-                xs, ys, yaws = getTraversedPoses(last_node, current_node)
+                xs, ys, yaws = getTraversedPoses(last_node, current_node, num_interval=5)
                 for x, y, yaw in zip(xs, ys, yaws):
                     if checkCenterPostionCollision(x, y):
                         return True
-                    # if checkVehicleGeometryCollision(x, y, yaw):
-                    #     return True
+                    if checkVehicleGeometryCollision(x, y, yaw, length=self.length_, width=self.width_):
+                        return True
                 return False
 
             def transformAngleTo2PiRange(angle):
@@ -374,12 +374,29 @@ class RRT:
                     return angle + math.pi * 2
                 return angle
 
+            def calculateVelocity(node:GeneralizedBicycleModelNode, period:float):
+
+                half_T = period / 2
+                front_wheel_travel_poly = node.front_wheel_.travel_polynomials_[-1]
+                front_wheel_steer_poly = node.front_wheel_.steer_polynomials_[-1]
+                rear_wheel_travel_poly = node.rear_wheel_.travel_polynomials_[-1]
+                rear_wheel_steer_poly = node.rear_wheel_.steer_polynomials_[-1]
+
+                front_speed = front_wheel_travel_poly.a_ * half_T**2 + front_wheel_travel_poly.b_ * half_T + front_wheel_travel_poly.c_
+                front_steer = front_wheel_steer_poly.a_ * half_T**2 + front_wheel_steer_poly.b_ * half_T + front_wheel_steer_poly.c_
+                rear_speed = rear_wheel_travel_poly.a_ * half_T**2 + rear_wheel_travel_poly.b_ * half_T + rear_wheel_travel_poly.c_
+                rear_steer = rear_wheel_steer_poly.a_ * half_T**2 + rear_wheel_steer_poly.b_ * half_T + rear_wheel_steer_poly.c_
+                vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                return vx, vy, w
+
             def computeCost(sample, node:GeneralizedBicycleModelNode, dist_weight, angle_weight):
                 dist_cost = (node.x_ - sample[0])**2 + (node.y_ - sample[1])**2 #+ ((node.x_ - self.goal_node_.x_)**2 + (node.y_ - self.goal_node_.y_)**2) * 0.5
-                current_to_sample_yaw = math.atan2(sample[1] - node.y_, sample[0] - node.x_)
-                last_node = self.nodes_[node.parent_idx_]
-                last_node_to_current_yaw = math.atan2(node.y_ - last_node.y_, node.x_ - last_node.x_)
-                angle_cost = abs(transformAngleTo2PiRange(current_to_sample_yaw) - transformAngleTo2PiRange(last_node_to_current_yaw))
+                vx, vy, w = calculateVelocity(node=node, period=self.T_)
+                theta_vel = math.atan2(vy, vx) + node.yaw_
+                theta_pos = math.atan2(sample[1] - node.y_, sample[0] - node.x_)
+                angle_cost = abs(transformAngleTo2PiRange(theta_vel) - transformAngleTo2PiRange(theta_pos))
                 cost = dist_cost*dist_weight + angle_cost*angle_weight
                 return cost
 
