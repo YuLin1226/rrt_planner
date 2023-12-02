@@ -63,7 +63,7 @@ class RRT:
         # Sample Parameters
         self.sample_range_x_ = [0, 15]
         self.sample_range_y_ = [0, 8]
-        self.prob_to_select_goal_as_sample_ = 50
+        self.prob_to_select_goal_as_sample_ = 15
 
         self.wheel_base_ = 0.8
         self.length_ = 1.0
@@ -71,24 +71,24 @@ class RRT:
         self.tolerance_ = 1
         self.goal_reached_ = False
         self.iteration_nums_ = 5000
-        self.travel_speed_num_candidate_ = 5
-        self.steer_angle_num_candidate_ = 10
+        self.travel_speed_num_candidate_ = 3
+        self.steer_angle_num_candidate_ = 9
 
         self.reachalbe_angle_ = np.deg2rad(45)
         self.dist_weight_ = 1
         self.angle_weight_ = 0
-        self.select_length_for_nearest_indices_ = 3
+        self.select_length_for_nearest_indices_ = 5
 
-        self.wheel_max_travel_speed_ = 0.47
+        self.wheel_max_travel_speed_ = 0.3
         self.wheel_min_travel_speed_ = 0.0
         self.wheel_max_travel_speed_inc_rate_ = 0.15
         self.wheel_min_travel_speed_inc_rate_ = -0.15
         self.wheel_max_steer_angel_ = np.deg2rad(90)
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
-        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(30)
-        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-30)
-        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(75)
-        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-75)
+        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(45)
+        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-45)
+        self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(90)
+        self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-90)
         self.T_ = 5
 
     def updateConfiguration(self, config):
@@ -926,7 +926,7 @@ class RRT:
 
         return False, last_node
 
-    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=100):
+    def computeNextNodePose(self, last_x:float, last_y:float, last_yaw:float, front_wheel:wheelInfo, rear_wheel:wheelInfo, T:float, num_interval=30):
         # Should we change this method to static one?
         "A node has 2 polynomial sets."
         x, y, yaw = last_x, last_y, last_yaw
@@ -1003,7 +1003,7 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/map.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/cluttered_env.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -1026,6 +1026,7 @@ def main2():
     # With Map Case.
     p = RRT()
     viz = Visualization()
+    viz.num_interval_ = 30
 
     map_server = makeMap()
     p.addViz(viz=viz)
@@ -1044,10 +1045,12 @@ def main2():
     viz.plotMap()
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
     viz.plotPath(nodes)
-    viz.vizOn()
-
+    
     if p.goal_reached_:
-        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="empty_environment.csv")
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="cluttered_env.csv")
+        viz.plotVehicle(node_lists=p.planned_trajectory_, length=p.length_, width=p.width_)
+        viz.markAnswerNodes(node_lists=p.planned_trajectory_)
+    viz.vizOn()
 
 if __name__ == '__main__' :
 
