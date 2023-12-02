@@ -5,8 +5,8 @@ import random
 import math
 import copy
 import numpy as np
-from bresenham import bresenham
 from pathlib import Path
+import cv2
 
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode, wheelInfo
 from generate_random_polynomial import Polynomial, PolynomialMethods
@@ -294,35 +294,33 @@ class RRT:
 
             def checkNodeCollision(current_node):
 
-                def checkCenterPostionCollision(x, y):
-                    x_grid, y_grid = self.map_server_.transformPositionToMapGrid(x, y)
-                    return self.map_server_.checkCollision(x_grid, y_grid)
+                def checkVehicleGeometryCollision(xs, ys, yaws, length=1.5, width=0.6):
 
-                def checkVehicleGeometryCollision(x, y, yaw, length=1.5, width=0.6):
-                    x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                    y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                    x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
-                    y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
-                    x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                    y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
-                    x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
-                    y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+                    def getVertices(center_x, center_y, yaw, half_length, half_width):
+                        x1 = center_x - half_length * math.cos(yaw) + half_width * math.sin(yaw)
+                        y1 = center_y - half_length * math.sin(yaw) - half_width * math.cos(yaw)
+                        x2 = center_x + half_length * math.cos(yaw) + half_width * math.sin(yaw)
+                        y2 = center_y + half_length * math.sin(yaw) - half_width * math.cos(yaw)
+                        x3 = center_x + half_length * math.cos(yaw) - half_width * math.sin(yaw)
+                        y3 = center_y + half_length * math.sin(yaw) + half_width * math.cos(yaw)
+                        x4 = center_x - half_length * math.cos(yaw) - half_width * math.sin(yaw)
+                        y4 = center_y - half_length * math.sin(yaw) + half_width * math.cos(yaw)
+                        x1, y1 = self.map_server_.transformPositionToMapGrid(x=x1, y=y1)
+                        x2, y2 = self.map_server_.transformPositionToMapGrid(x=x2, y=y2)
+                        x3, y3 = self.map_server_.transformPositionToMapGrid(x=x3, y=y3)
+                        x4, y4 = self.map_server_.transformPositionToMapGrid(x=x4, y=y4)
+                        return np.array([[x1, y1], [x2, y2], [x3, y3], [x4, y4]])
                     
-                    x1_grid, y1_grid = self.map_server_.transformPositionToMapGrid(x1, y1)
-                    x2_grid, y2_grid = self.map_server_.transformPositionToMapGrid(x2, y2)
-                    x3_grid, y3_grid = self.map_server_.transformPositionToMapGrid(x3, y3)
-                    x4_grid, y4_grid = self.map_server_.transformPositionToMapGrid(x4, y4)
-                    
-                    contour = []
-                    contour = contour + list(bresenham(x1_grid, y1_grid, x2_grid, y2_grid))
-                    contour = contour + list(bresenham(x2_grid, y2_grid, x3_grid, y3_grid))
-                    contour = contour + list(bresenham(x3_grid, y3_grid, x4_grid, y4_grid))
-                    contour = contour + list(bresenham(x4_grid, y4_grid, x1_grid, y1_grid))
-                    for x_grid, y_grid in contour:
-                        if self.map_server_.checkCollision(x_grid, y_grid):
-                            return True
-                    return False
-                    
+                    init_map_area = np.sum(self.map_server_.map_)
+                    local_map = copy.deepcopy(self.map_server_.map_)
+                    for x, y, yaw in zip(xs, ys, yaws):
+                        vertices = getVertices(center_x=x, center_y=y, yaw=yaw, half_length=length/2, half_width=width/2)
+                        cv2.fillPoly(local_map, [vertices], color=255)
+                    covered_map_area = np.sum(local_map)
+                    if init_map_area == covered_map_area:
+                        return False
+                    return True
+                        
                 def getTraversedPoses(from_node:GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode, num_interval=5):
                     x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
                     half_T = self.T_ / 2
@@ -353,20 +351,9 @@ class RRT:
                     return xs, ys, yaws
 
                 last_node = self.nodes_[current_node.parent_idx_]
-                # # step1 看current_node中心點是否黑色區域
-                # if checkCenterPostionCollision(current_node.x_, current_node.y_):
-                #     return True
-                # # step2 看current_node車輪廓是否黑色區域（利用Bresenham方法）
-                # if checkVehicleGeometryCollision(current_node.x_, current_node.y_, current_node.yaw_, length=self.length_, width=self.width_):
-                #     return True
-                
-                # step3 看插值點中心是否黑色區域＆車輪廓是否黑色區域（插值點數量不用太多）
                 xs, ys, yaws = getTraversedPoses(last_node, current_node, num_interval=5)
-                for x, y, yaw in zip(xs, ys, yaws):
-                    if checkCenterPostionCollision(x, y):
-                        return True
-                    if checkVehicleGeometryCollision(x, y, yaw, length=self.length_, width=self.width_):
-                        return True
+                if checkVehicleGeometryCollision(xs=xs, ys=ys, yaws=yaws, length=self.length_, width=self.width_):
+                    return True
                 return False
 
             def transformAngleTo2PiRange(angle):
