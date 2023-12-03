@@ -309,7 +309,7 @@ class RRT:
                         x2, y2 = self.map_server_.transformPositionToMapGrid(x=x2, y=y2)
                         x3, y3 = self.map_server_.transformPositionToMapGrid(x=x3, y=y3)
                         x4, y4 = self.map_server_.transformPositionToMapGrid(x=x4, y=y4)
-                        return np.array([[x1, y1], [x2, y2], [x3, y3], [x4, y4]])
+                        return np.array([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], dtype="int64")
                     
                     init_map_area = np.sum(self.map_server_.map_)
                     local_map = copy.deepcopy(self.map_server_.map_)
