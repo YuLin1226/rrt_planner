@@ -729,8 +729,7 @@ class RRT:
             switch_candidates = []
             for travel_polynomials in travel_polynomials_candidates:
                 front_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
-                negative_steer_polynomials = PolynomialMethods.negativePolynomials(steer_polynomials)
-                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=negative_steer_polynomials)
+                rear_wheel = wheelInfo(travel_polynomials=travel_polynomials, steer_polynomials=steer_polynomials)
 
                 x, y, yaw = self.computeNextNodePose(
                     last_x=last_node.x_, 
