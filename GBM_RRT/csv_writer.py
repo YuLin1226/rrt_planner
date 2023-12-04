@@ -7,7 +7,7 @@ class Writer:
         with open(file_name, 'w', newline='') as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(
-                ['X', 'Y', 'YAW', 'TimeStamp', 'Motion_Mode',
+                ['X', 'Y', 'YAW', 'TimeStamp', 'Motion_Mode', 'Parent_Idx',
                  'FW_speed_poly_1_a', 'FW_speed_poly_1_b', 'FW_speed_poly_1_c',
                  'FW_speed_poly_2_a', 'FW_speed_poly_2_b', 'FW_speed_poly_2_c',
                  'FW_steer_poly_1_a', 'FW_steer_poly_1_b', 'FW_steer_poly_1_c',
@@ -18,12 +18,17 @@ class Writer:
                  'RW_steer_poly_2_a', 'RW_steer_poly_2_b', 'RW_steer_poly_2_c'])
 
             for node in trajectory:
+                if node.parent_idx_ is None:
+                    parent_idx = -1
+                else:
+                    parent_idx = node.parent_idx_
                 writer.writerow([ 
                     node.x_, 
                     node.y_,
                     node.yaw_,
                     node.time_stamp_,
                     node.motion_mode_,
+                    parent_idx,
                     node.front_wheel_.travel_polynomials_[0].a_,
                     node.front_wheel_.travel_polynomials_[0].b_,
                     node.front_wheel_.travel_polynomials_[0].c_,
