@@ -247,9 +247,13 @@ class Visualization:
         
         start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
         goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
-        circle_size = 2.5 if not self.show_on_map_ else 100
-        self.ax.plot(start_x, start_y, "og")
-        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="orange")
+        # Plot start node as a circle
+        start_circle_size = 1 if not self.show_on_map_ else 10
+        start_circle = plt.Circle((start_x, start_y), start_circle_size, fill=True, color="grey")
+        self.ax.add_patch(start_circle)
+        # Plot goal node as a circle
+        goal_circle_size = 2.5 if not self.show_on_map_ else 100
+        goal_circle = plt.Circle((goal_x, goal_y), goal_circle_size, fill=True, color="orange")
         self.ax.add_patch(goal_circle)
 
     def pointsToShowOnMapOperation(self, x, y):
