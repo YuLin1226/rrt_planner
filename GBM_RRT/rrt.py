@@ -1004,7 +1004,7 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap(file_name:str) -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(file_name=f"{BASE}/"+file_name, offset=[0, 0], resolution=0.01)
+    map_server.loadMapImage(file_name=f"{BASE}/"+file_name+".png", offset=[0, 0], resolution=0.01)
     return map_server
 
 def main1():
@@ -1024,7 +1024,7 @@ def main1():
     viz.vizOn()
 
 def main2():
-    file_name = "cluttered_env.png"
+    file_name = "cluttered_env"
     # With Map Case.
     p = RRT()
     viz = Visualization()
