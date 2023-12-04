@@ -180,7 +180,7 @@ def computeCurvatureOfNode(node:Node, wheel_base=1):
 
 def plotCurvature(full_trajectory_nodes):
     
-    _, ax = plt.subplots()
+    _, ax = plt.subplots(figsize=(10, 6))
     time_list = list()
     curvature_list = list()
     for node in full_trajectory_nodes:
@@ -190,11 +190,20 @@ def plotCurvature(full_trajectory_nodes):
             continue
         time_list.append(t)
         curvature_list.append(k)
-    ax.plot(time_list, curvature_list, 'k-')
+    k_line, = ax.plot(time_list, curvature_list, 'k-', label='Curvature')
     ax.plot(time_list, curvature_list, 'k.')
     ax.set_xlabel("Time(s)")
     ax.set_ylabel("Curvature")
     ax.set_title("$G_2$ Analysis of The Path")
+    
+    ax2 = ax.twinx()
+    ax2.set_ylabel('Curvature (Enlarged)')
+    zoom_in_k_line, = ax2.plot(time_list, curvature_list, 'b-', label='Curvature within an enlarged domain')
+    ax2.plot(time_list, curvature_list, 'b.')
+    ax2.set_ylim(-0.5, 10)
+
+    lines = [k_line, zoom_in_k_line]
+    ax.legend(lines, [line.get_label() for line in lines], loc='upper right', bbox_to_anchor=(0.98, 0.98))
     
 def plotCommands(full_trajectory_nodes: list[Node]):
 
@@ -217,7 +226,7 @@ def plotCommands(full_trajectory_nodes: list[Node]):
         theta_f_list.append(theta_f)
         theta_r_list.append(theta_r)
         
-    _, ax1 = plt.subplots()
+    _, ax1 = plt.subplots(figsize=(10, 6))
 
     ax1.set_xlabel('Time(s)')
     ax1.set_ylabel('Wheel Velocity (m)')
