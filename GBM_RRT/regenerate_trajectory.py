@@ -18,6 +18,36 @@ BASE = Path(__file__).resolve().parents[0]
 
 
 def generateRRTNodesFromCSV(file_name:str) -> list[GeneralizedBicycleModelNode]:
+
+    def retrieveNodesFromCSV(file_name:str):
+        node_lists = []
+        with open(file_name, newline='') as csvfile:
+            rows = csv.reader(csvfile)
+            skip_first = True
+            for row in rows:
+                if skip_first:
+                    skip_first = False
+                    continue
+                node = []
+                for i, element in enumerate(row):    
+                    if i == 4:
+                        # node[4] is mode type, which is a string.
+                        node.append(element)
+                    else:
+                        node.append(float(element))
+                node_lists.append(node)
+        return node_lists
+
+    def makeNode(x, y, yaw, time_stamp, mode, parent_idx,
+                 front_wheel_speed_poly_1, front_wheel_speed_poly_2,
+                 front_wheel_steer_poly_1, front_wheel_steer_poly_2,
+                 rear_wheel_speed_poly_1, rear_wheel_speed_poly_2,
+                 rear_wheel_steer_poly_1, rear_wheel_steer_poly_2)->GeneralizedBicycleModelNode:
+        front_wheel_info = wheelInfo(travel_polynomials=[Polynomial(front_wheel_speed_poly_1[0], front_wheel_speed_poly_1[1], front_wheel_speed_poly_1[2]), Polynomial(front_wheel_speed_poly_2[0], front_wheel_speed_poly_2[1], front_wheel_speed_poly_2[2])],
+                                     steer_polynomials=[Polynomial(front_wheel_steer_poly_1[0], front_wheel_steer_poly_1[1], front_wheel_steer_poly_1[2]), Polynomial(front_wheel_steer_poly_2[0], front_wheel_steer_poly_2[1], front_wheel_steer_poly_2[2])])
+        rear_wheel_info = wheelInfo(travel_polynomials=[Polynomial(rear_wheel_speed_poly_1[0], rear_wheel_speed_poly_1[1], rear_wheel_speed_poly_1[2]), Polynomial(rear_wheel_speed_poly_2[0], rear_wheel_speed_poly_2[1], rear_wheel_speed_poly_2[2])],
+                                     steer_polynomials=[Polynomial(rear_wheel_steer_poly_1[0], rear_wheel_steer_poly_1[1], rear_wheel_steer_poly_1[2]), Polynomial(rear_wheel_steer_poly_2[0], rear_wheel_steer_poly_2[1], rear_wheel_steer_poly_2[2])])
+        return GeneralizedBicycleModelNode(front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp, x=x, y=y, yaw=yaw, motion_mode=mode, parent_idx=parent_idx)
     pass
 
 def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
