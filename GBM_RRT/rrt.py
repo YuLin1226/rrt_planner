@@ -963,12 +963,14 @@ class RRT:
         
         node = self.nodes_[-1]
         parent_idx = node.parent_idx_
+        
         while parent_idx is not None:
-
             self.planned_trajectory_.append(node)
             node = self.nodes_[parent_idx]
             parent_idx = node.parent_idx_
         
+        # append start node
+        self.planned_trajectory_.append(node)
         self.planned_trajectory_.reverse()
 
     
@@ -1002,7 +1004,7 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/cluttered_env.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/empty_env.png", [0, 0], 0.01)
     return map_server
 
 def main1():
@@ -1046,7 +1048,8 @@ def main2():
     viz.plotPath(nodes)
     
     if p.goal_reached_:
-        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="cluttered_env.csv")
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="empty_env.csv")
+        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="full_nodes_empty_env.csv")
         viz.plotVehicle(node_lists=p.planned_trajectory_, length=p.length_, width=p.width_)
         viz.markAnswerNodes(node_lists=p.planned_trajectory_)
     viz.vizOn()
