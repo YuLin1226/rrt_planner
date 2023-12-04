@@ -29,7 +29,7 @@ class Visualization:
     def plotPath(self, node_lists):
 
         for to_node in node_lists:
-            if to_node.parent_idx_ == None:
+            if to_node.parent_idx_ is None or to_node.parent_idx_ == -1:
                 continue
             from_node = node_lists[to_node.parent_idx_]
 
