@@ -1002,9 +1002,9 @@ def makeGoalNode(x=15.18, y=8.18, yaw=0) -> GeneralizedBicycleModelNode:
         front_wheel=front_wheel_info, rear_wheel=rear_wheel_info, time_stamp=time_stamp,
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
-def makeMap() -> MapServer:
+def makeMap(file_name:str) -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/empty_env.png", [0, 0], 0.01)
+    map_server.loadMapImage(file_name=f"{BASE}/"+file_name, offset=[0, 0], resolution=0.01)
     return map_server
 
 def main1():
@@ -1024,12 +1024,13 @@ def main1():
     viz.vizOn()
 
 def main2():
+    file_name = "cluttered_env.png"
     # With Map Case.
     p = RRT()
     viz = Visualization()
     viz.num_interval_ = 30
 
-    map_server = makeMap()
+    map_server = makeMap(file_name=file_name)
     p.addViz(viz=viz)
     p.addMapServer(map_server=map_server)
     viz.addMapServer(map_server=map_server)
@@ -1048,8 +1049,8 @@ def main2():
     viz.plotPath(nodes)
     
     if p.goal_reached_:
-        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name="empty_env.csv")
-        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="full_nodes_empty_env.csv")
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name=file_name)
+        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="full_nodes_"+file_name)
         viz.plotVehicle(node_lists=p.planned_trajectory_, length=p.length_, width=p.width_)
         viz.markAnswerNodes(node_lists=p.planned_trajectory_)
     viz.vizOn()
