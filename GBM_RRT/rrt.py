@@ -1049,8 +1049,8 @@ def main2():
     viz.plotPath(nodes)
     
     if p.goal_reached_:
-        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name=file_name)
-        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="full_nodes_"+file_name)
+        Writer.saveTrajectoryAsCSV(trajectory=p.planned_trajectory_, file_name=file_name+".csv")
+        Writer.saveTrajectoryAsCSV(trajectory=nodes, file_name="full_nodes_"+file_name+".csv")
         viz.plotVehicle(node_lists=p.planned_trajectory_, length=p.length_, width=p.width_)
         viz.markAnswerNodes(node_lists=p.planned_trajectory_)
     viz.vizOn()
