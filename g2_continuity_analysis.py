@@ -79,14 +79,14 @@ def interpolateNodesToGetFullTrajectory(nodes_from_csv, num_interval=10, wheel_b
     for i, node_from_csv in enumerate(nodes_from_csv):
         if i == 0:
             continue
-        front_wheel_travel_poly_1 = Polynomial(node_from_csv[5], node_from_csv[6], node_from_csv[7])
-        front_wheel_travel_poly_2 = Polynomial(node_from_csv[8], node_from_csv[9], node_from_csv[10])
-        front_wheel_steer_poly_1 = Polynomial(node_from_csv[11], node_from_csv[12], node_from_csv[13])
-        front_wheel_steer_poly_2 = Polynomial(node_from_csv[14], node_from_csv[15], node_from_csv[16])
-        rear_wheel_travel_poly_1 = Polynomial(node_from_csv[17], node_from_csv[18], node_from_csv[19])
-        rear_wheel_travel_poly_2 = Polynomial(node_from_csv[20], node_from_csv[21], node_from_csv[22])
-        rear_wheel_steer_poly_1 = Polynomial(node_from_csv[23], node_from_csv[24], node_from_csv[25])
-        rear_wheel_steer_poly_2 = Polynomial(node_from_csv[26], node_from_csv[27], node_from_csv[28])
+        front_wheel_travel_poly_1 = Polynomial(node_from_csv[6], node_from_csv[7], node_from_csv[8])
+        front_wheel_travel_poly_2 = Polynomial(node_from_csv[9], node_from_csv[10], node_from_csv[11])
+        front_wheel_steer_poly_1 = Polynomial(node_from_csv[12], node_from_csv[13], node_from_csv[14])
+        front_wheel_steer_poly_2 = Polynomial(node_from_csv[15], node_from_csv[16], node_from_csv[17])
+        rear_wheel_travel_poly_1 = Polynomial(node_from_csv[18], node_from_csv[19], node_from_csv[20])
+        rear_wheel_travel_poly_2 = Polynomial(node_from_csv[21], node_from_csv[22], node_from_csv[23])
+        rear_wheel_steer_poly_1 = Polynomial(node_from_csv[24], node_from_csv[25], node_from_csv[26])
+        rear_wheel_steer_poly_2 = Polynomial(node_from_csv[27], node_from_csv[28], node_from_csv[29])
         last_node_from_csv = nodes_from_csv[i-1]
         time_start = last_node_from_csv[3]
         time_end = node_from_csv[3]
@@ -239,7 +239,7 @@ if __name__ == '__main__':
 
     seterr(all='raise')
     num_interval=30
-    nodes_from_csv = retrieveNodesFromCSV(file_name="empty_environment.csv")
+    nodes_from_csv = retrieveNodesFromCSV(file_name="cluttered_env.csv")
     full_trajectory_nodes = interpolateNodesToGetFullTrajectory(nodes_from_csv=nodes_from_csv, num_interval=num_interval)
     plotCurvature(full_trajectory_nodes=full_trajectory_nodes)
     plotCommands(full_trajectory_nodes=full_trajectory_nodes)
