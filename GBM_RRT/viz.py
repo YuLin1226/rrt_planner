@@ -25,6 +25,9 @@ class Visualization:
             y_bound, x_bound = np.shape(self.map_server_.map_)
             self.ax.set_xlim(0, x_bound)
             self.ax.set_ylim(0, y_bound)
+            self.ax.set_xlabel("X")
+            self.ax.set_ylabel("Y")
+            self.ax.set_title(f"Unit: {self.map_server_.res_} m")
 
     def plotPath(self, node_lists):
 
