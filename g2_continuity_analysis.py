@@ -196,14 +196,15 @@ def plotCurvature(full_trajectory_nodes):
     ax.set_ylabel("Curvature(m$^{-1}$)")
     ax.set_title("$G_2$ Analysis of The Path")
     
-    # ax2 = ax.twinx()
-    # ax2.set_ylabel('Curvature (Enlarged)')
-    # zoom_in_k_line, = ax2.plot(time_list, curvature_list, 'b-', label='Curvature within an enlarged domain')
-    # ax2.plot(time_list, curvature_list, 'b.')
-    # ax2.set_ylim(-0.5, 10)
+    ax2 = ax.twinx()
+    ax2.set_ylabel('Curvature - Specified Range(m$^{-1}$)', color='b')
+    zoom_in_k_line, = ax2.plot(time_list, curvature_list, 'b-', label='Curvature - Specified Range')
+    ax2.plot(time_list, curvature_list, 'b.')
+    ax2.tick_params('y', colors='b')
+    ax2.set_ylim(-0.5, 10)
 
-    # lines = [k_line, zoom_in_k_line]
-    # ax.legend(lines, [line.get_label() for line in lines], loc='upper right', bbox_to_anchor=(0.98, 0.98))
+    lines = [k_line, zoom_in_k_line]
+    ax.legend(lines, [line.get_label() for line in lines], loc='upper right', bbox_to_anchor=(0.98, 0.98))
     
 def plotCommands(full_trajectory_nodes: list[Node]):
 
