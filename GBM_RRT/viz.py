@@ -6,7 +6,7 @@ from map_server import MapServer
 
 class Visualization:
     def __init__(self) -> None:
-        self.fig, self.ax = plt.subplots()
+        self.fig, self.ax = plt.subplots(figsize=(10, 6))
         self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
         self.T_ = 5
         self.num_interval_ = 100
