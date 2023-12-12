@@ -36,6 +36,8 @@ class RRT:
         self.iteration_nums_ = 5000
         self.travel_speed_num_candidate_ = 5
         self.steer_angle_num_candidate_ = 10
+        self.front_travel_speed_num_candidate_ = 5
+        self.rear_travel_speed_num_candidate_ = 5
 
         self.dist_weight_ = 1
         self.angle_weight_ = 0
@@ -47,8 +49,8 @@ class RRT:
         self.wheel_min_travel_speed_inc_rate_ = -0.075
         self.wheel_max_steer_angel_ = np.deg2rad(90)
         self.wheel_min_steer_angel_ = np.deg2rad(-90)
-        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(5)
-        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-5)
+        self.wheel_max_steer_angel_inc_rate_ = np.deg2rad(2.5)
+        self.wheel_min_steer_angel_inc_rate_ = np.deg2rad(-2.5)
         self.wheel_max_steer_angel_for_ackermann_ = np.deg2rad(75)
         self.wheel_min_steer_angel_for_ackermann_ = np.deg2rad(-75)
         self.T_ = 5
@@ -198,7 +200,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.travel_speed_num_candidate_
+            num_candidate=self.front_travel_speed_num_candidate_
         )
         rear_travel_polynomials_candidates = PolynomialMethods.makePolynomialCandidates(
             a0=last_node.rear_wheel_.travel_polynomials_[-1].a_,
@@ -209,7 +211,7 @@ class RRT:
             df_max=self.wheel_max_travel_speed_inc_rate_,
             df_min=self.wheel_min_travel_speed_inc_rate_,
             T=self.T_,
-            num_candidate=self.travel_speed_num_candidate_
+            num_candidate=self.rear_travel_speed_num_candidate_
         )
 
         differential_steer_polynomial = generateDifferentialSteerPolynomial(last_node.front_wheel_.steer_polynomials_[-1], self.T_ / 2)
@@ -580,28 +582,87 @@ def makeStartNode(x=0, y=0, yaw=0) -> GeneralizedBicycleModelNode:
         x=x, y=y, yaw=yaw, motion_mode="None", parent_idx=None)
 
 def main1():
-    p = RRT()
-    viz = Visualization()
 
-    T = 10
-    wheel_base = 0.4
+    def motionPrimitive_Differential():
+        p = RRT()
+        viz = Visualization()
 
-    p.T_ = T
-    viz.T_ = T
-    p.wheel_base_ = wheel_base
-    viz.wheel_base_ = wheel_base
+        T = 20
+        wheel_base = 0.8
+
+        p.T_ = T
+        viz.T_ = T
+        p.wheel_base_ = wheel_base
+        viz.wheel_base_ = wheel_base
+
+        p.front_travel_speed_num_candidate_ = 5
+        p.rear_travel_speed_num_candidate_ = 1
+        start_node = makeStartNode()
+        n1 = p.makeMotionPrimitive(init_node=start_node, motion_mode='differential')
+        p.front_travel_speed_num_candidate_ = 1
+        p.rear_travel_speed_num_candidate_ = 5
+        start_node = makeStartNode()
+        n2 = p.makeMotionPrimitive(init_node=start_node, motion_mode='differential')
+        nodes = n1 + n2
+        viz.plotPath(nodes)
+        viz.plotVehicle(node_lists=nodes, length=1, width=0.6)
+        # viz.plotSteerPolynomial(node=nodes[3])
+        # viz.plotSpeedPolynomial(node=nodes[3])
+        viz.vizOn(title="Differential Drive Motions")
+
+    def motionPrimitive_Crab():
+
+        p = RRT()
+        viz = Visualization()
+
+        T = 20
+        wheel_base = 0.8
+
+        p.T_ = T
+        viz.T_ = T
+        p.wheel_base_ = wheel_base
+        viz.wheel_base_ = wheel_base
+        
+        p.travel_speed_num_candidate_ = 1
+        p.steer_angle_num_candidate_ = 11
+
+        start_node = makeStartNode()
+        nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='crab')
     
-    p.travel_speed_num_candidate_ = 3
-    p.steer_angle_num_candidate_ = 11
+        viz.plotPath(nodes)
+        viz.plotVehicle(node_lists=nodes, length=1, width=0.6)
+        # viz.plotSteerPolynomial(node=nodes[3])
+        # viz.plotSpeedPolynomial(node=nodes[3])
+        viz.vizOn(title="Crab Motions")
 
-    start_node = makeStartNode()
-    nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='differential')
-    viz.plotPath(nodes)
-    viz.plotVehicle(node_lists=nodes, length=0.6, width=0.3)
-    # viz.plotSteerPolynomial(node=nodes[3])
-    # viz.plotSpeedPolynomial(node=nodes[3])
-    viz.vizOn()
+    def motionPrimitive_Tangential():
 
+        p = RRT()
+        viz = Visualization()
+
+        T = 20
+        wheel_base = 0.8
+
+        p.T_ = T
+        viz.T_ = T
+        p.wheel_base_ = wheel_base
+        viz.wheel_base_ = wheel_base
+        
+        p.travel_speed_num_candidate_ = 1
+        p.steer_angle_num_candidate_ = 11
+
+        start_node = makeStartNode()
+        nodes = p.makeMotionPrimitive(init_node=start_node, motion_mode='ackermann')
+    
+        viz.plotPath(nodes)
+        viz.plotVehicle(node_lists=nodes, length=1, width=0.6)
+        # viz.plotSteerPolynomial(node=nodes[3])
+        # viz.plotSpeedPolynomial(node=nodes[3])
+        viz.vizOn(title="Tangentail Motions")
+
+    motionPrimitive_Differential()
+    motionPrimitive_Crab()
+    motionPrimitive_Tangential()
 
 if __name__ == '__main__' :
 

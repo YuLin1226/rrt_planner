@@ -6,7 +6,7 @@ from map_server import MapServer
 
 class Visualization:
     def __init__(self) -> None:
-        self.fig, self.ax = plt.subplots()
+        self.fig, self.ax = plt.subplots(figsize=(10, 6))
         self.gbm_ = GeneralBicycleModel(0.5,0,-0.5,0)
         self.T_ = 5
         self.num_interval_ = 100
@@ -234,10 +234,13 @@ class Visualization:
         
         self.ax.plot(xs, ys, linestyle = line_style, color=viz_type)
 
-    def vizOn(self):
+    def vizOn(self, title="Crab Motions"):
         if self.show_on_map_:
             self.ax.set_xlim(xmin=0, xmax=np.shape(self.map_server_.map_)[1])
             self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
+        self.ax.set_xlabel("X(m)")
+        self.ax.set_ylabel("Y(m)")
+        self.ax.set_title(title)
         plt.grid()
         plt.show()
 
