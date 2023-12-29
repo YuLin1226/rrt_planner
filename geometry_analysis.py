@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 import csv
 from viz import CircleShapedViz, TangentialViz, CarlikeViz, CrabViz
 
-
 class Node:
     def __init__(self, x, y, yaw, parent_idx, level) -> None:
         self.x_ = x
@@ -260,20 +259,23 @@ def main1():
     # circle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     # circle_viz.vizOn()
 
-    tangential_viz = TangentialViz(length=1, width=0.6, color='blue')
-    tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
-    tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
-    tangential_viz.vizOn()
+    fig, _ = plt.subplots(figsize=(10, 6))
 
-    carlike_viz = CarlikeViz(length=1, width=0.6, wheel_base=0.6, color='grey')
+    crab_viz = CrabViz(fig=fig, length=1, width=0.6, color='green')
+    crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # crab_viz.setTitle(title='Covered area by GBM with CRAB mode.')
+    # crab_viz.vizOn()
+
+    tangential_viz = TangentialViz(fig=fig, length=1, width=0.6, color='blue')
+    tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
+    # tangential_viz.vizOn()
+
+    carlike_viz = CarlikeViz(fig=fig, length=1, width=0.6, wheel_base=0.6, color='grey')
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
-    carlike_viz.setTitle(title='Covered area by normal CAR-LIKE robots.')
+    carlike_viz.setTitle(title='Covered area by different motion modes.')
     carlike_viz.vizOn()
 
-    crab_viz = CrabViz(length=1, width=0.6, color='green')
-    crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
-    crab_viz.setTitle(title='Covered area by GBM with CRAB mode.')
-    crab_viz.vizOn()
 
 if __name__ == '__main__':
 

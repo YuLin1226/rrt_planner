@@ -4,33 +4,61 @@ from __future__ import annotations
 import math
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+from matplotlib.lines import Line2D
 
 class Viz:
 
+    def __init__(self, fig) -> None:
+        self.fig_ = fig
+
     def plotVehicle(self, xs:list[float], ys:list[float], yaws:list[float]):
         # this is a basic method.
-        fig = plt.gcf()
-        ax = fig.gca()
-        ax.plot(xs, ys, 'r-')
+        self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
+        line = ax.plot(xs, ys, 'r-')
+        
+
+        # lines = [vf_line, vr_line, theta_f_line, theta_r_line]
+        # ax1.legend(lines, [line.get_label() for line in lines], loc='lower right', bbox_to_anchor=(0.98, 0.02))
+        # # ax1.legend(lines, [line.get_label() for line in lines], loc='upper left', bbox_to_anchor=(0.02, 0.98))
+        ax.legend()
+
 
     def setTitle(self, title='title'):
-        fig = plt.gcf()
-        ax = fig.gca()
+        self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
         ax.set_title(title)
 
     def vizOn(self):
+        self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
+        ax.set_xlabel("X(m)")
+        ax.set_ylabel("Y(m)")
+
+        labels = ['Planned Path', 'Movement of Crab Mode', 'Movement of Tangential Mode', 'Movement of Car-like Robots']
+
+        # Adding legend with custom labels and colors
+        legend_labels = [
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='grey', markersize=10),
+        ]
+
+        ax.legend(legend_labels, labels, loc='lower right')
+        ax.grid(True)
         plt.show()
 
 class CircleShapedViz(Viz):
 
-    def __init__(self, circle_radius, color='green') -> None:
-        super().__init__()
+    def __init__(self, fig, circle_radius, color='green') -> None:
+        super().__init__(fig=fig)
         self.circle_radius_ = circle_radius
         self.color_ = color
 
     def plotVehicle(self, xs: list[float], ys: list[float], yaws: list[float]):
-        fig = plt.gcf()
-        ax = fig.gca()
+        # self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
         for x, y in zip(xs, ys):
             circle = patches.Circle((x, y), self.circle_radius_, color=self.color_)
             ax.add_patch(circle)
@@ -38,8 +66,8 @@ class CircleShapedViz(Viz):
     
 class TangentialViz(Viz):
 
-    def __init__(self, length, width, color='blue') -> None:
-        super().__init__()
+    def __init__(self, fig, length, width, color='blue') -> None:
+        super().__init__(fig=fig)
         self.length_ = length
         self.width_ = width
         self.color_ = color
@@ -58,8 +86,8 @@ class TangentialViz(Viz):
             polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
             return polygon
 
-        fig = plt.gcf()
-        ax = fig.gca()
+        # self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
         for x, y, yaw in zip(xs, ys, yaws):
             polygon = makePolygon(center_x=x, center_y=y, yaw=yaw, half_length=self.length_/2, half_width=self.width_/2, color=self.color_)
             ax.add_patch(polygon)
@@ -67,8 +95,8 @@ class TangentialViz(Viz):
 
 class CarlikeViz(Viz):
 
-    def __init__(self, length, width, wheel_base, color='yellow') -> None:
-        super().__init__()
+    def __init__(self, fig, length, width, wheel_base, color='yellow') -> None:
+        super().__init__(fig=fig)
         self.length_ = length
         self.width_ = width
         self.color_ = color
@@ -92,8 +120,8 @@ class CarlikeViz(Viz):
             polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
             return polygon
 
-        fig = plt.gcf()
-        ax = fig.gca()
+        # self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
         for x, y, yaw in zip(xs, ys, yaws):
             polygon = makePolygon(rear_wheel_x=x, rear_wheel_y=y, yaw=yaw, half_length=self.length_/2, half_width=self.width_/2, wheel_base=self.wheel_base_, color=self.color_)
             ax.add_patch(polygon)
@@ -101,8 +129,8 @@ class CarlikeViz(Viz):
     
 class CrabViz(Viz):
 
-    def __init__(self, length, width, color='green') -> None:
-        super().__init__()
+    def __init__(self, fig, length, width, color='green') -> None:
+        super().__init__(fig=fig)
         self.length_ = length
         self.width_ = width
         self.color_ = color
@@ -122,8 +150,8 @@ class CrabViz(Viz):
             polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
             return polygon
 
-        fig = plt.gcf()
-        ax = fig.gca()
+        # self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
         init_yaw = yaws[0]
         for x, y, yaw in zip(xs, ys, yaws):
             polygon = makePolygon(center_x=x, center_y=y, yaw=init_yaw, half_length=self.length_/2, half_width=self.width_/2, color=self.color_)
