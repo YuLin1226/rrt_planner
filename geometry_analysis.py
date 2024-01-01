@@ -339,20 +339,27 @@ def main1():
     # circle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     # circle_viz.vizOn()
 
+    length = 1.0
+    width = 0.6
+    wheel_base = 0.8
+
     fig, _ = plt.subplots(figsize=(7, 6))
 
-    crab_viz = CrabViz(fig=fig, length=1.0, width=0.6, color='green')
+    crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
     crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    crab_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Crab')
     # crab_viz.setTitle(title='Covered area by GBM with CRAB mode.')
     # crab_viz.vizOn()
 
-    tangential_viz = TangentialViz(fig=fig, length=1.0, width=0.6, color='blue')
+    tangential_viz = TangentialViz(fig=fig, length=length, width=width, color='blue')
     tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    tangential_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Tangential')
     # tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
     # tangential_viz.vizOn()
 
-    carlike_viz = CarlikeViz(fig=fig, length=1.0, width=0.6, wheel_base=0.6, color='grey')
+    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='grey')
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    carlike_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Carlike')
     carlike_viz.setTitle(title='Covered area by different motion modes.')
     carlike_viz.vizOn()
 
