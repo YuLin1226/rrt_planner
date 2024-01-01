@@ -7,6 +7,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 import csv
+import cv2
 from viz import CircleShapedViz, TangentialViz, CarlikeViz, CrabViz
 
 class Node:
@@ -246,7 +247,82 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
             
     return xs, ys, yaws
 
+def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:float, wheel_base:float, mode:str, resolution=0.01):
 
+    def makeVehiclePolygonVertices(x:float, y:float, yaw:float, length:float, width:float, wheel_base:float, mode:str):
+
+        def makeCrabPolygonVertices(x:float, y:float, yaw:float, length:float, width:float):
+            half_length = length / 2
+            half_width = width / 2
+            x1 = x - half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y1 = y - half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x2 = x + half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y2 = y + half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x3 = x + half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y3 = y + half_length * math.sin(yaw) + half_width * math.cos(yaw)
+            x4 = x - half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y4 = y - half_length * math.sin(yaw) + half_width * math.cos(yaw)
+            return [x1, x2, x3, x4], [y1, y2, y3, y4]
+
+        def makeTangentialPolygonVertices(x:float, y:float, yaw:float, length:float, width:float):
+            
+            half_length = length / 2
+            half_width = width / 2
+            x1 = x - half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y1 = y - half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x2 = x + half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y2 = y + half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x3 = x + half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y3 = y + half_length * math.sin(yaw) + half_width * math.cos(yaw)
+            x4 = x - half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y4 = y - half_length * math.sin(yaw) + half_width * math.cos(yaw)
+            return [x1, x2, x3, x4], [y1, y2, y3, y4]
+
+        def makeCarlikePolygonVertices(x:float, y:float, yaw:float, length:float, width:float, wheel_base:float):
+            
+            half_length = length / 2
+            half_width = width / 2
+            lf = half_length + wheel_base / 2
+            lr = half_length - wheel_base / 2
+            x1 = x - lr * math.cos(yaw) + half_width * math.sin(yaw)
+            y1 = y - lr * math.sin(yaw) - half_width * math.cos(yaw)
+            x2 = x + lf * math.cos(yaw) + half_width * math.sin(yaw)
+            y2 = y + lf * math.sin(yaw) - half_width * math.cos(yaw)
+            x3 = x + lf * math.cos(yaw) - half_width * math.sin(yaw)
+            y3 = y + lf * math.sin(yaw) + half_width * math.cos(yaw)
+            x4 = x - lr * math.cos(yaw) - half_width * math.sin(yaw)
+            y4 = y - lr * math.sin(yaw) + half_width * math.cos(yaw)
+            return [x1, x2, x3, x4], [y1, y2, y3, y4]
+
+        if mode == 'Crab':
+            vertices_x, vertices_y = makeCrabPolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width)
+        elif mode == 'Tangential':
+            vertices_x, vertices_y = makeTangentialPolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width)
+        elif mode == 'Carlike':
+            vertices_x, vertices_y = makeCarlikePolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base)
+        else:
+            print("Mode Error, unable to make polygon vertices.")
+            return [], []
+
+        return vertices_x, vertices_y
+
+    def mapVerticesToGridPoints(vertices_x:list[float], vertices_y:list[float], resolution:float):
+        grids_x, grids_y = list(), list()
+        return grids_x, grids_y
+
+    def calculateAreaCoverage(env):
+        return np.sum(env)
+    
+    env = np.zeros((1000, 1000))
+    for x, y, yaw in zip(xs, ys, yaws):
+        vertices_x, vertices_y = makeVehiclePolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base, mode=mode)
+        grids_x, grids_y = mapVerticesToGridPoints(vertices_x=vertices_x, vertices_y=vertices_y, resolution=resolution)
+        polygon_pts = np.array(list(zip(grids_x, grids_y)), np.int32)
+        cv2.fillPoly(env, [polygon_pts], color=255)
+
+    area_coverage = calculateAreaCoverage(env=env)
+    print("Area covered by " + mode + " mode: %i"%(area_coverage))
+    return area_coverage
 
 # -----------------------------Main-----------------------------
 
