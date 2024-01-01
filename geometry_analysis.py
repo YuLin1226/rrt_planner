@@ -170,7 +170,7 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
         smooth_yaw = np.hstack([first_bezier_yaw, second_bezier_yaw]).tolist()
         return smooth_x, smooth_y, smooth_yaw
 
-    def makeStraightLineSegment(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total=25):
+    def makeStraightLineSegment(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total=10):
     
         def interpolateLocalPath(start_x, start_y, start_yaw, end_x, end_y, end_yaw, total):
             xs = np.linspace(start_x, end_x, total)
@@ -259,19 +259,19 @@ def main1():
     # circle_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     # circle_viz.vizOn()
 
-    fig, _ = plt.subplots(figsize=(10, 6))
+    fig, _ = plt.subplots(figsize=(7, 6))
 
-    crab_viz = CrabViz(fig=fig, length=1, width=0.6, color='green')
+    crab_viz = CrabViz(fig=fig, length=1.0, width=0.6, color='green')
     crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     # crab_viz.setTitle(title='Covered area by GBM with CRAB mode.')
     # crab_viz.vizOn()
 
-    tangential_viz = TangentialViz(fig=fig, length=1, width=0.6, color='blue')
+    tangential_viz = TangentialViz(fig=fig, length=1.0, width=0.6, color='blue')
     tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     # tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
     # tangential_viz.vizOn()
 
-    carlike_viz = CarlikeViz(fig=fig, length=1, width=0.6, wheel_base=0.6, color='grey')
+    carlike_viz = CarlikeViz(fig=fig, length=1.0, width=0.6, wheel_base=0.6, color='grey')
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     carlike_viz.setTitle(title='Covered area by different motion modes.')
     carlike_viz.vizOn()

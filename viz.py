@@ -15,7 +15,7 @@ class Viz:
         # this is a basic method.
         self.fig_ = plt.gcf()
         ax = self.fig_.gca()
-        line = ax.plot(xs, ys, 'r-')
+        line = ax.plot(xs, ys, 'k-')
         
 
         # lines = [vf_line, vr_line, theta_f_line, theta_r_line]
@@ -39,7 +39,7 @@ class Viz:
 
         # Adding legend with custom labels and colors
         legend_labels = [
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='black', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='grey', markersize=10),
