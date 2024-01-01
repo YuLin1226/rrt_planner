@@ -324,10 +324,17 @@ def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:f
     
     env = np.zeros((1000, 1000))
     for x, y, yaw in zip(xs, ys, yaws):
+        if mode == "Crab":
+            yaw = yaws[0]
         vertices_x, vertices_y = makeVehiclePolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base, mode=mode)
         grids_x, grids_y = mapVerticesToGridPoints(vertices_x=vertices_x, vertices_y=vertices_y, resolution=resolution)
         polygon_pts = np.array(list(zip(grids_x, grids_y)), np.int32)
         cv2.fillPoly(env, [polygon_pts], color=1)
+
+    viz_env = cv2.flip(env, 0)
+    cv2.imshow("Filled Polygon", viz_env)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
 
     area_coverage = calculateAreaCoverage(env=env)
     print("Area covered by " + mode + " mode: %i"%(area_coverage))
