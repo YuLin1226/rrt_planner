@@ -152,7 +152,7 @@ class CrabViz(Viz):
 
         # self.fig_ = plt.gcf()
         ax = self.fig_.gca()
-        init_yaw = yaws[0]
+        init_yaw = 0#yaws[0]
         for x, y, yaw in zip(xs, ys, yaws):
             polygon = makePolygon(center_x=x, center_y=y, yaw=init_yaw, half_length=self.length_/2, half_width=self.width_/2, color=self.color_)
             ax.add_patch(polygon)

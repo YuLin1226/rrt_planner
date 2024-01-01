@@ -197,6 +197,7 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
     for i, bezier_node in enumerate(bezier_nodes):
 
         if i == 0:
+            continue
             start_x = bezier_node.start_node_.x_
             start_y = bezier_node.start_node_.y_
             start_yaw = bezier_node.start_node_.yaw_
@@ -223,9 +224,9 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
             local_xs, local_ys, local_yaws = makeStraightLineSegment(
                 start_x=start_x, start_y=start_y, start_yaw=start_yaw, 
                 end_x=end_x, end_y=end_y, end_yaw=end_yaw)
-            xs = xs + local_xs
-            ys = ys + local_ys
-            yaws = yaws + local_yaws
+            # xs = xs + local_xs
+            # ys = ys + local_ys
+            # yaws = yaws + local_yaws
         else:
             local_smooth_xs, local_smooth_ys, local_smooth_yaws = makeBezierSegment(
                 first_control_points=bezier_node.first_bezier_control_points_,
@@ -236,9 +237,12 @@ def makeSmoothPathFromBezierNodes(bezier_nodes:list[BezierNode]):
             rear_local_xs, rear_local_ys, rear_local_yaws = makeStraightLineSegment(
                 start_x=local_smooth_xs[-1], start_y=local_smooth_ys[-1], start_yaw=local_smooth_yaws[-1], 
                 end_x=end_x, end_y=end_y, end_yaw=end_yaw)
-            xs = xs + front_local_xs + local_smooth_xs + rear_local_xs
-            ys = ys + front_local_ys + local_smooth_ys + rear_local_ys
-            yaws = yaws + front_local_yaws + local_smooth_yaws + rear_local_yaws
+            # xs = xs + front_local_xs + local_smooth_xs + rear_local_xs
+            # ys = ys + front_local_ys + local_smooth_ys + rear_local_ys
+            # yaws = yaws + front_local_yaws + local_smooth_yaws + rear_local_yaws
+            xs = xs + local_smooth_xs
+            ys = ys + local_smooth_ys
+            yaws = yaws + local_smooth_yaws
             
     return xs, ys, yaws
 
