@@ -308,6 +308,15 @@ def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:f
 
     def mapVerticesToGridPoints(vertices_x:list[float], vertices_y:list[float], resolution:float):
         grids_x, grids_y = list(), list()
+
+        for x, y in zip(vertices_x, vertices_y):
+
+            grid_x = int(x / resolution)
+            grid_y = int(y / resolution)
+
+            grids_x.append(grid_x)
+            grids_y.append(grid_y)
+
         return grids_x, grids_y
 
     def calculateAreaCoverage(env):
@@ -318,7 +327,7 @@ def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:f
         vertices_x, vertices_y = makeVehiclePolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base, mode=mode)
         grids_x, grids_y = mapVerticesToGridPoints(vertices_x=vertices_x, vertices_y=vertices_y, resolution=resolution)
         polygon_pts = np.array(list(zip(grids_x, grids_y)), np.int32)
-        cv2.fillPoly(env, [polygon_pts], color=255)
+        cv2.fillPoly(env, [polygon_pts], color=1)
 
     area_coverage = calculateAreaCoverage(env=env)
     print("Area covered by " + mode + " mode: %i"%(area_coverage))
