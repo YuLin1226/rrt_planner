@@ -40,7 +40,7 @@ class Planner:
         self.goal_node_ = None
         self.nodes_ = list()
 
-        self.iteration_nums_ = 1000
+        self.iteration_nums_ = 100000
         self.sample_thres_ = 50
         self.expand_dist_ = 1
         self.reachable_angle_ = np.deg2rad(75)
@@ -370,8 +370,8 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/narrow_passage.png", [0, 0], 0.01)
-    map_server.extendMapWithInflationLayer(inflation_width=0.3)
+    map_server.loadMapImage(f"{BASE}/cluttered_env.png", [0, 0], 0.01)
+    map_server.extendMapWithInflationLayer(inflation_width=0.4)
     return map_server
 
 def main1():

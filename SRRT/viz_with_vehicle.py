@@ -85,15 +85,16 @@ class Viz:
         ax.set_title(f"Unit: {self.map_server_.res_} m")
 
         labels = ['Planned Path']
-        # labels = ['Planned Path', 'Path in Crab Mode']
-        # labels = ['Planned Path', 'Path in Tangential Mode']
-        labels = ['Planned Path', 'Path in Car-like Robots']
+        labels = ['Planned Path', 'Path by Crab Mode']
+        labels = ['Planned Path', 'Path by Tangential Mode']
+        labels = ['Planned Path', 'Path by Car-like Robots']
+        labels = ['Planned Path', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Car-like Robots']
 
         # Adding legend with custom labels and colors
         legend_labels = [
             Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
-            # Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
-            # Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='#ADD8E6', markersize=10),
         ]
 
@@ -468,7 +469,7 @@ def makeGoalNode(x=100, y=100, yaw=0, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/narrow_passage.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/cluttered_env.png", [0, 0], 0.01)
     map_server.extendMapWithInflationLayer(inflation_width=0.3)
     return map_server
 # -----------------------------Main-----------------------------
@@ -500,11 +501,11 @@ def main1():
 
     crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
     crab_viz.addMap(map_server=map_server)
-    # crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
     tangential_viz = TangentialViz(fig=fig, length=length, width=width, color='blue')
     tangential_viz.addMap(map_server=map_server)
-    # tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
     carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
     carlike_viz.addMap(map_server=map_server)
