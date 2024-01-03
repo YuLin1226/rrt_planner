@@ -59,4 +59,8 @@ class MapServer:
         for pos in obstacle_positions:
             if pos[0] == 0 or pos[1] == 0 or pos[0] == size_x - 1 or pos[1] == size_y - 1:
                 continue
-            cv2.circle(self.map_, pos, inflation_grid_width, 0, thickness=cv2.FILLED)
+            cv2.circle(self.map_, pos, inflation_grid_width, 128, thickness=cv2.FILLED)
+        for pos in obstacle_positions:
+            if pos[0] == 0 or pos[1] == 0 or pos[0] == size_x - 1 or pos[1] == size_y - 1:
+                continue
+            self.map_[pos[1], pos[0]] = 0
