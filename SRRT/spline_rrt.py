@@ -45,7 +45,7 @@ class Planner:
         self.expand_dist_ = 1
         self.reachable_angle_ = np.deg2rad(75)
         self.max_curvature_ = 10
-        self.tolerance_ = 0.5
+        self.tolerance_ = 1
         self.map_server_ = None
         self.final_trajectory_ = []
         self.goal_reached_ = False
@@ -370,7 +370,8 @@ def makeGoalNode(x=100, y=100, level=0):
 
 def makeMap() -> MapServer:
     map_server = MapServer()
-    map_server.loadMapImage(f"{BASE}/empty_env.png", [0, 0], 0.01)
+    map_server.loadMapImage(f"{BASE}/narrow_passage.png", [0, 0], 0.01)
+    map_server.extendMapWithInflationLayer(inflation_width=0.3)
     return map_server
 
 def main1():
@@ -448,4 +449,4 @@ def main2():
 
 if __name__ == '__main__' :
 
-    main2()
+    main1()
