@@ -45,7 +45,7 @@ class MapServer:
         if x_grid < 0 or x_grid > size_x - 1 or y_grid < 0 or y_grid > size_y - 1:
             return True
         val = self.getMapGridValue(x_grid, y_grid)
-        return val == 0
+        return val == 0 or val == 128
         
     def extendMapWithInflationLayer(self, inflation_width=0.1):
     
