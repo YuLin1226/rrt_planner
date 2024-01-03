@@ -47,3 +47,16 @@ class MapServer:
         val = self.getMapGridValue(x_grid, y_grid)
         return val == 0
         
+    def extendMapWithInflationLayer(self, inflation_width=0.1):
+    
+        def findObstaclePositions(map_image):
+            obstacle_positions = np.where(map_image == 0)
+            return list(zip(obstacle_positions[1], obstacle_positions[0]))
+        
+        inflation_grid_width = int(inflation_width / self.res_)
+        obstacle_positions = findObstaclePositions(self.map_)
+        size_y, size_x = np.shape(self.map_)
+        for pos in obstacle_positions:
+            if pos[0] == 0 or pos[1] == 0 or pos[0] == size_x - 1 or pos[1] == size_y - 1:
+                continue
+            cv2.circle(self.map_, pos, inflation_grid_width, 0, thickness=cv2.FILLED)
