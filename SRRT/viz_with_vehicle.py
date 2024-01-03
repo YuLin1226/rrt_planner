@@ -94,7 +94,7 @@ class Viz:
             Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
             # Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
             # Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='grey', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='#ADD8E6', markersize=10),
         ]
 
         ax.legend(legend_labels, labels, loc='lower right')
@@ -506,7 +506,7 @@ def main1():
     tangential_viz.addMap(map_server=map_server)
     # tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
-    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='grey')
+    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
     carlike_viz.addMap(map_server=map_server)
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     
