@@ -38,13 +38,20 @@ class Viz:
 
     def plotStartAndGoalPoints(self, start_node:Node, goal_node:Node, tolerance:float):
         
+        ax = self.fig_.gca()
         start_x, start_y = self.pointsToShowOnMapOperation(start_node.x_, start_node.y_)
         goal_x, goal_y = self.pointsToShowOnMapOperation(goal_node.x_, goal_node.y_)
-        circle_size = tolerance if not self.show_on_map_ else tolerance / self.map_server_.res_
-        start_circle = plt.Circle((start_x, start_y), circle_size, fill=True, color="green")
-        goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="green")
-        self.ax.add_patch(start_circle)
-        self.ax.add_patch(goal_circle)
+        # circle_size = tolerance if not self.show_on_map_ else tolerance / self.map_server_.res_
+        # start_circle = plt.Circle((start_x, start_y), circle_size, fill=True, color="green")
+        # goal_circle = plt.Circle((goal_x, goal_y), circle_size, fill=True, color="green")
+
+        start_circle_size = 0.1*tolerance if not self.show_on_map_ else 0.1*tolerance/self.map_server_.res_
+        start_circle = plt.Circle((start_x, start_y), start_circle_size, fill=True, color="grey")
+        ax.add_patch(start_circle)
+        
+        goal_circle_size = tolerance if not self.show_on_map_ else tolerance/self.map_server_.res_
+        goal_circle = plt.Circle((goal_x, goal_y), goal_circle_size, fill=True, color="orange")
+        ax.add_patch(goal_circle)
 
     def plotVehicle(self, xs:list[float], ys:list[float], yaws:list[float]):
         
@@ -77,13 +84,16 @@ class Viz:
         ax.set_ylabel("Y")
         ax.set_title(f"Unit: {self.map_server_.res_} m")
 
-        labels = ['Planned Path', 'Path in Crab Mode', 'Path in Tangential Mode', 'Path in Car-like Robots']
+        labels = ['Planned Path']
+        # labels = ['Planned Path', 'Path in Crab Mode']
+        # labels = ['Planned Path', 'Path in Tangential Mode']
+        labels = ['Planned Path', 'Path in Car-like Robots']
 
         # Adding legend with custom labels and colors
         legend_labels = [
             Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
+            # Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
+            # Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='grey', markersize=10),
         ]
 
@@ -459,7 +469,7 @@ def makeGoalNode(x=100, y=100, yaw=0, level=0):
 def makeMap() -> MapServer:
     map_server = MapServer()
     map_server.loadMapImage(f"{BASE}/narrow_passage.png", [0, 0], 0.01)
-    # map_server.extendMapWithInflationLayer(inflation_width=0.3)
+    map_server.extendMapWithInflationLayer(inflation_width=0.3)
     return map_server
 # -----------------------------Main-----------------------------
 
@@ -472,6 +482,8 @@ def main1():
     points_x, points_y, points_yaw = makeSmoothPathFromBezierNodes(bezier_nodes=bezier_nodes)
     
     map_server = makeMap()
+    start_node = makeStartNode(x=1, y=1)
+    goal_node = makeGoalNode(x=15.18, y=8.18)
 
 
     # Vehicle Viz Setting.
@@ -480,20 +492,25 @@ def main1():
     wheel_base = 0.8
 
     fig, _ = plt.subplots(figsize=(7, 6))
+    viz = Viz(fig=fig)
+    viz.addMap(map_server=map_server)
+    viz.plotMap()
+    viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=1)
+    viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
     crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
     crab_viz.addMap(map_server=map_server)
-    crab_viz.plotMap()
-    crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
     tangential_viz = TangentialViz(fig=fig, length=length, width=width, color='blue')
     tangential_viz.addMap(map_server=map_server)
-    tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
     carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='grey')
     carlike_viz.addMap(map_server=map_server)
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
-    carlike_viz.vizOn()
+    
+    viz.vizOn()
 
 
 if __name__ == '__main__':
