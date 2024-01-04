@@ -359,7 +359,7 @@ def main1():
     width = 0.6
     wheel_base = 0.8
 
-    fig, _ = plt.subplots(figsize=(7, 6))
+    fig, _ = plt.subplots(figsize=(10, 6))
 
     crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
     crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
@@ -373,7 +373,7 @@ def main1():
     # tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
     # tangential_viz.vizOn()
 
-    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='grey')
+    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
     carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     carlike_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Carlike')
     carlike_viz.setTitle(title='Covered area by different motion modes.')

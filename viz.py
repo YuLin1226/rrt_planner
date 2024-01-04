@@ -42,7 +42,7 @@ class Viz:
             Line2D([0], [0], marker='o', color='w', markerfacecolor='black', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='grey', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='#ADD8E6', markersize=10),
         ]
 
         ax.legend(legend_labels, labels, loc='lower right')
