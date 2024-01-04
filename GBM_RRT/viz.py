@@ -287,7 +287,7 @@ class Visualization:
             self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
         
         labels = ['Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
-        # labels = ['Planned Path', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
+        # labels = ['GBM Robot Poses', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
 
         # Adding legend with custom labels and colors
         legend_labels = [
