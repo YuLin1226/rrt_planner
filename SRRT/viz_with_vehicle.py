@@ -492,7 +492,7 @@ def main1():
     width = 0.6
     wheel_base = 0.8
 
-    fig, _ = plt.subplots(figsize=(7, 6))
+    fig, _ = plt.subplots(figsize=(10, 6))
     viz = Viz(fig=fig)
     viz.addMap(map_server=map_server)
     viz.plotMap()
