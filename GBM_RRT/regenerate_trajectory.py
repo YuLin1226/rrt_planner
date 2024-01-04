@@ -69,6 +69,27 @@ def generateRRTNodesFromCSV(file_name:str) -> list[GeneralizedBicycleModelNode]:
         gbm_lists.append(gbm_node)
     return gbm_lists
 
+def getPlannedPath(nodes:list[GeneralizedBicycleModelNode]):
+
+    node = nodes[-1]
+    parent_idx = node.parent_idx_
+    
+    planned_path = list()
+
+    while not parent_idx == 0:
+        planned_path.append(node)
+        node = nodes[parent_idx]
+        parent_idx = node.parent_idx_
+    
+    # append start node
+    planned_path.append(node)
+    planned_path.reverse()
+
+    for i, node in enumerate(planned_path):
+        planned_path[i].parent_idx_ = i-1
+        
+    return planned_path
+
 
 def makeStartNode(x=1, y=1, yaw=0) -> GeneralizedBicycleModelNode:
     
@@ -102,7 +123,8 @@ def makeMap(file_name:str) -> MapServer:
     return map_server
 
 def main():
-    file_name = "cluttered_env"
+    # file_name = "cluttered_env"
+    file_name = "narrow_passage"
     viz = Visualization()
 
 
@@ -121,9 +143,10 @@ def main():
     nodes = generateRRTNodesFromCSV(file_name="full_nodes_"+file_name+".csv")
     viz.plotPath(nodes)
     
-    planned_trajectory = generateRRTNodesFromCSV(file_name=file_name+".csv")
-    viz.plotVehicle(node_lists=planned_trajectory, length=1.0, width=0.6)
-    viz.markAnswerNodes(node_lists=planned_trajectory)
+    path = getPlannedPath(nodes = nodes)
+    # viz.plotPath(path)
+    # viz.plotVehicle(node_lists=path, length=1.0, width=0.6)
+    # viz.markAnswerNodes(node_lists=path)
     viz.vizOn()
 
 if __name__ == '__main__':
