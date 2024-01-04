@@ -1,4 +1,6 @@
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+from matplotlib.lines import Line2D
 import math
 from general_bicycle_model import GeneralBicycleModel, GeneralizedBicycleModelNode
 import numpy as np
@@ -62,10 +64,44 @@ class Visualization:
             x, y = self.pointsToShowOnMapOperation(node.x_, node.y_)
             self.ax.plot(x, y, "om")
         
-    def plotVehicle(self, node_lists, length=1.5, width=0.6):
+    def plotVehicle(self, node_lists, length=1.5, width=0.6, color='Magenta'):
         
-        for n in node_lists:       
-            x, y, yaw = n.x_, n.y_, n.yaw_
+        def getInterpolatedPoses(from_node, to_node, interpolation_interval=5):
+            x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+            half_T = self.T_ / 2
+            ts = np.linspace(0, half_T, self.num_interval_) 
+            dt = np.average(np.diff(ts))
+            xs = [x]
+            ys = [y]
+            yaws = [yaw]
+
+            for i in range(2):
+                count = 0
+                for t in ts:
+                    front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                    front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                    rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                    rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                    front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                    front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                    rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                    rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                    vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                    vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                    w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                    x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                    y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                    yaw = yaw + w * dt
+                    # interpolation_interval is used to store data into lists every _ times.
+                    if (count % interpolation_interval) == 0:
+                        xs.append(x)
+                        ys.append(y)
+                        yaws.append(yaw)
+                    count = count + 1
+            return xs, ys, yaws
+
+        def getVehiclePolygon(x, y, yaw, length=1.5, width=0.6):
+            
             x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
             y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
             x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
@@ -78,10 +114,18 @@ class Visualization:
             x2, y2 = self.pointsToShowOnMapOperation(x2, y2)
             x3, y3 = self.pointsToShowOnMapOperation(x3, y3)
             x4, y4 = self.pointsToShowOnMapOperation(x4, y4)
-            pts_x = [x1, x2, x3, x4, x1]
-            pts_y = [y1, y2, y3, y4, y1]
-            self.ax.plot(pts_x, pts_y, 'm-')
-        
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
+            return polygon
+
+        for to_node in node_lists:
+            if to_node.parent_idx_ is None or to_node.parent_idx_ == -1:
+                continue
+            from_node = node_lists[to_node.parent_idx_]
+            xs, ys, yaws = getInterpolatedPoses(from_node=from_node, to_node=to_node)
+            for x, y, yaw in zip(xs, ys, yaws):
+                polygon = getVehiclePolygon(x=x, y=y, yaw=yaw, length=length, width=width)
+                self.ax.add_patch(polygon)
+
     def plotConnectionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         from_x, from_y = self.pointsToShowOnMapOperation(from_node.x_, from_node.y_)
         to_x, to_y = self.pointsToShowOnMapOperation(to_node.x_, to_node.y_)
@@ -241,6 +285,20 @@ class Visualization:
         if self.show_on_map_:
             self.ax.set_xlim(xmin=0, xmax=np.shape(self.map_server_.map_)[1])
             self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
+        
+        labels = ['Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
+        # labels = ['Planned Path', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
+
+        # Adding legend with custom labels and colors
+        legend_labels = [
+            # Line2D([0], [0], marker='o', color='w', markerfacecolor='Magenta', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
+        ]
+
+        self.ax.legend(legend_labels, labels, loc='lower right')
+
         plt.show()
 
     def vizOff(self):
