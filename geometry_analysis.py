@@ -8,7 +8,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import csv
 import cv2
-from viz import CircleShapedViz, TangentialViz, CarlikeViz, CrabViz
+from viz import CircleShapedViz, TangentialViz, CarlikeViz, CrabViz, DiffViz
 
 class Node:
     def __init__(self, x, y, yaw, parent_idx, level) -> None:
@@ -293,6 +293,23 @@ def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:f
             x4 = x - lr * math.cos(yaw) - half_width * math.sin(yaw)
             y4 = y - lr * math.sin(yaw) + half_width * math.cos(yaw)
             return [x1, x2, x3, x4], [y1, y2, y3, y4]
+        
+        def makeDiffPolygonVertices(x:float, y:float, yaw:float, length:float, width:float, wheel_base:float):
+            
+            yaw = yaw + math.pi/2
+            half_length = length / 2
+            half_width = width / 2
+            lf = half_length + wheel_base / 2
+            lr = half_length - wheel_base / 2
+            x1 = x - lr * math.cos(yaw) + half_width * math.sin(yaw)
+            y1 = y - lr * math.sin(yaw) - half_width * math.cos(yaw)
+            x2 = x + lf * math.cos(yaw) + half_width * math.sin(yaw)
+            y2 = y + lf * math.sin(yaw) - half_width * math.cos(yaw)
+            x3 = x + lf * math.cos(yaw) - half_width * math.sin(yaw)
+            y3 = y + lf * math.sin(yaw) + half_width * math.cos(yaw)
+            x4 = x - lr * math.cos(yaw) - half_width * math.sin(yaw)
+            y4 = y - lr * math.sin(yaw) + half_width * math.cos(yaw)
+            return [x1, x2, x3, x4], [y1, y2, y3, y4]
 
         if mode == 'Crab':
             vertices_x, vertices_y = makeCrabPolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width)
@@ -300,6 +317,8 @@ def computeAreaCoverage(xs:list(), ys:list(), yaws:list(), length:float, width:f
             vertices_x, vertices_y = makeTangentialPolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width)
         elif mode == 'Carlike':
             vertices_x, vertices_y = makeCarlikePolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base)
+        elif mode == 'Diff':
+            vertices_x, vertices_y = makeDiffPolygonVertices(x=x, y=y, yaw=yaw, length=length, width=width, wheel_base=wheel_base)
         else:
             print("Mode Error, unable to make polygon vertices.")
             return [], []
@@ -373,11 +392,17 @@ def main1():
     # tangential_viz.setTitle(title='Covered area by GBM with TANGENTIAL mode.')
     # tangential_viz.vizOn()
 
-    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
-    carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
-    carlike_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Carlike')
-    carlike_viz.setTitle(title='Covered area by different motion modes.')
-    carlike_viz.vizOn()
+    # carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
+    # carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # carlike_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Carlike')
+    # carlike_viz.setTitle(title='Covered area by different motion modes.')
+    # carlike_viz.vizOn()
+
+    diff_viz = DiffViz(fig=fig, length=length, width=width, color='red')
+    diff_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    diff_area = computeAreaCoverage(xs=points_x, ys=points_y, yaws=points_yaw, length=length, width=width, wheel_base=wheel_base, mode='Diff')
+    diff_viz.setTitle(title='Covered area by different motion modes.')
+    diff_viz.vizOn()
 
 
 if __name__ == '__main__':
