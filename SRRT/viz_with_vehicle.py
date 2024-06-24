@@ -88,13 +88,14 @@ class Viz:
         labels = ['Planned Path', 'Path by Crab Mode']
         labels = ['Planned Path', 'Path by Tangential Mode']
         labels = ['Planned Path', 'Path by Car-like Robots']
-        labels = ['Planned Path', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Car-like Robots']
+        labels = ['Planned Path', 'Path by Differential Drive Mode']
+        # labels = ['Planned Path', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Car-like Robots']
 
         # Adding legend with custom labels and colors
         legend_labels = [
             Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
-            Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
+            # Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
+            # Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='#ADD8E6', markersize=10),
         ]
 
@@ -228,6 +229,43 @@ class CrabViz(Viz):
             ax.add_patch(polygon)
         return super().plotVehicle(xs, ys, yaws)
     
+class DiffViz(Viz):
+
+    def __init__(self, fig, length, width, color='green') -> None:
+        super().__init__(fig=fig)
+        self.length_ = length
+        self.width_ = width
+        self.color_ = color
+
+    def plotVehicle(self, xs: list[float], ys: list[float], yaws: list[float]):
+
+        def makePolygon(center_x, center_y, yaw, half_length, half_width, color):
+
+            x1 = center_x - half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y1 = center_y - half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x2 = center_x + half_length * math.cos(yaw) + half_width * math.sin(yaw)
+            y2 = center_y + half_length * math.sin(yaw) - half_width * math.cos(yaw)
+            x3 = center_x + half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y3 = center_y + half_length * math.sin(yaw) + half_width * math.cos(yaw)
+            x4 = center_x - half_length * math.cos(yaw) - half_width * math.sin(yaw)
+            y4 = center_y - half_length * math.sin(yaw) + half_width * math.cos(yaw)
+
+            x1, y1 = self.pointsToShowOnMapOperation(x=x1, y=y1)
+            x2, y2 = self.pointsToShowOnMapOperation(x=x2, y=y2)
+            x3, y3 = self.pointsToShowOnMapOperation(x=x3, y=y3)
+            x4, y4 = self.pointsToShowOnMapOperation(x=x4, y=y4)
+
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
+            return polygon
+
+        # self.fig_ = plt.gcf()
+        ax = self.fig_.gca()
+        for x, y, yaw in zip(xs, ys, yaws):
+            yaw = yaw + math.pi/2
+            polygon = makePolygon(center_x=x, center_y=y, yaw=yaw, half_length=self.length_/2, half_width=self.width_/2, color=self.color_)
+            ax.add_patch(polygon)
+        return super().plotVehicle(xs, ys, yaws)
+
 class Node:
     def __init__(self, x, y, yaw, parent_idx, level) -> None:
         self.x_ = x
@@ -499,17 +537,21 @@ def main1():
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node, tolerance=1)
     viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
-    crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
-    crab_viz.addMap(map_server=map_server)
-    crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # crab_viz = CrabViz(fig=fig, length=length, width=width, color='green')
+    # crab_viz.addMap(map_server=map_server)
+    # crab_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
-    tangential_viz = TangentialViz(fig=fig, length=length, width=width, color='blue')
-    tangential_viz.addMap(map_server=map_server)
-    tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # tangential_viz = TangentialViz(fig=fig, length=length, width=width, color='blue')
+    # tangential_viz.addMap(map_server=map_server)
+    # tangential_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
 
-    carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
-    carlike_viz.addMap(map_server=map_server)
-    carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+    # carlike_viz = CarlikeViz(fig=fig, length=length, width=width, wheel_base=wheel_base, color='#ADD8E6')
+    # carlike_viz.addMap(map_server=map_server)
+    # carlike_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
+
+    Diff_viz = DiffViz(fig=fig, length=length, width=width, color='#ADD8E6')
+    Diff_viz.addMap(map_server=map_server)
+    Diff_viz.plotVehicle(xs=points_x, ys=points_y, yaws=points_yaw)
     
     viz.vizOn()
 
