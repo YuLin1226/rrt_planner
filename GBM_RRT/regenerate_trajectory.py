@@ -123,10 +123,42 @@ def makeMap(file_name:str) -> MapServer:
     return map_server
 
 def main():
-    # file_name = "cluttered_env"
-    file_name = "narrow_passage"
+    file_name = "cluttered_env"
+    # file_name = "narrow_passage"
     viz = Visualization()
 
+    def printParam(nodes:list[GeneralizedBicycleModelNode]):
+
+        for i, n in enumerate(nodes):
+
+            # print(i, n.motion_mode_)
+            motion_mode = n.motion_mode_
+
+            if motion_mode == "crab":
+                motion_mode = 'Crab'
+            if motion_mode == "differenital":
+                motion_mode = 'DifferentialDrive'
+            if motion_mode == "ackermann":
+                motion_mode = 'Tangential'
+            if motion_mode == "crab/ackermann":
+                motion_mode = 'Crab/Tangential'
+            if motion_mode == "ackermann/crab":
+                motion_mode = 'Crab/Tangential'
+
+            tfa0, tfb0, tfc0, tfa1, tfb1, tfc1 = n.front_wheel_.steer_polynomials_[0].a_, n.front_wheel_.steer_polynomials_[0].b_, n.front_wheel_.steer_polynomials_[0].c_, n.front_wheel_.steer_polynomials_[1].a_, n.front_wheel_.steer_polynomials_[1].b_, n.front_wheel_.steer_polynomials_[1].c_
+
+            tra0, trb0, trc0, tra1, trb1, trc1 = n.rear_wheel_.steer_polynomials_[0].a_, n.rear_wheel_.steer_polynomials_[0].b_, n.rear_wheel_.steer_polynomials_[0].c_, n.rear_wheel_.steer_polynomials_[1].a_, n.rear_wheel_.steer_polynomials_[1].b_, n.rear_wheel_.steer_polynomials_[1].c_
+
+            vfa0, vfb0, vfc0, vfa1, vfb1, vfc1 = n.front_wheel_.travel_polynomials_[0].a_, n.front_wheel_.travel_polynomials_[0].b_, n.front_wheel_.travel_polynomials_[0].c_, n.front_wheel_.travel_polynomials_[1].a_, n.front_wheel_.travel_polynomials_[1].b_, n.front_wheel_.travel_polynomials_[1].c_
+
+            vra0, vrb0, vrc0, vra1, vrb1, vrc1 = n.rear_wheel_.travel_polynomials_[0].a_, n.rear_wheel_.travel_polynomials_[0].b_, n.rear_wheel_.travel_polynomials_[0].c_, n.rear_wheel_.travel_polynomials_[1].a_, n.rear_wheel_.travel_polynomials_[1].b_, n.rear_wheel_.travel_polynomials_[1].c_
+            # print("\\hline")
+            # print("%i("%i+motion_mode+")&\\makecell{(%f,%f,%f) \\\\(%f,%f,%f)}&\\makecell{(%f,%f,%f) \\\\(%f,%f,%f)}&\\makecell{(%f,%f,%f) \\\\(%f,%f,%f)}&\\makecell{(%f,%f,%f) \\\\(%f,%f,%f)}\\\\"%(tfa0, tfb0, tfc0, tfa1, tfb1, tfc1, tra0, trb0, trc0, tra1, trb1, trc1, vfa0, vfb0, vfc0, vfa1, vfb1, vfc1, vra0, vrb0, vrc0, vra1, vrb1, vrc1))
+
+            print(i, motion_mode, (i+1)*2)
+            
+
+            
 
     viz.num_interval_ = 30
     viz.pause_period_ = 0.1
@@ -141,12 +173,13 @@ def main():
     viz.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
 
     nodes = generateRRTNodesFromCSV(file_name="full_nodes_"+file_name+".csv")
-    viz.plotPath(nodes)
+    # viz.plotPath(nodes)
     
     path = getPlannedPath(nodes = nodes)
-    # viz.plotPath(path)
-    # viz.plotVehicle(node_lists=path, length=1.0, width=0.6)
+    viz.plotPath(path)
+    viz.plotVehicle(node_lists=path, length=1.0, width=0.6)
     # viz.markAnswerNodes(node_lists=path)
+    printParam(nodes=path)
     viz.vizOn()
 
 if __name__ == '__main__':
