@@ -375,3 +375,106 @@ class Visualization:
         self.ax.plot(best_node_x, best_node_y, 'ro')
         plt.pause(self.pause_period_)
 
+    def vizVehicleAnimation(self, node_lists, length=1.0, width=0.6, color='Magenta'):
+        
+        def getInterpolatedPoses(from_node, to_node, interpolation_interval=5):
+            x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
+            half_T = self.T_ / 2
+            ts = np.linspace(0, half_T, self.num_interval_) 
+            dt = np.average(np.diff(ts))
+            xs = [x]
+            ys = [y]
+            yaws = [yaw]
+
+            
+            front_steer = to_node.front_wheel_.steer_polynomials_[0].c_
+            rear_steer = to_node.rear_wheel_.steer_polynomials_[0].c_
+            f_steers = [front_steer]
+            r_steers = [rear_steer]
+            
+            for i in range(2):
+                count = 0
+                for t in ts:
+                    front_wheel_travel_poly = to_node.front_wheel_.travel_polynomials_[i]
+                    front_wheel_steer_poly = to_node.front_wheel_.steer_polynomials_[i]
+                    rear_wheel_travel_poly = to_node.rear_wheel_.travel_polynomials_[i]
+                    rear_wheel_steer_poly = to_node.rear_wheel_.steer_polynomials_[i]
+                    front_speed = front_wheel_travel_poly.a_ * t**2 + front_wheel_travel_poly.b_ * t + front_wheel_travel_poly.c_
+                    front_steer = front_wheel_steer_poly.a_ * t**2 + front_wheel_steer_poly.b_ * t + front_wheel_steer_poly.c_
+                    rear_speed = rear_wheel_travel_poly.a_ * t**2 + rear_wheel_travel_poly.b_ * t + rear_wheel_travel_poly.c_
+                    rear_steer = rear_wheel_steer_poly.a_ * t**2 + rear_wheel_steer_poly.b_ * t + rear_wheel_steer_poly.c_
+                    vx = 0.5 * (front_speed * math.cos(front_steer) + rear_speed*math.cos(rear_steer))
+                    vy = 0.5 * (front_speed * math.sin(front_steer) + rear_speed*math.sin(rear_steer))
+                    w = (front_speed * math.sin(front_steer) - rear_speed*math.sin(rear_steer)) / self.wheel_base_
+                    x = x + (vx * math.cos(yaw) - vy * math.sin(yaw)) * dt
+                    y = y + (vx * math.sin(yaw) + vy * math.cos(yaw)) * dt
+                    yaw = yaw + w * dt
+                    # interpolation_interval is used to store data into lists every _ times.
+                    if (count % interpolation_interval) == 0:
+                        xs.append(x)
+                        ys.append(y)
+                        yaws.append(yaw)
+                        f_steers.append(front_steer)
+                        r_steers.append(rear_steer)
+                    count = count + 1
+            return xs, ys, yaws, f_steers, r_steers
+
+        def getVehiclePolygon(x, y, yaw, length=1.5, width=0.6):
+            
+            x1 = (length / 2)*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y1 = (length / 2)*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x2 = ((-1)*(length / 2))*math.cos(yaw) - (width / 2)*math.sin(yaw) + x
+            y2 = ((-1)*(length / 2))*math.sin(yaw) + (width / 2)*math.cos(yaw) + y
+            x3 = ((-1)*(length / 2))*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y3 = ((-1)*(length / 2))*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            x4 = (length / 2)*math.cos(yaw) - ((-1)*(width / 2))*math.sin(yaw) + x
+            y4 = (length / 2)*math.sin(yaw) + ((-1)*(width / 2))*math.cos(yaw) + y
+            x1, y1 = self.pointsToShowOnMapOperation(x1, y1)
+            x2, y2 = self.pointsToShowOnMapOperation(x2, y2)
+            x3, y3 = self.pointsToShowOnMapOperation(x3, y3)
+            x4, y4 = self.pointsToShowOnMapOperation(x4, y4)
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
+            return polygon
+
+        def getWheelPolygon(x, y, yaw, steer, wheel_base, if_reverse=False, wheel_length=0.3, wheel_width=0.1):
+            if not if_reverse:
+                center_x = wheel_base / 2 * math.cos(yaw) + x
+                center_y = wheel_base / 2 * math.sin(yaw) + y
+            else:
+                center_x = -wheel_base / 2 * math.cos(yaw) + x
+                center_y = -wheel_base / 2 * math.sin(yaw) + y
+
+            steer = steer + yaw
+
+            x1 = (wheel_length / 2)*math.cos(steer) - (wheel_width / 2)*math.sin(steer) + center_x
+            y1 = (wheel_length / 2)*math.sin(steer) + (wheel_width / 2)*math.cos(steer) + center_y
+            x2 = ((-1)*(wheel_length / 2))*math.cos(steer) - (wheel_width / 2)*math.sin(steer) + center_x
+            y2 = ((-1)*(wheel_length / 2))*math.sin(steer) + (wheel_width / 2)*math.cos(steer) + center_y
+            x3 = ((-1)*(wheel_length / 2))*math.cos(steer) - ((-1)*(wheel_width / 2))*math.sin(steer) + center_x
+            y3 = ((-1)*(wheel_length / 2))*math.sin(steer) + ((-1)*(wheel_width / 2))*math.cos(steer) + center_y
+            x4 = (wheel_length / 2)*math.cos(steer) - ((-1)*(wheel_width / 2))*math.sin(steer) + center_x
+            y4 = (wheel_length / 2)*math.sin(steer) + ((-1)*(wheel_width / 2))*math.cos(steer) + center_y
+            x1, y1 = self.pointsToShowOnMapOperation(x1, y1)
+            x2, y2 = self.pointsToShowOnMapOperation(x2, y2)
+            x3, y3 = self.pointsToShowOnMapOperation(x3, y3)
+            x4, y4 = self.pointsToShowOnMapOperation(x4, y4)
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor='saddlebrown', facecolor=(1, 1, 1, 0))
+            return polygon
+
+        for to_node in node_lists:
+            if to_node.parent_idx_ is None or to_node.parent_idx_ == -1:
+                continue
+            from_node = node_lists[to_node.parent_idx_]
+            xs, ys, yaws, front_steers, rear_steers = getInterpolatedPoses(from_node=from_node, to_node=to_node)
+            for x, y, yaw, front_steer, rear_steer in zip(xs, ys, yaws, front_steers, rear_steers):
+                
+                self.ax.cla()
+                self.plotMap()
+                self.plotPath(node_lists=node_lists)
+                polygon = getVehiclePolygon(x=x, y=y, yaw=yaw, length=length, width=width)
+                self.ax.add_patch(polygon)
+                front_wheel_polygon = getWheelPolygon(x=x, y=y, yaw=yaw, steer=front_steer, if_reverse=False, wheel_base=self.wheel_base_)
+                self.ax.add_patch(front_wheel_polygon)
+                rear_wheel_polygon = getWheelPolygon(x=x, y=y, yaw=yaw, steer=rear_steer, if_reverse=True, wheel_base=self.wheel_base_)
+                self.ax.add_patch(rear_wheel_polygon)
+                plt.pause(self.pause_period_)

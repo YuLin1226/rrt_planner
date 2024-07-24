@@ -176,10 +176,11 @@ def main():
     # viz.plotPath(nodes)
     
     path = getPlannedPath(nodes = nodes)
-    viz.plotPath(path)
-    viz.plotVehicle(node_lists=path, length=1.0, width=0.6)
+    # viz.plotPath(path)
+    # viz.plotVehicle(node_lists=path, length=1.0, width=0.6)
     # viz.markAnswerNodes(node_lists=path)
-    printParam(nodes=path)
+    # printParam(nodes=path)
+    viz.vizVehicleAnimation(node_lists=path)
     viz.vizOn()
 
 if __name__ == '__main__':
