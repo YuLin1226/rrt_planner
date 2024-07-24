@@ -75,6 +75,12 @@ class Visualization:
             ys = [y]
             yaws = [yaw]
 
+            
+            front_steer = to_node.front_wheel_.steer_polynomials_[0].c_
+            rear_steer = to_node.rear_wheel_.steer_polynomials_[0].c_
+            f_steers = [front_steer]
+            r_steers = [rear_steer]
+            
             for i in range(2):
                 count = 0
                 for t in ts:
@@ -97,8 +103,10 @@ class Visualization:
                         xs.append(x)
                         ys.append(y)
                         yaws.append(yaw)
+                        f_steers.append(front_steer)
+                        r_steers.append(rear_steer)
                     count = count + 1
-            return xs, ys, yaws
+            return xs, ys, yaws, f_steers, r_steers
 
         def getVehiclePolygon(x, y, yaw, length=1.5, width=0.6):
             
@@ -117,14 +125,41 @@ class Visualization:
             polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor=color, facecolor=(1, 1, 1, 0))
             return polygon
 
+        def getWheelPolygon(x, y, yaw, steer, wheel_base, if_reverse=False, wheel_length=0.3, wheel_width=0.1):
+            if not if_reverse:
+                center_x = wheel_base / 2 * math.cos(yaw) + x
+                center_y = wheel_base / 2 * math.sin(yaw) + y
+            else:
+                center_x = -wheel_base / 2 * math.cos(yaw) + x
+                center_y = -wheel_base / 2 * math.sin(yaw) + y
+
+            x1 = (wheel_length / 2)*math.cos(steer) - (wheel_width / 2)*math.sin(steer) + center_x
+            y1 = (wheel_length / 2)*math.sin(steer) + (wheel_width / 2)*math.cos(steer) + center_y
+            x2 = ((-1)*(wheel_length / 2))*math.cos(steer) - (wheel_width / 2)*math.sin(steer) + center_x
+            y2 = ((-1)*(wheel_length / 2))*math.sin(steer) + (wheel_width / 2)*math.cos(steer) + center_y
+            x3 = ((-1)*(wheel_length / 2))*math.cos(steer) - ((-1)*(wheel_width / 2))*math.sin(steer) + center_x
+            y3 = ((-1)*(wheel_length / 2))*math.sin(steer) + ((-1)*(wheel_width / 2))*math.cos(steer) + center_y
+            x4 = (wheel_length / 2)*math.cos(steer) - ((-1)*(wheel_width / 2))*math.sin(steer) + center_x
+            y4 = (wheel_length / 2)*math.sin(steer) + ((-1)*(wheel_width / 2))*math.cos(steer) + center_y
+            x1, y1 = self.pointsToShowOnMapOperation(x1, y1)
+            x2, y2 = self.pointsToShowOnMapOperation(x2, y2)
+            x3, y3 = self.pointsToShowOnMapOperation(x3, y3)
+            x4, y4 = self.pointsToShowOnMapOperation(x4, y4)
+            polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor='saddlebrown', facecolor=(1, 1, 1, 0))
+            return polygon
+
         for to_node in node_lists:
             if to_node.parent_idx_ is None or to_node.parent_idx_ == -1:
                 continue
             from_node = node_lists[to_node.parent_idx_]
-            xs, ys, yaws = getInterpolatedPoses(from_node=from_node, to_node=to_node)
-            for x, y, yaw in zip(xs, ys, yaws):
+            xs, ys, yaws, front_steers, rear_steers = getInterpolatedPoses(from_node=from_node, to_node=to_node)
+            for x, y, yaw, front_steer, rear_steer in zip(xs, ys, yaws, front_steers, rear_steers):
                 polygon = getVehiclePolygon(x=x, y=y, yaw=yaw, length=length, width=width)
                 self.ax.add_patch(polygon)
+                front_wheel_polygon = getWheelPolygon(x=x, y=y, yaw=yaw, steer=front_steer, if_reverse=False, wheel_base=self.wheel_base_)
+                self.ax.add_patch(front_wheel_polygon)
+                rear_wheel_polygon = getWheelPolygon(x=x, y=y, yaw=yaw, steer=rear_steer, if_reverse=True, wheel_base=self.wheel_base_)
+                self.ax.add_patch(rear_wheel_polygon)
 
     def plotConnectionPath(self, from_node: GeneralizedBicycleModelNode, to_node:GeneralizedBicycleModelNode):
         from_x, from_y = self.pointsToShowOnMapOperation(from_node.x_, from_node.y_)
@@ -239,16 +274,16 @@ class Visualization:
         
         line_style = 'solid'
         if switch_type == "crab/ackermann":
-            viz_type = 'g'
+            viz_type = 'lightskyblue'
         
         if switch_type == "crab/differential":
-            viz_type = 'g'
+            viz_type = 'lightcoral'
         
         if switch_type == "ackermann/crab":
-            viz_type = 'b'
+            viz_type = 'lightskyblue'
         
         if switch_type == "differential/crab":
-            viz_type = 'r'
+            viz_type = 'lightcoral'
         
 
         x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
@@ -286,7 +321,12 @@ class Visualization:
             self.ax.set_xlim(xmin=0, xmax=np.shape(self.map_server_.map_)[1])
             self.ax.set_ylim(ymin=0, ymax=np.shape(self.map_server_.map_)[0])
         
-        labels = ['Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
+        labels = ['Path by Crab Mode', 
+                  'Path by Tangential Mode', 
+                  'Path by Differential Drive Mode',
+                  'Path by Crab/Differential Drive Mode',
+                  'Path by Crab/Tangential Mode',
+                  'Path by Differential Drive/Tangential Mode',]
         # labels = ['GBM Robot Poses', 'Path by Crab Mode', 'Path by Tangential Mode', 'Path by Differential Drive Mode']
 
         # Adding legend with custom labels and colors
@@ -295,6 +335,9 @@ class Visualization:
             Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
             Line2D([0], [0], marker='o', color='w', markerfacecolor='red', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='lightcoral', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='lightskyblue', markersize=10),
+            Line2D([0], [0], marker='o', color='w', markerfacecolor='lightpink', markersize=10),
         ]
 
         self.ax.legend(legend_labels, labels, loc='lower right')
