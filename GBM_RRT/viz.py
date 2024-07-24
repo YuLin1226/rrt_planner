@@ -375,7 +375,7 @@ class Visualization:
         self.ax.plot(best_node_x, best_node_y, 'ro')
         plt.pause(self.pause_period_)
 
-    def vizVehicleAnimation(self, node_lists, length=1.0, width=0.6, color='Magenta'):
+    def vizVehicleAnimation(self, start_node, goal_node, node_lists, length=1.0, width=0.6, color='Magenta'):
         
         def getInterpolatedPoses(from_node, to_node, interpolation_interval=5):
             x, y, yaw = from_node.x_, from_node.y_, from_node.yaw_
@@ -461,6 +461,12 @@ class Visualization:
             polygon = patches.Polygon([[x1, y1], [x2, y2], [x3, y3], [x4, y4]], closed=True, edgecolor='saddlebrown', facecolor=(1, 1, 1, 0))
             return polygon
 
+        self.ax.cla()
+        self.plotMap()
+        self.plotPath(node_lists=node_lists)
+        self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
+        plt.pause(self.pause_period_)
+
         for to_node in node_lists:
             if to_node.parent_idx_ is None or to_node.parent_idx_ == -1:
                 continue
@@ -470,6 +476,7 @@ class Visualization:
                 
                 self.ax.cla()
                 self.plotMap()
+                self.plotStartAndGoalPoints(start_node=start_node, goal_node=goal_node)
                 self.plotPath(node_lists=node_lists)
                 polygon = getVehiclePolygon(x=x, y=y, yaw=yaw, length=length, width=width)
                 self.ax.add_patch(polygon)
