@@ -1,0 +1,3316 @@
+[
+ {
+  "scenario": "paper_cluttered",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 2925,
+  "times": {
+   "search": 0.0614036999977543,
+   "optimize": 1.4510800999996718,
+   "total": 1.5443642999962321
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 53.11528422124639,
+   "length": 15.27540307302033,
+   "end_x": 14.342112390517245,
+   "end_y": 7.635975017297722,
+   "end_yaw": 0.5088860201252989,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.9339650299785476,
+   "stops": 0,
+   "steer_jump": 0.003929725398874692,
+   "rate_jump": 0.0067420699780949,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14949234978199552,
+   "steer_rate_peak": 0.3930074294975226,
+   "steer_travel": 4.4525564708961305
+  },
+  "shares": {
+   "straight": 0.3783836326528488,
+   "crab": 0.2812636045187596,
+   "tangential": 0.34035276282839166
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 2925,
+  "times": {
+   "search": 0.055264499998884276,
+   "optimize": 2.541680300004373,
+   "total": 2.627631499999552
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 53.06400701107432,
+   "length": 15.256664614885125,
+   "end_x": 14.34673480400457,
+   "end_y": 7.628961602761301,
+   "end_yaw": 0.5344191443916402,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.7542261268639412,
+   "stops": 0,
+   "steer_jump": 0.003122855237122385,
+   "rate_jump": 0.0050073072425737,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000201372008504,
+   "accel_peak": 0.14974732674823452,
+   "steer_rate_peak": 0.3123796436101448,
+   "steer_travel": 3.4194980410644167
+  },
+  "shares": {
+   "straight": 0.160256179288897,
+   "general": 0.4611110452443057,
+   "crab": 0.14567292664235892,
+   "tangential": 0.23295984882443857
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 18882,
+  "times": {
+   "search": 0.34667060000356287,
+   "optimize": 16.924633600006928,
+   "total": 17.311756400005834
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.32891360394231,
+   "length": 15.036032456428348,
+   "end_x": 14.344711911748002,
+   "end_y": 7.631994469484433,
+   "end_yaw": 0.5231786417978085,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 0.8484241677372018,
+   "stops": 0,
+   "steer_jump": 0.002825812417211193,
+   "rate_jump": 0.0034999401795525187,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000004924806319,
+   "accel_peak": 0.14973293569721513,
+   "steer_rate_peak": 0.28264110934206604,
+   "steer_travel": 1.7149276031434144
+  },
+  "shares": {
+   "straight": 0.5546379821761264,
+   "general": 0.08594488816291239,
+   "tangential": 0.3594171296609613
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 1926,
+  "times": {
+   "search": 0.03564659999392461,
+   "optimize": 1.4866395999997621,
+   "total": 1.5516261000011582
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 54.41187939265735,
+   "length": 15.71567140025678,
+   "end_x": 14.379051695497512,
+   "end_y": 7.582943023621372,
+   "end_yaw": 3.46892923757772e-19,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5875937622549117,
+   "stops": 0,
+   "steer_jump": 0.007831198948125895,
+   "rate_jump": 0.008400240718089313,
+   "slip": 1.3877787807814457e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14962508670782504,
+   "steer_rate_peak": 0.7832367701941968,
+   "steer_travel": 6.190016323763951
+  },
+  "shares": {
+   "straight": 0.03295955528064334,
+   "crab": 0.9670404447193568
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 2630,
+  "times": {
+   "search": 0.045990899998287205,
+   "optimize": 1.7516240999975707,
+   "total": 1.8287763999978779
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.36119323999468,
+   "length": 15.043816616135299,
+   "end_x": 14.342154142988692,
+   "end_y": 7.635916899545324,
+   "end_yaw": 0.5089976994675917,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 0.8448353754120227,
+   "stops": 0,
+   "steer_jump": 0.0025139643606721662,
+   "rate_jump": 0.003081793638163438,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14961943511621842,
+   "steer_rate_peak": 0.2514867310384874,
+   "steer_travel": 1.8677499995713343
+  },
+  "shares": {
+   "straight": 0.5812800836220297,
+   "tangential": 0.4187199163779702
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 2547,
+  "times": {
+   "search": 0.05530989999533631,
+   "optimize": 3.313587299999199,
+   "total": 3.392433599998185
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 57.03240723709551,
+   "length": 16.3865908784489,
+   "end_x": 14.544325527652738,
+   "end_y": 7.409313727505639,
+   "end_yaw": 0.9762735515886253,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.181842714559745,
+   "stops": 0,
+   "steer_jump": 0.007826732953646887,
+   "rate_jump": 0.008475921670808462,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14943837663935128,
+   "steer_rate_peak": 0.782777493189246,
+   "steer_travel": 5.407533098183477
+  },
+  "shares": {
+   "straight": 0.523035400817607,
+   "crab": 0.2814491470051118,
+   "tangential": 0.1955154521772815
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 2547,
+  "times": {
+   "search": 0.06899620000331197,
+   "optimize": 4.480472700000973,
+   "total": 4.571590699997614
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.85710000753959,
+   "length": 16.361041351279084,
+   "end_x": 14.5852879937299,
+   "end_y": 7.37729984577859,
+   "end_yaw": 0.8373238495804678,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.106794084361924,
+   "stops": 0,
+   "steer_jump": 0.007811092302073108,
+   "rate_jump": 0.008606253277069098,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.30000143524991324,
+   "accel_peak": 0.1495341616658875,
+   "steer_rate_peak": 0.7811490706296689,
+   "steer_travel": 4.941363335615032
+  },
+  "shares": {
+   "straight": 0.4355325674031094,
+   "crab": 0.3265859960981377,
+   "general": 0.13784825725146,
+   "tangential": 0.1000331792472929
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 27644,
+  "times": {
+   "search": 0.5421556000073906,
+   "optimize": 33.83225190000667,
+   "total": 34.40454679999675
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 56.81425155214609,
+   "length": 16.336244546615298,
+   "end_x": 14.524455918778411,
+   "end_y": 7.426165103793957,
+   "end_yaw": 0.9324055974912768,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.97364427725695,
+   "stops": 0,
+   "steer_jump": 0.007792020896493085,
+   "rate_jump": 0.014739352669159156,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.30000030456761695,
+   "accel_peak": 0.14970597599896765,
+   "steer_rate_peak": 0.7792809290682506,
+   "steer_travel": 4.516420994617035
+  },
+  "shares": {
+   "straight": 0.5797957319930149,
+   "crab": 0.2809526694466031,
+   "general": 0.03751200114168361,
+   "tangential": 0.10173959741869835
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 1830,
+  "times": {
+   "search": 0.04154150000249501,
+   "optimize": 2.106063899998844,
+   "total": 2.167162500001723
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.849546076550546,
+   "length": 16.45486384885097,
+   "end_x": 14.564981848048898,
+   "end_y": 7.392756004708582,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0459278108538124,
+   "stops": 0,
+   "steer_jump": 0.0078124967649807475,
+   "rate_jump": 0.019853676933888176,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1495658263342982,
+   "steer_rate_peak": 0.7813933385829404,
+   "steer_travel": 5.081349064572999
+  },
+  "shares": {
+   "straight": 0.4019458875929845,
+   "crab": 0.5980541124070154
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 3511,
+  "times": {
+   "search": 0.1118071000018972,
+   "optimize": 4.050589499995112,
+   "total": 4.175991399999475
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 59.662523382665654,
+   "length": 16.437160279918707,
+   "end_x": 14.584174442420936,
+   "end_y": 7.378168312607508,
+   "end_yaw": 1.092206020121779,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.283133682018453,
+   "stops": 0,
+   "steer_jump": 0.006092971476693687,
+   "rate_jump": 0.006694724794038764,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14960379368255278,
+   "steer_rate_peak": 0.6094756257572703,
+   "steer_travel": 6.114067459810334
+  },
+  "shares": {
+   "straight": 0.37048963726351164,
+   "tangential": 0.6295103627364883
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 33865,
+  "times": {
+   "search": 0.5844203999949968,
+   "optimize": 1.9081462000031024,
+   "total": 2.5105505999963498
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.050733481902704,
+   "length": 15.439744140561475,
+   "end_x": 14.399998215018895,
+   "end_y": 7.399991386905552,
+   "end_yaw": 1.5707948628447792,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.0128261911580636,
+   "stops": 0,
+   "steer_jump": 0.007817164227682027,
+   "rate_jump": 0.011366385180342276,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976027303051903,
+   "steer_rate_peak": 0.7818456590676861,
+   "steer_travel": 6.249582688926372
+  },
+  "shares": {
+   "straight": 0.30408356923699353,
+   "crab": 0.27052723828684794,
+   "tangential": 0.42538919247615853
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 33865,
+  "times": {
+   "search": 0.5739074000011897,
+   "optimize": 2.851002999996126,
+   "total": 3.4430145000005723
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 55.94258315108493,
+   "length": 15.37434889510505,
+   "end_x": 14.400003879730159,
+   "end_y": 7.39998166566308,
+   "end_yaw": 1.5707947841208085,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0077259359674673,
+   "stops": 0,
+   "steer_jump": 0.00781726529576171,
+   "rate_jump": 0.013225096286363147,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.30001017588892853,
+   "accel_peak": 0.14976816812086394,
+   "steer_rate_peak": 0.7819699079132378,
+   "steer_travel": 5.4155701807583885
+  },
+  "shares": {
+   "straight": 0.16280549424051194,
+   "general": 0.518801344224219,
+   "crab": 0.10648050234752171,
+   "tangential": 0.21191265918774743
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 554714,
+  "times": {
+   "search": 13.10512990001007,
+   "optimize": 7.486331500003871,
+   "total": 20.624727000002167
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 55.24317719224627,
+   "length": 15.209063440732388,
+   "end_x": 14.400031156246884,
+   "end_y": 7.399966714664259,
+   "end_yaw": 1.5707936593807614,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.7652077781780815,
+   "stops": 0,
+   "steer_jump": 0.007825971901873174,
+   "rate_jump": 0.010241001923490645,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000001371077053,
+   "accel_peak": 0.14971479029547527,
+   "steer_rate_peak": 0.7828355088856305,
+   "steer_travel": 3.8900100948297696
+  },
+  "shares": {
+   "straight": 0.4974413938694564,
+   "general": 0.22918112967572035,
+   "tangential": 0.27337747645482346
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 50.59780420452403,
+  "nodes": 459965,
+  "times": {
+   "search": 20.027041699999245,
+   "optimize": 0.0,
+   "total": 20.056766199995764
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 15042,
+  "times": {
+   "search": 0.16379800000140676,
+   "optimize": 1.1845324000023538,
+   "total": 1.36971210000047
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 55.285189986267866,
+   "length": 15.230512961501457,
+   "end_x": 14.400024181339198,
+   "end_y": 7.3999428236121165,
+   "end_yaw": 1.570790636106016,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.720698519575014,
+   "stops": 0,
+   "steer_jump": 0.007823899064096751,
+   "rate_jump": 0.010230492157580429,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14974932819928075,
+   "steer_rate_peak": 0.7825994960893106,
+   "steer_travel": 4.004166352063579
+  },
+  "shares": {
+   "straight": 0.5162916069353944,
+   "tangential": 0.48370839306460583
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 15954,
+  "times": {
+   "search": 0.17999650000274414,
+   "optimize": 2.3879920999970636,
+   "total": 2.587708899998688
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 58.69802370689474,
+   "length": 16.33993701990859,
+   "end_x": 14.40000267356071,
+   "end_y": 7.399993422674971,
+   "end_yaw": 1.5707907776954628,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.077022456599231,
+   "stops": 0,
+   "steer_jump": 0.007809601656711046,
+   "rate_jump": 0.01728808262700876,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497523096108616,
+   "steer_rate_peak": 0.7809864596771618,
+   "steer_travel": 5.753702324183452
+  },
+  "shares": {
+   "straight": 0.43133508963772393,
+   "crab": 0.23580734189765268,
+   "tangential": 0.33285756846462344
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 15954,
+  "times": {
+   "search": 0.17457840000133729,
+   "optimize": 3.3065729000009014,
+   "total": 3.493301700000302
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 58.68543120580843,
+   "length": 16.32595271653706,
+   "end_x": 14.400004200070542,
+   "end_y": 7.39999001325594,
+   "end_yaw": 1.5707903978696087,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0787840748931616,
+   "stops": 0,
+   "steer_jump": 0.007799104291619119,
+   "rate_jump": 0.01834477950497171,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000001458569448,
+   "accel_peak": 0.14974142958261197,
+   "steer_rate_peak": 0.7801040437319484,
+   "steer_travel": 5.616790485872521
+  },
+  "shares": {
+   "straight": 0.45204396145731524,
+   "general": 0.2106156228661021,
+   "crab": 0.1649398468613249,
+   "tangential": 0.17240056881525787
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 972590,
+  "times": {
+   "search": 12.060170600001584,
+   "optimize": 17.499419200001284,
+   "total": 29.58943929999805
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 58.68543120580843,
+   "length": 16.32595271653706,
+   "end_x": 14.400004200070542,
+   "end_y": 7.39999001325594,
+   "end_yaw": 1.5707903978696087,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0787840748931616,
+   "stops": 0,
+   "steer_jump": 0.007799104291619119,
+   "rate_jump": 0.01834477950497171,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000001458569448,
+   "accel_peak": 0.14974142958261197,
+   "steer_rate_peak": 0.7801040437319484,
+   "steer_travel": 5.616790485872521
+  },
+  "shares": {
+   "straight": 0.45204396145731524,
+   "general": 0.2106156228661021,
+   "crab": 0.1649398468613249,
+   "tangential": 0.17240056881525787
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 53.92585378271374,
+  "nodes": 534504,
+  "times": {
+   "search": 20.02796490000037,
+   "optimize": 0.0,
+   "total": 20.041338000002725
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 13989,
+  "times": {
+   "search": 0.1468966000029468,
+   "optimize": 4.319465799999307,
+   "total": 4.482959000000847
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 58.929544235214095,
+   "length": 16.30902224685577,
+   "end_x": 14.400045039687853,
+   "end_y": 7.399894914367882,
+   "end_yaw": 1.5707824054119348,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.300672597039946,
+   "stops": 0,
+   "steer_jump": 0.006949261244252991,
+   "rate_jump": 0.01640147968979422,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14965813099780093,
+   "steer_rate_peak": 0.6950494239382152,
+   "steer_travel": 5.687850035176744
+  },
+  "shares": {
+   "straight": 0.4451500078473819,
+   "tangential": 0.5548499921526182
+  }
+ },
+ {
+  "scenario": "corridor_70",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.184884856409404,
+  "nodes": 14086,
+  "times": {
+   "search": 0.09186530000442872,
+   "optimize": 1.3979644999999437,
+   "total": 1.5034850999945775
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.39812281120728,
+   "length": 14.519436729877354,
+   "end_x": 14.00000386268141,
+   "end_y": 4.089996926315065,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.911679450301421,
+   "stops": 0,
+   "steer_jump": 0.00781936263145444,
+   "rate_jump": 0.014088213478422373,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1496608005732454,
+   "steer_rate_peak": 0.7819642764007105,
+   "steer_travel": 3.8591356747997287
+  },
+  "shares": {
+   "straight": 0.7018110798892521,
+   "crab": 0.29818892011074793
+  }
+ },
+ {
+  "scenario": "corridor_70",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.184884856409404,
+  "nodes": 14086,
+  "times": {
+   "search": 0.11188509999919916,
+   "optimize": 2.1372053000013693,
+   "total": 2.2672769999990123
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.39812281120728,
+   "length": 14.519436729877354,
+   "end_x": 14.00000386268141,
+   "end_y": 4.089996926315065,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.911679450301421,
+   "stops": 0,
+   "steer_jump": 0.00781936263145444,
+   "rate_jump": 0.014088213478422373,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1496608005732454,
+   "steer_rate_peak": 0.7819642764007105,
+   "steer_travel": 3.8591356747997287
+  },
+  "shares": {
+   "straight": 0.7018110798892521,
+   "crab": 0.29818892011074793
+  }
+ },
+ {
+  "scenario": "corridor_70",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.184884856409404,
+  "nodes": 430941,
+  "times": {
+   "search": 7.501084499999706,
+   "optimize": 9.061413900002663,
+   "total": 16.58976430000621
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.32176192742362,
+   "length": 14.492255053552926,
+   "end_x": 14.000005643106858,
+   "end_y": 4.090010001033194,
+   "end_yaw": 2.0711760759360048e-06,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.906787117679456,
+   "stops": 0,
+   "steer_jump": 0.007763704993148823,
+   "rate_jump": 0.006678530714971376,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.300000245257575,
+   "accel_peak": 0.14971767745941428,
+   "steer_rate_peak": 0.7766411228755397,
+   "steer_travel": 3.685927771227994
+  },
+  "shares": {
+   "straight": 0.7003415009997337,
+   "crab": 0.29965849900026625
+  }
+ },
+ {
+  "scenario": "corridor_70",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.184884856409404,
+  "nodes": 13581,
+  "times": {
+   "search": 0.12103460000071209,
+   "optimize": 1.4535039999973378,
+   "total": 1.5895805999971344
+  },
+  "raw": 54.0,
+  "report": {
+   "duration": 52.39812281120728,
+   "length": 14.519436729877354,
+   "end_x": 14.00000386268141,
+   "end_y": 4.089996926315065,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.911679450301421,
+   "stops": 0,
+   "steer_jump": 0.00781936263145444,
+   "rate_jump": 0.014088213478422373,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1496608005732454,
+   "steer_rate_peak": 0.7819642764007105,
+   "steer_travel": 3.8591356747997287
+  },
+  "shares": {
+   "straight": 0.7018110798892521,
+   "crab": 0.29818892011074793
+  }
+ },
+ {
+  "scenario": "corridor_70",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 48.184884856409404,
+  "nodes": 973317,
+  "times": {
+   "search": 20.148641199994017,
+   "optimize": 0.0,
+   "total": 20.167566799995257
+  }
+ },
+ {
+  "scenario": "corridor_66",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.25100753107744,
+  "nodes": 19772,
+  "times": {
+   "search": 0.27619920000142884,
+   "optimize": 1.3682890999989468,
+   "total": 1.6594632000051206
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 52.48041514598185,
+   "length": 14.544124495515309,
+   "end_x": 14.00000555909755,
+   "end_y": 4.089995200220943,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.709174247485967,
+   "stops": 0,
+   "steer_jump": 0.007816324500546645,
+   "rate_jump": 0.025131871018808094,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.149769384895054,
+   "steer_rate_peak": 0.781924142820196,
+   "steer_travel": 3.9098164107726063
+  },
+  "shares": {
+   "straight": 0.7048598082797032,
+   "crab": 0.2951401917202966
+  }
+ },
+ {
+  "scenario": "corridor_66",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.25100753107744,
+  "nodes": 19772,
+  "times": {
+   "search": 0.29939519999607,
+   "optimize": 2.563889700002619,
+   "total": 2.8789752000011504
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 52.48041514598185,
+   "length": 14.544124495515309,
+   "end_x": 14.00000555909755,
+   "end_y": 4.089995200220943,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.709174247485967,
+   "stops": 0,
+   "steer_jump": 0.007816324500546645,
+   "rate_jump": 0.025131871018808094,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.149769384895054,
+   "steer_rate_peak": 0.781924142820196,
+   "steer_travel": 3.9098164107726063
+  },
+  "shares": {
+   "straight": 0.7048598082797032,
+   "crab": 0.2951401917202966
+  }
+ },
+ {
+  "scenario": "corridor_66",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.25100753107744,
+  "nodes": 586282,
+  "times": {
+   "search": 9.856233099999372,
+   "optimize": 6.582061300003261,
+   "total": 16.472901399996772
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 52.48041514590005,
+   "length": 14.544124394361091,
+   "end_x": 14.000005457943537,
+   "end_y": 4.089995200219625,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.7091742474870717,
+   "stops": 0,
+   "steer_jump": 0.007816324500547533,
+   "rate_jump": 0.025131871018791774,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497693848951042,
+   "steer_rate_peak": 0.7819241428215036,
+   "steer_travel": 3.909816410773797
+  },
+  "shares": {
+   "straight": 0.7048598082793888,
+   "crab": 0.29514019172061134
+  }
+ },
+ {
+  "scenario": "corridor_66",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 48.25100753107744,
+  "nodes": 18139,
+  "times": {
+   "search": 0.2762849999999162,
+   "optimize": 1.3988622000033502,
+   "total": 1.6896173999994062
+  },
+  "raw": 56.0,
+  "report": {
+   "duration": 52.48041514590005,
+   "length": 14.544124394361091,
+   "end_x": 14.000005457943537,
+   "end_y": 4.089995200219625,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.7091742474870717,
+   "stops": 0,
+   "steer_jump": 0.007816324500547533,
+   "rate_jump": 0.025131871018791774,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497693848951042,
+   "steer_rate_peak": 0.7819241428215036,
+   "steer_travel": 3.909816410773797
+  },
+  "shares": {
+   "straight": 0.7048598082793888,
+   "crab": 0.29514019172061134
+  }
+ },
+ {
+  "scenario": "corridor_66",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 48.25100753107744,
+  "nodes": 1009412,
+  "times": {
+   "search": 20.17498040000646,
+   "optimize": 0.0,
+   "total": 20.191347300002235
+  }
+ },
+ {
+  "scenario": "bend_110",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 51.972206616506845,
+  "nodes": 14290,
+  "times": {
+   "search": 0.11044209999818122,
+   "optimize": 1.9056142999979784,
+   "total": 2.0321303000018816
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.86701206978134,
+   "length": 15.659031938384768,
+   "end_x": 13.999996422214753,
+   "end_y": 6.999983575120572,
+   "end_yaw": -6.491761071279295e-07,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.559844627213917,
+   "stops": 0,
+   "steer_jump": 0.007795299660818822,
+   "rate_jump": 0.017241591872716677,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14956396151012313,
+   "steer_rate_peak": 0.7797080039360673,
+   "steer_travel": 7.6851785809200726
+  },
+  "shares": {
+   "straight": 0.09493812791945944,
+   "crab": 0.5742290592677819,
+   "tangential": 0.3308328128127586
+  }
+ },
+ {
+  "scenario": "bend_110",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 51.972206616506845,
+  "nodes": 14290,
+  "times": {
+   "search": 0.10546579999936512,
+   "optimize": 2.9672661000004155,
+   "total": 3.090973099999246
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.77709441171141,
+   "length": 15.618841384186137,
+   "end_x": 14.000006534369762,
+   "end_y": 6.999975120541761,
+   "end_yaw": -9.252559054537663e-07,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.557195194624346,
+   "stops": 0,
+   "steer_jump": 0.007804134886148728,
+   "rate_jump": 0.019464881872240714,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000503513121049,
+   "accel_peak": 0.14970065370206959,
+   "steer_rate_peak": 0.7804534265566831,
+   "steer_travel": 7.047568567791863
+  },
+  "shares": {
+   "straight": 0.01174182429682688,
+   "crab": 0.44964452879403194,
+   "general": 0.4314490765691989,
+   "tangential": 0.10716457033994232
+  }
+ },
+ {
+  "scenario": "bend_110",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 51.972206616506845,
+  "nodes": 311448,
+  "times": {
+   "search": 5.753873699999531,
+   "optimize": 17.640880700004345,
+   "total": 23.42002350000257
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 56.77709441171141,
+   "length": 15.618841384186137,
+   "end_x": 14.000006534369762,
+   "end_y": 6.999975120541761,
+   "end_yaw": -9.252559054537663e-07,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.557195194624346,
+   "stops": 0,
+   "steer_jump": 0.007804134886148728,
+   "rate_jump": 0.019464881872240714,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000503513121049,
+   "accel_peak": 0.14970065370206959,
+   "steer_rate_peak": 0.7804534265566831,
+   "steer_travel": 7.047568567791863
+  },
+  "shares": {
+   "straight": 0.01174182429682688,
+   "crab": 0.44964452879403194,
+   "general": 0.4314490765691989,
+   "tangential": 0.10716457033994232
+  }
+ },
+ {
+  "scenario": "bend_110",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 51.972206616506845,
+  "nodes": 16764,
+  "times": {
+   "search": 0.29518259999895236,
+   "optimize": 1.5765948999978718,
+   "total": 1.8863928999999189
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 59.42793540114357,
+   "length": 16.459374058982753,
+   "end_x": 14.000004787525794,
+   "end_y": 6.999998975048732,
+   "end_yaw": 5.092114363875536e-16,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.9553491991300445,
+   "stops": 0,
+   "steer_jump": 0.007817235506800024,
+   "rate_jump": 0.039261937516009815,
+   "slip": 1.942890293094024e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497622396410572,
+   "steer_rate_peak": 0.7818822501366117,
+   "steer_travel": 10.641852640594816
+  },
+  "shares": {
+   "straight": 0.3716356733503397,
+   "crab": 0.6283643266496601
+  }
+ },
+ {
+  "scenario": "bend_110",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 51.972206616506845,
+  "nodes": 13648,
+  "times": {
+   "search": 0.10992560000158846,
+   "optimize": 1.2654579000009107,
+   "total": 1.3892802000045776
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 57.06320868872733,
+   "length": 15.644298630631404,
+   "end_x": 14.000002042467615,
+   "end_y": 6.9999597093582695,
+   "end_yaw": 2.301853938234146e-08,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.1127686865151083,
+   "stops": 0,
+   "steer_jump": 0.0045920889293872835,
+   "rate_jump": 0.005787272409252253,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14962900196297862,
+   "steer_rate_peak": 0.4593440188742952,
+   "steer_travel": 6.940119271561329
+  },
+  "shares": {
+   "straight": 0.13316381290038892,
+   "tangential": 0.8668361870996111
+  }
+ },
+ {
+  "scenario": "bend_90",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.45919875434761,
+  "nodes": 14241,
+  "times": {
+   "search": 0.1176668999978574,
+   "optimize": 2.3223929999949178,
+   "total": 2.4543190999975195
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 58.824038209157834,
+   "length": 16.15184742814545,
+   "end_x": 13.999987707832027,
+   "end_y": 6.9999866122174055,
+   "end_yaw": 4.129564533530397e-06,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.2041159799738415,
+   "stops": 0,
+   "steer_jump": 0.0067407195037011425,
+   "rate_jump": 0.0188696997492952,
+   "slip": 5.551115123125783e-14,
+   "v_peak": 0.3,
+   "accel_peak": 0.14963192666166955,
+   "steer_rate_peak": 0.6742548585112745,
+   "steer_travel": 8.517294662628473
+  },
+  "shares": {
+   "straight": 0.28078199767394985,
+   "crab": 0.20032307288644127,
+   "tangential": 0.5188949294396087
+  }
+ },
+ {
+  "scenario": "bend_90",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.45919875434761,
+  "nodes": 14241,
+  "times": {
+   "search": 0.1366524000040954,
+   "optimize": 3.204148400000122,
+   "total": 3.3545905999999377
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 58.819693314527996,
+   "length": 16.150434927339525,
+   "end_x": 13.999988904364232,
+   "end_y": 6.999984663116317,
+   "end_yaw": 3.8012363186232976e-06,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.221362220023313,
+   "stops": 0,
+   "steer_jump": 0.006826843132705596,
+   "rate_jump": 0.019273831812875564,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000015688753533,
+   "accel_peak": 0.14975215614630347,
+   "steer_rate_peak": 0.6826878727818226,
+   "steer_travel": 8.48200427345995
+  },
+  "shares": {
+   "straight": 0.2809096112059002,
+   "crab": 0.2002769722369824,
+   "tangential": 0.5188134165571173
+  }
+ },
+ {
+  "scenario": "bend_90",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.45919875434761,
+  "nodes": 293400,
+  "times": {
+   "search": 8.238724300012109,
+   "optimize": 24.355482299994037,
+   "total": 32.628754699995625
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 58.757770788324805,
+   "length": 16.158913490057323,
+   "end_x": 13.999995535997927,
+   "end_y": 6.999975067450505,
+   "end_yaw": -3.844462583314483e-07,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5520026001367078,
+   "stops": 0,
+   "steer_jump": 0.007799423691837171,
+   "rate_jump": 0.03785261341606061,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3000159131290015,
+   "accel_peak": 0.14970633803236919,
+   "steer_rate_peak": 0.7799719594253488,
+   "steer_travel": 7.713341014520056
+  },
+  "shares": {
+   "straight": 0.07257843482163065,
+   "crab": 0.2825319481779883,
+   "general": 0.38740951903066945,
+   "tangential": 0.25748009796971155
+  }
+ },
+ {
+  "scenario": "bend_90",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 53.45919875434761,
+  "nodes": 376085,
+  "times": {
+   "search": 15.616088599999784,
+   "optimize": 0.0,
+   "total": 15.630809499998577
+  }
+ },
+ {
+  "scenario": "bend_90",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.45919875434761,
+  "nodes": 13425,
+  "times": {
+   "search": 0.08814100000017788,
+   "optimize": 4.021943400002783,
+   "total": 4.1244646000050125
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 59.0405424965987,
+   "length": 16.15571826222374,
+   "end_x": 14.000005791000149,
+   "end_y": 6.9999317986723995,
+   "end_yaw": -3.176134111051492e-06,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 1.60257828578991,
+   "stops": 0,
+   "steer_jump": 0.005798273201933712,
+   "rate_jump": 0.013534880568150387,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14971330686285836,
+   "steer_rate_peak": 0.5800184090888616,
+   "steer_travel": 7.952689834738797
+  },
+  "shares": {
+   "straight": 0.1331435810075625,
+   "tangential": 0.8668564189924375
+  }
+ },
+ {
+  "scenario": "bend_80",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 54.202694823268004,
+  "nodes": 849267,
+  "times": {
+   "search": 20.156326700001955,
+   "optimize": 0.0,
+   "total": 20.17319960000168
+  }
+ },
+ {
+  "scenario": "bend_80",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 54.202694823268004,
+  "nodes": 843270,
+  "times": {
+   "search": 20.171387099995627,
+   "optimize": 0.0,
+   "total": 20.1902151999966
+  }
+ },
+ {
+  "scenario": "bend_80",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 54.202694823268004,
+  "nodes": 1428106,
+  "times": {
+   "search": 38.275571500002115,
+   "optimize": 0.0,
+   "total": 38.30125489999773
+  }
+ },
+ {
+  "scenario": "bend_80",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 54.202694823268004,
+  "nodes": 372911,
+  "times": {
+   "search": 17.808130799996434,
+   "optimize": 0.0,
+   "total": 17.824435099995753
+  }
+ },
+ {
+  "scenario": "bend_80",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 54.202694823268004,
+  "nodes": 830638,
+  "times": {
+   "search": 20.137398799997754,
+   "optimize": 0.0,
+   "total": 20.15204090000043
+  }
+ },
+ {
+  "scenario": "dock",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 24.37924158184448,
+  "nodes": 887546,
+  "times": {
+   "search": 9.60918220000167,
+   "optimize": 0.7168300000048475,
+   "total": 10.343006199997035
+  },
+  "raw": 30.0,
+  "report": {
+   "duration": 28.50107256183468,
+   "length": 7.336064214797009,
+   "end_x": 7.650002845927213,
+   "end_y": 4.380002072888979,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.1187555621089618,
+   "stops": 0,
+   "steer_jump": 0.0078340280446767,
+   "rate_jump": 0.01417016644350888,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14972106089427573,
+   "steer_rate_peak": 0.7839230588583752,
+   "steer_travel": 3.3248722279537044
+  },
+  "shares": {
+   "straight": 0.46461681982503383,
+   "crab": 0.5353831801749662
+  }
+ },
+ {
+  "scenario": "dock",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 24.37924158184448,
+  "nodes": 887546,
+  "times": {
+   "search": 9.617129099999147,
+   "optimize": 0.4306734999991022,
+   "total": 10.066018900004565
+  },
+  "raw": 30.0,
+  "report": {
+   "duration": 28.394783167169766,
+   "length": 7.304356691573192,
+   "end_x": 7.650002834691566,
+   "end_y": 4.380002862045379,
+   "end_yaw": 3.479509677664283e-08,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.175039388324461,
+   "stops": 0,
+   "steer_jump": 0.007833696479281005,
+   "rate_jump": 0.012924372438796183,
+   "slip": 2.220446049250313e-16,
+   "v_peak": 0.3000000744120117,
+   "accel_peak": 0.14974579907735364,
+   "steer_rate_peak": 0.7835135725523337,
+   "steer_travel": 3.148689050697306
+  },
+  "shares": {
+   "straight": 0.7669872547713068,
+   "crab": 0.2330127452286932
+  }
+ },
+ {
+  "scenario": "dock",
+  "front": "thorough",
+  "seed": 0,
+  "modes": "all",
+  "generalize": true,
+  "success": true,
+  "message": "",
+  "lower_bound": 24.37924158184448,
+  "nodes": 1580254,
+  "times": {
+   "search": 23.094086699995387,
+   "optimize": 1.3213036000015563,
+   "total": 24.443805200004135
+  },
+  "raw": 30.0,
+  "report": {
+   "duration": 28.394783167169766,
+   "length": 7.304356691573192,
+   "end_x": 7.650002834691566,
+   "end_y": 4.380002862045379,
+   "end_yaw": 3.479509677664283e-08,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.175039388324461,
+   "stops": 0,
+   "steer_jump": 0.007833696479281005,
+   "rate_jump": 0.012924372438796183,
+   "slip": 2.220446049250313e-16,
+   "v_peak": 0.3000000744120117,
+   "accel_peak": 0.14974579907735364,
+   "steer_rate_peak": 0.7835135725523337,
+   "steer_travel": 3.148689050697306
+  },
+  "shares": {
+   "straight": 0.7669872547713068,
+   "crab": 0.2330127452286932
+  }
+ },
+ {
+  "scenario": "dock",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "crab",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 24.37924158184448,
+  "nodes": 17694,
+  "times": {
+   "search": 0.9448386000003666,
+   "optimize": 0.616415299999062,
+   "total": 1.5778986000004807
+  },
+  "raw": 30.0,
+  "report": {
+   "duration": 28.50107256183468,
+   "length": 7.336064214797009,
+   "end_x": 7.650002845927213,
+   "end_y": 4.380002072888979,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.1187555621089618,
+   "stops": 0,
+   "steer_jump": 0.0078340280446767,
+   "rate_jump": 0.01417016644350888,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14972106089427573,
+   "steer_rate_peak": 0.7839230588583752,
+   "steer_travel": 3.3248722279537044
+  },
+  "shares": {
+   "straight": 0.46461681982503383,
+   "crab": 0.5353831801749662
+  }
+ },
+ {
+  "scenario": "dock",
+  "front": "lattice",
+  "seed": 0,
+  "modes": "tangential",
+  "generalize": false,
+  "success": false,
+  "message": "no path found",
+  "lower_bound": 24.37924158184448,
+  "nodes": 719062,
+  "times": {
+   "search": 20.147153500001878,
+   "optimize": 0.0,
+   "total": 20.1625647999972
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 1177,
+  "times": {
+   "search": 0.8732935999942129,
+   "optimize": 2.609583700002986,
+   "total": 3.5096145999996224
+  },
+  "raw": 60.0,
+  "report": {
+   "duration": 54.15634305235474,
+   "length": 15.64690281520694,
+   "end_x": 14.36761201112554,
+   "end_y": 7.598606996196302,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.59903296775205,
+   "stops": 0,
+   "steer_jump": 0.00783291300558231,
+   "rate_jump": 0.026984000063414504,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975451995206235,
+   "steer_rate_peak": 0.78334419289024,
+   "steer_travel": 6.667738360386924
+  },
+  "shares": {
+   "straight": 0.012310038475496358,
+   "crab": 0.9876899615245038
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 1,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 3070,
+  "times": {
+   "search": 4.610749999999825,
+   "optimize": 12.703860400004487,
+   "total": 17.338948000004166
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 57.245801774223125,
+   "length": 16.486451692624264,
+   "end_x": 14.336717350331453,
+   "end_y": 7.644374353192022,
+   "end_yaw": 0.47922853592570597,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5546291292671937,
+   "stops": 0,
+   "steer_jump": 0.007807453968614736,
+   "rate_jump": 0.03140813662323089,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497644057478853,
+   "steer_rate_peak": 0.7809390389989811,
+   "steer_travel": 8.70124894992107
+  },
+  "shares": {
+   "straight": 0.011645686600669749,
+   "crab": 0.7567700890409887,
+   "tangential": 0.23158422435834164
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 2,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 1157,
+  "times": {
+   "search": 0.9893728999959421,
+   "optimize": 2.3978619999979855,
+   "total": 3.408371299999999
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 56.163195344878055,
+   "length": 15.855640080906854,
+   "end_x": 14.40292720037674,
+   "end_y": 7.551497536492817,
+   "end_yaw": 1.773145127536861,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.617769198952951,
+   "stops": 0,
+   "steer_jump": 0.007826853379886645,
+   "rate_jump": 0.03731889872995797,
+   "slip": 1.111617644553168e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976662777038888,
+   "steer_rate_peak": 0.7829195261806492,
+   "steer_travel": 11.443709529285508
+  },
+  "shares": {
+   "straight": 0.019894815245621023,
+   "crab": 0.47628021618649835,
+   "tangential": 0.3580954847199482,
+   "differential": 0.14572948384793236
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 3,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 730,
+  "times": {
+   "search": 0.6045486000002711,
+   "optimize": 3.001474999997299,
+   "total": 3.6272030000036466
+  },
+  "raw": 80.0,
+  "report": {
+   "duration": 69.50340958415251,
+   "length": 20.010300460296833,
+   "end_x": 14.323277610670182,
+   "end_y": 7.666180902305686,
+   "end_yaw": 0.1881799137003723,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.908553316384524,
+   "stops": 0,
+   "steer_jump": 0.007836058538074564,
+   "rate_jump": 0.021075005004050684,
+   "slip": 6.943325646513749e-18,
+   "v_peak": 0.3,
+   "accel_peak": 0.14933965079458267,
+   "steer_rate_peak": 0.7837928999833632,
+   "steer_travel": 19.316174546798756
+  },
+  "shares": {
+   "straight": 0.009591855574502256,
+   "crab": 0.9353889830349489,
+   "differential": 0.05501916139054866
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 4,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 279,
+  "times": {
+   "search": 0.23824519999470795,
+   "optimize": 3.6315863999989233,
+   "total": 3.892123800003901
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 54.461861210437725,
+   "length": 15.738558261079039,
+   "end_x": 14.373171979309795,
+   "end_y": 7.590918804490648,
+   "end_yaw": -5.878754635543263e-17,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5896673056229957,
+   "stops": 0,
+   "steer_jump": 0.00781410289817408,
+   "rate_jump": 0.03925683348973252,
+   "slip": 8.326672684688674e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976795577358953,
+   "steer_rate_peak": 0.7816705423408028,
+   "steer_travel": 6.079860084937592
+  },
+  "shares": {
+   "straight": 0.012240982071668509,
+   "crab": 0.9877590179283314
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 5,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 194,
+  "times": {
+   "search": 0.36559419999684906,
+   "optimize": 0.8554921000031754,
+   "total": 1.248562300002959
+  },
+  "raw": 58.0,
+  "report": {
+   "duration": 54.069810585675455,
+   "length": 15.620943074412876,
+   "end_x": 14.377612498548809,
+   "end_y": 7.584879225681924,
+   "end_yaw": 7.261120868458737e-14,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5949732103270757,
+   "stops": 0,
+   "steer_jump": 0.007834186050506897,
+   "rate_jump": 0.01830742105758587,
+   "slip": 1.454392162258955e-14,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976149624959065,
+   "steer_rate_peak": 0.7835662396858022,
+   "steer_travel": 6.390473161370775
+  },
+  "shares": {
+   "straight": 0.0123297392656908,
+   "crab": 0.9876702607343093
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 6,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 1027,
+  "times": {
+   "search": 1.0191642999998294,
+   "optimize": 3.062639499999932,
+   "total": 4.102003200001491
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 58.30074758900399,
+   "length": 16.890224174661824,
+   "end_x": 14.372486400516484,
+   "end_y": 7.591853197086014,
+   "end_yaw": 2.0809809775646826e-16,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.566671266387001,
+   "stops": 0,
+   "steer_jump": 0.007798416222539267,
+   "rate_jump": 0.03339095072438636,
+   "slip": 3.885780586188048e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976784906334817,
+   "steer_rate_peak": 0.7800991460772791,
+   "steer_travel": 9.682421219593841
+  },
+  "shares": {
+   "straight": 0.05081833961200613,
+   "crab": 0.9491816603879938
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 7,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 1052,
+  "times": {
+   "search": 0.8666804000022239,
+   "optimize": 4.68695960000332,
+   "total": 5.579297799995402
+  },
+  "raw": 76.0,
+  "report": {
+   "duration": 59.55510477104557,
+   "length": 17.23467463272855,
+   "end_x": 14.35061781949742,
+   "end_y": 7.623112213594604,
+   "end_yaw": 0.5013934976111858,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.576622409602309,
+   "stops": 0,
+   "steer_jump": 0.007822507433620896,
+   "rate_jump": 0.03926668058154992,
+   "slip": 5.551115123125783e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975544280790373,
+   "steer_rate_peak": 0.782315041737573,
+   "steer_travel": 14.755469798365972
+  },
+  "shares": {
+   "straight": 0.2077304482767468,
+   "crab": 0.738537801736378,
+   "tangential": 0.05373174998687556
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 8,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 567,
+  "times": {
+   "search": 0.5321183999985806,
+   "optimize": 1.1996349000037299,
+   "total": 1.7581770999968285
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 55.948037744673,
+   "length": 16.126958734862455,
+   "end_x": 14.637961281510213,
+   "end_y": 7.340834150682262,
+   "end_yaw": 1.0688542318195728,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.5889871332637426,
+   "stops": 0,
+   "steer_jump": 0.007824483353047085,
+   "rate_jump": 0.019446867079321417,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976277740420985,
+   "steer_rate_peak": 0.7826156306584761,
+   "steer_travel": 8.713052333996092
+  },
+  "shares": {
+   "straight": 0.13056272902652322,
+   "crab": 0.7251031104430736,
+   "tangential": 0.144334160530403
+  }
+ },
+ {
+  "scenario": "paper_cluttered",
+  "front": "birrt",
+  "seed": 9,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.00926647337682,
+  "nodes": 81,
+  "times": {
+   "search": 0.06977000000188127,
+   "optimize": 3.1337372999987565,
+   "total": 3.232351099999505
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 55.97886873826614,
+   "length": 16.193660655494895,
+   "end_x": 14.396369285489989,
+   "end_y": 7.560388567727503,
+   "end_yaw": 1.7173415359290054e-17,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.587746320710451,
+   "stops": 0,
+   "steer_jump": 0.00783115865400652,
+   "rate_jump": 0.03425502050667073,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14948572849094613,
+   "steer_rate_peak": 0.7831316911761934,
+   "steer_travel": 9.038022450144394
+  },
+  "shares": {
+   "straight": 0.21061820603529047,
+   "crab": 0.7893817939647096
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 779,
+  "times": {
+   "search": 0.8178947000051267,
+   "optimize": 4.065856499997608,
+   "total": 4.901995499996701
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 58.648145529875805,
+   "length": 16.99297808222078,
+   "end_x": 14.324323087100018,
+   "end_y": 7.664441564115265,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.944455396815483,
+   "stops": 0,
+   "steer_jump": 0.007814769033944569,
+   "rate_jump": 0.014660119901787283,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1496322002572068,
+   "steer_rate_peak": 0.7816348622611924,
+   "steer_travel": 6.8031875828816375
+  },
+  "shares": {
+   "straight": 0.40584034789318224,
+   "crab": 0.5941596521068176
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 1,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 1353,
+  "times": {
+   "search": 1.1921434000032605,
+   "optimize": 12.850656100003107,
+   "total": 14.058885999998893
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 56.84274282470394,
+   "length": 16.452822745498032,
+   "end_x": 14.589229797304979,
+   "end_y": 7.374399315515729,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0666887219586356,
+   "stops": 0,
+   "steer_jump": 0.007821440978356353,
+   "rate_jump": 0.03925798963905569,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976680612219812,
+   "steer_rate_peak": 0.7823815529113828,
+   "steer_travel": 5.057594307236897
+  },
+  "shares": {
+   "straight": 0.4326705373880506,
+   "crab": 0.5673294626119494
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 2,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 2003,
+  "times": {
+   "search": 1.9980878999995184,
+   "optimize": 3.7285641999988,
+   "total": 5.7394358000019565
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 56.94742125244787,
+   "length": 16.4828352503558,
+   "end_x": 14.614318291874353,
+   "end_y": 7.356591479446641,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.4345720803939406,
+   "stops": 0,
+   "steer_jump": 0.0078049957100225775,
+   "rate_jump": 0.018556038894453675,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14972247389154916,
+   "steer_rate_peak": 0.7806719705043293,
+   "steer_travel": 5.478119247959901
+  },
+  "shares": {
+   "straight": 0.40800306641708634,
+   "crab": 0.5919969335829136
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 3,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 1183,
+  "times": {
+   "search": 1.3844021999975666,
+   "optimize": 2.0374406999981147,
+   "total": 3.439723800001957
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 56.8545125407183,
+   "length": 16.456353661513653,
+   "end_x": 14.607419103393875,
+   "end_y": 7.3613737571638325,
+   "end_yaw": 0.0,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.0323290068363704,
+   "stops": 0,
+   "steer_jump": 0.007832803446942482,
+   "rate_jump": 0.03385961373600288,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975632328244057,
+   "steer_rate_peak": 0.7833559450082002,
+   "steer_travel": 5.182243258411178
+  },
+  "shares": {
+   "straight": 0.43714742588058014,
+   "crab": 0.56285257411942
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 4,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 255,
+  "times": {
+   "search": 0.25207480000244686,
+   "optimize": 2.88272280000092,
+   "total": 3.1561536000008346
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 58.5666007594764,
+   "length": 16.968529465895106,
+   "end_x": 14.297839790060873,
+   "end_y": 7.711190213178034,
+   "end_yaw": 3.307197126157037e-16,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.943839843038231,
+   "stops": 0,
+   "steer_jump": 0.007835725977531016,
+   "rate_jump": 0.018664784329572193,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975310634899217,
+   "steer_rate_peak": 0.7837518684904987,
+   "steer_travel": 5.679448489066122
+  },
+  "shares": {
+   "straight": 0.4117210297462485,
+   "crab": 0.5882789702537515
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 5,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 3943,
+  "times": {
+   "search": 4.2012191000030725,
+   "optimize": 2.173011500002758,
+   "total": 6.391708200004359
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 58.45172613263398,
+   "length": 16.932168491982782,
+   "end_x": 14.32177684965813,
+   "end_y": 7.668689661616561,
+   "end_yaw": 6.360804169390313e-17,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.943693414196397,
+   "stops": 0,
+   "steer_jump": 0.007838449935644975,
+   "rate_jump": 0.005414678795805705,
+   "slip": 8.326672684688674e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975734502195703,
+   "steer_rate_peak": 0.7839559471657233,
+   "steer_travel": 5.5796486934926905
+  },
+  "shares": {
+   "straight": 0.4030408705681621,
+   "crab": 0.5969591294318378
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 6,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 4293,
+  "times": {
+   "search": 3.998782200003916,
+   "optimize": 2.7128192000018316,
+   "total": 6.725385999998252
+  },
+  "raw": 72.0,
+  "report": {
+   "duration": 56.94485001810591,
+   "length": 16.393805527526208,
+   "end_x": 14.559776164224955,
+   "end_y": 7.396863544378435,
+   "end_yaw": 0.4626370691311136,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.9080994491015324,
+   "stops": 0,
+   "steer_jump": 0.007753469959796533,
+   "rate_jump": 0.036196326034055204,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976521746479585,
+   "steer_rate_peak": 0.7755532743866909,
+   "steer_travel": 8.595847691258447
+  },
+  "shares": {
+   "straight": 0.4376759372844775,
+   "crab": 0.3638560752381816,
+   "tangential": 0.19846798747734098
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 7,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 350,
+  "times": {
+   "search": 0.21556699999928242,
+   "optimize": 2.886849100003019,
+   "total": 3.118253199994797
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 56.810496507237175,
+   "length": 16.442103658440264,
+   "end_x": 14.583048710389345,
+   "end_y": 7.378970180795657,
+   "end_yaw": -1.5139651758352598e-15,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.525413428279207,
+   "stops": 0,
+   "steer_jump": 0.007825723481098112,
+   "rate_jump": 0.03926334003748544,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14962092119689546,
+   "steer_rate_peak": 0.7827032600205301,
+   "steer_travel": 5.1108425231975225
+  },
+  "shares": {
+   "straight": 0.4353714705727296,
+   "crab": 0.5646285294272704
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 8,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 618,
+  "times": {
+   "search": 0.4867814000026556,
+   "optimize": 3.630950999999186,
+   "total": 4.133371899995836
+  },
+  "raw": 68.0,
+  "report": {
+   "duration": 59.0705437374391,
+   "length": 17.11998510360843,
+   "end_x": 14.24451979963191,
+   "end_y": 7.829535977252968,
+   "end_yaw": -0.00691461891961214,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.204549059977716,
+   "stops": 0,
+   "steer_jump": 0.00782555243268368,
+   "rate_jump": 0.020621311127231312,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1494809679660257,
+   "steer_rate_peak": 0.7826805180225948,
+   "steer_travel": 7.887686747942727
+  },
+  "shares": {
+   "straight": 0.43848729509210005,
+   "crab": 0.5615127049079001
+  }
+ },
+ {
+  "scenario": "paper_narrow",
+  "front": "birrt",
+  "seed": 9,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.51795925270609,
+  "nodes": 1099,
+  "times": {
+   "search": 1.1168367999998736,
+   "optimize": 1.2450876000002609,
+   "total": 2.3771020999993198
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 56.880287185875844,
+   "length": 16.464086053649517,
+   "end_x": 14.613888754926657,
+   "end_y": 7.356885962641879,
+   "end_yaw": 6.90431384656114e-19,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.1244592845857815,
+   "stops": 0,
+   "steer_jump": 0.0078092732595446135,
+   "rate_jump": 0.008834468131478923,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976845459996388,
+   "steer_rate_peak": 0.7811979693703553,
+   "steer_travel": 5.404556532152282
+  },
+  "shares": {
+   "straight": 0.42283768944067096,
+   "crab": 0.5771623105593291
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 401,
+  "times": {
+   "search": 0.3311710999987554,
+   "optimize": 1.7267619999984163,
+   "total": 2.082135999997263
+  },
+  "raw": 68.0,
+  "report": {
+   "duration": 61.654106826746066,
+   "length": 17.12751021488022,
+   "end_x": 14.39998334443104,
+   "end_y": 7.400014003924499,
+   "end_yaw": 1.5707985871643346,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.309690422678829,
+   "stops": 0,
+   "steer_jump": 0.007830284692727452,
+   "rate_jump": 0.017295351965845973,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975626652503712,
+   "steer_rate_peak": 0.7831033146102205,
+   "steer_travel": 18.03786922474261
+  },
+  "shares": {
+   "straight": 0.031586881034711856,
+   "crab": 0.8634400463747214,
+   "tangential": 0.10497307259056654
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 1,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 1442,
+  "times": {
+   "search": 1.676935899995442,
+   "optimize": 1.4603176999953575,
+   "total": 3.157992100001138
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 58.065779854812995,
+   "length": 16.136213927952234,
+   "end_x": 14.400001607327141,
+   "end_y": 7.399992479009273,
+   "end_yaw": 1.570793408463308,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.492912043018753,
+   "stops": 0,
+   "steer_jump": 0.007836412597242992,
+   "rate_jump": 0.01672964678970512,
+   "slip": 5.828670879282072e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14970110851687723,
+   "steer_rate_peak": 0.7838331712514616,
+   "steer_travel": 10.818331881964909
+  },
+  "shares": {
+   "straight": 0.15316030103563333,
+   "crab": 0.6002224766583878,
+   "tangential": 0.24661722230597893
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 2,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 851,
+  "times": {
+   "search": 0.7911985000027926,
+   "optimize": 4.924917500000447,
+   "total": 5.742931099994166
+  },
+  "raw": 72.0,
+  "report": {
+   "duration": 65.73595372597627,
+   "length": 17.05775395956843,
+   "end_x": 14.400014028046197,
+   "end_y": 7.400004750695479,
+   "end_yaw": 1.5707947813636656,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.2634829111389028,
+   "stops": 1,
+   "steer_jump": 0.007842569758896856,
+   "rate_jump": 0.03926749112129857,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975413822190933,
+   "steer_rate_peak": 0.7843052496036823,
+   "steer_travel": 16.482211798749024
+  },
+  "shares": {
+   "straight": 0.40687580615709323,
+   "crab": 0.4549286583522975,
+   "steer": 0.00608495012740548,
+   "tangential": 0.13211058536320378
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 3,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 1108,
+  "times": {
+   "search": 1.6202736999985063,
+   "optimize": 2.01630240000668,
+   "total": 3.662491399998544
+  },
+  "raw": 78.0,
+  "report": {
+   "duration": 65.23458616125832,
+   "length": 17.812568275229776,
+   "end_x": 14.399972447588699,
+   "end_y": 7.400004717473525,
+   "end_yaw": 1.570797930345581,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.908976717662477,
+   "stops": 0,
+   "steer_jump": 0.007824418504980057,
+   "rate_jump": 0.02044668202754618,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14970418237479519,
+   "steer_rate_peak": 0.7825067855922955,
+   "steer_travel": 13.730046112037655
+  },
+  "shares": {
+   "straight": 0.3045520117185849,
+   "tangential": 0.3725392706862629,
+   "crab": 0.3229087175951521
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 4,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 603,
+  "times": {
+   "search": 0.45375960000092164,
+   "optimize": 1.2038029999966966,
+   "total": 1.6780275000055553
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 58.08060162389655,
+   "length": 16.05125650296764,
+   "end_x": 14.399974679467565,
+   "end_y": 7.400005081180197,
+   "end_yaw": 1.5707992077802375,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.003686669768094,
+   "stops": 0,
+   "steer_jump": 0.007832166996179835,
+   "rate_jump": 0.014619751808288672,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14965843667939926,
+   "steer_rate_peak": 0.7834782866485049,
+   "steer_travel": 15.430116598862115
+  },
+  "shares": {
+   "straight": 0.13157197899922274,
+   "crab": 0.4675945281897102,
+   "tangential": 0.40083349281106706
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 5,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 629,
+  "times": {
+   "search": 0.9826593000034336,
+   "optimize": 7.753747100003238,
+   "total": 8.760180200006289
+  },
+  "raw": 88.0,
+  "report": {
+   "duration": 76.29929777566147,
+   "length": 21.184918067231084,
+   "end_x": 14.400007209353086,
+   "end_y": 7.39997774712324,
+   "end_yaw": 1.5707948297749565,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.977731573612371,
+   "stops": 0,
+   "steer_jump": 0.007839298847582388,
+   "rate_jump": 0.029268489369342898,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.1496676441988219,
+   "steer_rate_peak": 0.7839370996954771,
+   "steer_travel": 16.803292507690635
+  },
+  "shares": {
+   "straight": 0.11137146449347216,
+   "tangential": 0.2757994093630465,
+   "crab": 0.5116667180851197,
+   "differential": 0.10116240805836171
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 6,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 350,
+  "times": {
+   "search": 0.5182235999964178,
+   "optimize": 2.4842409000048065,
+   "total": 3.0216815000021597
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 59.92446918270306,
+   "length": 16.620259749625802,
+   "end_x": 14.399987671277385,
+   "end_y": 7.399999033409972,
+   "end_yaw": 1.570797855957328,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 2.587883621715508,
+   "stops": 0,
+   "steer_jump": 0.007822759463867679,
+   "rate_jump": 0.03035009961159363,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497127669334677,
+   "steer_rate_peak": 0.7824786913583099,
+   "steer_travel": 10.471520704545625
+  },
+  "shares": {
+   "straight": 0.08300866164723442,
+   "crab": 0.5554775303915318,
+   "tangential": 0.36151380796123367
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 7,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 307,
+  "times": {
+   "search": 0.40326809999533,
+   "optimize": 4.031329700002971,
+   "total": 4.461545800004387
+  },
+  "raw": 68.0,
+  "report": {
+   "duration": 56.859291939684034,
+   "length": 15.781375028792642,
+   "end_x": 14.399988946744969,
+   "end_y": 7.400007404311433,
+   "end_yaw": 1.570797625635749,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.246969915603832,
+   "stops": 0,
+   "steer_jump": 0.00776400491192597,
+   "rate_jump": 0.03650838118112931,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497508672034151,
+   "steer_rate_peak": 0.7764101595925781,
+   "steer_travel": 9.68895103971359
+  },
+  "shares": {
+   "straight": 0.10319828877742826,
+   "crab": 0.63032561836006,
+   "tangential": 0.26647609286251184
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 8,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 1180,
+  "times": {
+   "search": 1.1551018000027398,
+   "optimize": 3.0049872000017785,
+   "total": 4.1920038999960525
+  },
+  "raw": 80.0,
+  "report": {
+   "duration": 69.57868704420025,
+   "length": 17.983802582551625,
+   "end_x": 14.399991536655481,
+   "end_y": 7.400031870238259,
+   "end_yaw": 7.853984477606601,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.9000000000003405,
+   "stops": 0,
+   "steer_jump": 0.007831642383492543,
+   "rate_jump": 0.02788735974155543,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14967889542325288,
+   "steer_rate_peak": 0.783179016725688,
+   "steer_travel": 18.166961779401696
+  },
+  "shares": {
+   "straight": 0.0947500742416692,
+   "tangential": 0.3028313176229266,
+   "crab": 0.5460286131624295,
+   "differential": 0.05638999497297475
+  }
+ },
+ {
+  "scenario": "cluttered_exact",
+  "front": "birrt",
+  "seed": 9,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 50.59780420452403,
+  "nodes": 2030,
+  "times": {
+   "search": 2.848369499995897,
+   "optimize": 11.339229500001238,
+   "total": 14.217201300001761
+  },
+  "raw": 68.0,
+  "report": {
+   "duration": 58.65223553388178,
+   "length": 16.238177697999586,
+   "end_x": 14.400009667729137,
+   "end_y": 7.399991559437048,
+   "end_yaw": 1.5707958599391632,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.136777336845271,
+   "stops": 0,
+   "steer_jump": 0.007820468658514435,
+   "rate_jump": 0.039264710252308266,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497584399601748,
+   "steer_rate_peak": 0.7821503943246123,
+   "steer_travel": 6.86720477246114
+  },
+  "shares": {
+   "straight": 0.37367461931456547,
+   "crab": 0.39051786599727745,
+   "tangential": 0.23580751468815703
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 0,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 7081,
+  "times": {
+   "search": 6.527581599999394,
+   "optimize": 1.6516763999970863,
+   "total": 8.198383899994951
+  },
+  "raw": 74.0,
+  "report": {
+   "duration": 62.05580899963118,
+   "length": 17.285217512231444,
+   "end_x": 14.40000678685054,
+   "end_y": 7.399991201162586,
+   "end_yaw": 1.5707948475485796,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.943306264826363,
+   "stops": 0,
+   "steer_jump": 0.007816989328286006,
+   "rate_jump": 0.036401238973501004,
+   "slip": 2.498001805406602e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14970877787178133,
+   "steer_rate_peak": 0.7817517256383085,
+   "steer_travel": 7.140153423175244
+  },
+  "shares": {
+   "straight": 0.476780682990602,
+   "crab": 0.35825869814223515,
+   "tangential": 0.16496061886716298
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 1,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 3844,
+  "times": {
+   "search": 3.6741488999978174,
+   "optimize": 2.4766463000050862,
+   "total": 6.168549300004088
+  },
+  "raw": 72.0,
+  "report": {
+   "duration": 61.56763948756983,
+   "length": 17.125071970422564,
+   "end_x": 14.400010462127904,
+   "end_y": 7.399992348583845,
+   "end_yaw": 1.570793327717904,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.943985796367233,
+   "stops": 0,
+   "steer_jump": 0.007833180523933558,
+   "rate_jump": 0.03443410311322431,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497405706786224,
+   "steer_rate_peak": 0.7834753137826825,
+   "steer_travel": 7.957973513700124
+  },
+  "shares": {
+   "straight": 0.4056385976730241,
+   "crab": 0.3574448547749692,
+   "tangential": 0.23691654755200667
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 2,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 681,
+  "times": {
+   "search": 0.4090566000013496,
+   "optimize": 2.9057136999981594,
+   "total": 3.3330263000025298
+  },
+  "raw": 80.0,
+  "report": {
+   "duration": 67.93142056886569,
+   "length": 17.78807262784408,
+   "end_x": 14.399995709475098,
+   "end_y": 7.400006932290374,
+   "end_yaw": 7.853985597639114,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.90062630645069,
+   "stops": 0,
+   "steer_jump": 0.007832092692391601,
+   "rate_jump": 0.038665133699078424,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.1497580896587219,
+   "steer_rate_peak": 0.7833081850270668,
+   "steer_travel": 11.026302633830367
+  },
+  "shares": {
+   "straight": 0.3395666283658147,
+   "crab": 0.31247676440547695,
+   "tangential": 0.3479566072287081
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 3,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 7025,
+  "times": {
+   "search": 6.265860100000282,
+   "optimize": 3.064959400006046,
+   "total": 9.344659400005185
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 58.955710258292804,
+   "length": 16.40030119534934,
+   "end_x": 14.400001303637612,
+   "end_y": 7.3999932782237385,
+   "end_yaw": 1.5707952241567882,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.057425346311233,
+   "stops": 0,
+   "steer_jump": 0.007788120146704436,
+   "rate_jump": 0.03790504630316957,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975485176310846,
+   "steer_rate_peak": 0.7788686826737083,
+   "steer_travel": 6.063583594652
+  },
+  "shares": {
+   "straight": 0.4217045894940764,
+   "crab": 0.3716741200297126,
+   "tangential": 0.2066212904762111
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 4,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 5791,
+  "times": {
+   "search": 5.579751999997825,
+   "optimize": 1.8505097000015667,
+   "total": 7.442757000004349
+  },
+  "raw": 76.0,
+  "report": {
+   "duration": 70.9679013116044,
+   "length": 18.623249114032344,
+   "end_x": 14.400011946945797,
+   "end_y": 7.399987704017127,
+   "end_yaw": 7.853974028232577,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.9446719954780445,
+   "stops": 0,
+   "steer_jump": 0.007822444354200098,
+   "rate_jump": 0.02560866168570053,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976055037407968,
+   "steer_rate_peak": 0.7823777933395542,
+   "steer_travel": 10.338209694885869
+  },
+  "shares": {
+   "straight": 0.3645562403061335,
+   "crab": 0.3662942503706161,
+   "tangential": 0.2691495093232504
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 5,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 2702,
+  "times": {
+   "search": 2.5035971000033896,
+   "optimize": 2.7749591000028886,
+   "total": 5.294920100001036
+  },
+  "raw": 76.0,
+  "report": {
+   "duration": 70.12012153834935,
+   "length": 18.484399761033497,
+   "end_x": 14.400001776401867,
+   "end_y": 7.399995904397863,
+   "end_yaw": 1.5707965256412757,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.82595800744668,
+   "stops": 0,
+   "steer_jump": 0.007831965494561777,
+   "rate_jump": 0.027778798748150466,
+   "slip": 1.942890293094024e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976597274768758,
+   "steer_rate_peak": 0.7834185790566935,
+   "steer_travel": 9.519257407408011
+  },
+  "shares": {
+   "straight": 0.3493316954330075,
+   "crab": 0.5591789417559898,
+   "differential": 0.09148936281100273
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 6,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 14399,
+  "times": {
+   "search": 12.365014599999995,
+   "optimize": 1.692366300005233,
+   "total": 14.07175930000085
+  },
+  "raw": 80.0,
+  "report": {
+   "duration": 69.20917081082338,
+   "length": 18.124564685125392,
+   "end_x": 14.399983362380285,
+   "end_y": 7.400008726550654,
+   "end_yaw": 7.853984192941616,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.900000000000497,
+   "stops": 0,
+   "steer_jump": 0.007835573083228742,
+   "rate_jump": 0.034027815936948036,
+   "slip": 9.159339953157541e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14975979084931743,
+   "steer_rate_peak": 0.7836799118770439,
+   "steer_travel": 12.173649323765957
+  },
+  "shares": {
+   "straight": 0.37001435635145097,
+   "crab": 0.35639538158893513,
+   "tangential": 0.273590262059614
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 7,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 6308,
+  "times": {
+   "search": 6.0118436999982805,
+   "optimize": 1.221680299997388,
+   "total": 7.244743499999458
+  },
+  "raw": 66.0,
+  "report": {
+   "duration": 59.009889352488564,
+   "length": 16.434828716650152,
+   "end_x": 14.40000050368833,
+   "end_y": 7.399996144710633,
+   "end_yaw": 1.5707963307748536,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 4.900203191652081,
+   "stops": 0,
+   "steer_jump": 0.007832808640541145,
+   "rate_jump": 0.01788722405924492,
+   "slip": 0.0,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976059621021007,
+   "steer_rate_peak": 0.7834150699779996,
+   "steer_travel": 8.12056148179768
+  },
+  "shares": {
+   "straight": 0.35313417065471303,
+   "crab": 0.4264689121443219,
+   "tangential": 0.22039691720096508
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 8,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 375,
+  "times": {
+   "search": 0.29279899999528425,
+   "optimize": 5.361503899999661,
+   "total": 5.669470300003013
+  },
+  "raw": 64.0,
+  "report": {
+   "duration": 58.86472260433132,
+   "length": 16.373219232960203,
+   "end_x": 14.399997881207419,
+   "end_y": 7.399995755995406,
+   "end_yaw": 1.5707935305351346,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.059701684601805,
+   "stops": 0,
+   "steer_jump": 0.00781707146616245,
+   "rate_jump": 0.03291598777266713,
+   "slip": 5.551115123125783e-17,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976492785129727,
+   "steer_rate_peak": 0.7819100261822658,
+   "steer_travel": 6.173033097671368
+  },
+  "shares": {
+   "straight": 0.5417297164123764,
+   "crab": 0.2373941697133807,
+   "tangential": 0.22087611387424314
+  }
+ },
+ {
+  "scenario": "narrow_exact",
+  "front": "birrt",
+  "seed": 9,
+  "modes": "all",
+  "generalize": false,
+  "success": true,
+  "message": "",
+  "lower_bound": 53.92585378271374,
+  "nodes": 6607,
+  "times": {
+   "search": 5.43844800000079,
+   "optimize": 1.1088076000014553,
+   "total": 6.56603410000389
+  },
+  "raw": 62.0,
+  "report": {
+   "duration": 58.6410405404116,
+   "length": 16.326740812231986,
+   "end_x": 14.400008598590965,
+   "end_y": 7.399988328075579,
+   "end_yaw": 1.5707932887739164,
+   "collision_time": 0.0,
+   "max_penetration_px": 0,
+   "kappa_max": 3.1296532960364143,
+   "stops": 0,
+   "steer_jump": 0.007812483931327385,
+   "rate_jump": 0.010457220869339756,
+   "slip": 1.1102230246251565e-16,
+   "v_peak": 0.3,
+   "accel_peak": 0.14976758505138144,
+   "steer_rate_peak": 0.7815009815452496,
+   "steer_travel": 5.6689140817772135
+  },
+  "shares": {
+   "straight": 0.4961126432049563,
+   "crab": 0.2393910425318609,
+   "tangential": 0.26449631426318276
+  }
+ }
+]
