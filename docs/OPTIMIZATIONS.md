@@ -1,6 +1,6 @@
 # 優化說明：從論文原始程式到 `gbm_planner`
 
-本文說明每一項改動的原因、做法與實測效果。使用方式見 [README](../README.md)，
+本文說明每一項改動的原因、做法與實測效果。使用方式見 [README](../README.zh-TW.md)，
 完整數據見 [summary.md](../benchmarks/results/summary.md)。
 
 ## 總覽

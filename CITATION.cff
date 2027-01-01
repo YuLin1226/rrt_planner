@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code or method, please cite the article below."
+title: "RRT planner for the generalized bicycle model"
+type: software
+license: MIT
+authors:
+  - family-names: Chen
+    given-names: Yu-Lin
+repository-code: "https://github.com/YuLin1226/rrt_planner"
+preferred-citation:
+  type: article
+  title: "A path planner enabling second-order continuity across multiple motion modes of the generalized bicycle model"
+  authors:
+    - family-names: Chen
+      given-names: Yu-Lin
+    - family-names: Huang
+      given-names: Yeh-Chih
+    - family-names: Chan
+      given-names: Kuei-Yuan
+  journal: "International Journal of Advanced Robotic Systems"
+  volume: 21
+  issue: 5
+  start: "17298806241277195"
+  year: 2024
+  doi: "10.1177/17298806241277195"
+  publisher:
+    name: "SAGE Publications"
