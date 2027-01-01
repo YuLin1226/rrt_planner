@@ -3,6 +3,7 @@
 雙輪轉向、雙輪驅動機器人（generalized bicycle model, GBM）的多模式、G2 連續軌跡規劃。
 概念來自 Chen, Huang & Chan (2024), *A path planner enabling second-order continuity across
 multiple motion modes of the generalized bicycle model*。
+論文全文在根目錄的 PDF；每一項優化的原因與效果見 [docs/OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md)。
 
 | 目錄 | 內容 |
 |---|---|
